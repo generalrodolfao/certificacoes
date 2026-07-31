@@ -3,6 +3,8 @@
 > **Atualizado:** julho/2026 (pós Google Cloud Next '26).
 > Catálogo verificado na página oficial de certificações da Google.
 > Observação: após o Next '26 os exames estão sendo atualizados para refletir o **Gemini Enterprise Agent Platform** e o novo **Google Cloud Data Stack** — confira sempre o *exam guide* mais recente.
+> Em 2026 o catálogo tem **14 certificações ativas** (2 Foundational, 3 Associate, 9 Professional), todas entregues via **Pearson VUE** (migração concluída em fev/2026).
+> Existe ainda um ecossistema **gratuito/barato** de credenciais e badges (Cloud Skills Boost, Skillshop, Google AI Essentials, BigQuery Sandbox) — ver seção **"Certificações e badges gratuitos"**.
 
 Esta trilha tem **foco em Inteligência Artificial** (maior demanda de mercado em 2026), com um braço alternativo em **Engenharia de Dados** e um **ponto de junção** entre os dois. Certificações Google valem **3 anos** e são renovadas via *renewal exam* (dentro da janela de elegibilidade).
 
@@ -17,6 +19,8 @@ As certificações Google Cloud se organizam em **três níveis** — diferente 
 | **Foundational** | Cloud Digital Leader, Generative AI Leader | Qualquer pessoa, sem pré-requisito técnico | Conceitos, negócio, ofertas de produto |
 | **Associate** | Associate Cloud Engineer, Data Practitioner, Workspace Admin | 6+ meses de experiência prática | Operação: implementar, configurar, monitorar |
 | **Professional** | Architect, Data Engineer, Machine Learning Engineer, DevOps, Security, Network, Developer, Database | 3+ anos na área (1+ no foco) | **Cenários longos**, múltiplas opções "plausíveis", eliminação por trade-offs |
+
+O catálogo completo (2026) tem **14 certificações**: 2 Foundational (Cloud Digital Leader, Generative AI Leader), 3 Associate (Associate Cloud Engineer, Data Practitioner, Google Workspace Administrator) e 9 Professional (Cloud Architect, Data Engineer, Machine Learning Engineer, DevOps, Security, Network, Developer, Database, Workspace Administrator).
 
 **Características comuns das provas:**
 - 50–60 questões de múltipla escolha, ~2 horas (fundamentais: 90 min).
@@ -69,14 +73,19 @@ Não existe (até hoje) uma *Professional* dedicada exclusivamente a GenAI no ca
 
 ### Resumo comparativo
 
-| Certificação | Nível | Duração | Custo | Esforço estimado | Pré-requisitos |
-|---|---|---|---|---|---|
-| Cloud Digital Leader | Foundational | 90 min | US$ 99 | 15–25 h | Nenhum |
-| Generative AI Leader | Foundational | 90 min | US$ 99 | 10–20 h | Nenhum |
-| Associate Cloud Engineer | Associate | 2 h | US$ 125 | 60–100 h | 6+ meses GCP (recomendado) |
-| Data Practitioner | Associate | 2 h | US$ 125 | 40–60 h | 6+ meses dados no GCP |
-| Professional Data Engineer | Professional | 2 h | US$ 200 | 80–120 h | 3+ anos, 1+ ano em dados |
-| Professional ML Engineer | Professional | 2 h | US$ 200 | 80–120 h | 3+ anos, 1+ ano em ML/IA |
+| Certificação | Nível | Duração | Custo | Esforço estimado | Dificuldade (1–5) | Pré-requisitos |
+|---|---|---|---|---|---|---|
+| Cloud Digital Leader | Foundational | 90 min | US$ 99 | 15–25 h | 1 | Nenhum |
+| Generative AI Leader | Foundational | 90 min | US$ 99 | 10–20 h | 1 | Nenhum |
+| Associate Cloud Engineer | Associate | 2 h | US$ 125 | 60–100 h | 3 | 6+ meses GCP (recomendado) |
+| Data Practitioner | Associate | 2 h | US$ 125 | 40–60 h | 2 | 6+ meses dados no GCP |
+| Professional Cloud Architect | Professional | 2 h | US$ 200 | 80–140 h | 4 | 3+ anos, 1+ ano em arquitetura |
+| Professional Data Engineer | Professional | 2 h | US$ 200 | 80–120 h | 4 | 3+ anos, 1+ ano em dados |
+| Professional ML Engineer | Professional | 2 h | US$ 200 | 80–120 h | 5 | 3+ anos, 1+ ano em ML/IA |
+| Professional Cloud Developer | Professional | 2 h | US$ 200 | 60–100 h | 3 | 3+ anos, 1+ ano em apps |
+| Professional Cloud Security Engineer | Professional | 2 h | US$ 200 | 80–120 h | 4 | 3+ anos, 1+ ano em segurança |
+| Professional Cloud Database Engineer | Professional | 2 h | US$ 200 | 60–100 h | 3 | 3+ anos, 1+ ano em bancos de dados |
+| Professional Cloud DevOps Engineer | Professional | 2 h | US$ 200 | 60–100 h | 3 | 3+ anos, 1+ ano em DevOps/CI-CD |
 
 ---
 
@@ -100,6 +109,7 @@ Não existe (até hoje) uma *Professional* dedicada exclusivamente a GenAI no ca
 - **Recursos:** *Generative AI Leader learning path* (Cloud Skills Boost), Study Guide oficial em PDF, sample questions oficiais.
 - **Simulados:** pouco material no mercado ainda; use o sample oficial + estudo do Study Guide.
 - **Dica:** prova de **estratégia/negócio**, não de código. Saiba diferenciar RAG vs fine-tuning, alucinação, avaliação de GenAI e o case de uso certo para cada oferta.
+- **Custo real (2026):** o **learning path oficial é GRÁTIS** (7–8 h no Cloud Skills Boost, sem custo); o **exame custa US$ 99** — treino grátis, certificado pago. Disponível em PT-BR.
 
 ### 4.3 Associate Cloud Engineer (ACE)
 
@@ -150,9 +160,87 @@ Não existe (até hoje) uma *Professional* dedicada exclusivamente a GenAI no ca
 - **Simulados:** Whizlabs PMLE, Udemy "GCP Machine Learning Engineer practice exam", Google sample questions.
 - **Dica:** o exame **não é de matemática** — é de **arquitetura de MLOps**: quando usar AutoML vs treino customizado, quando usar pre-trained (Gemini/PaLM) vs fine-tuning, Vertex Pipelines vs Cloud Composer, e métricas de monitoramento (drift, accuracy decay).
 
+### 4.7 Professional Cloud Architect (PCA) — *opcional, mas o mais reconhecido do catálogo*
+
+- **Para quem:** quer dominar o ecossistema GCP além de dados/IA e ter o credential mais "respeitado" do mercado (mediana salarial EUA ~US$ 175-220k). Não é obrigatória na trilha de dados/IA, mas fecha o perfil de arquiteto.
+- **Formato:** 50–60 questões, 2 h, US$ 200, com **case studies publicados com antecedência** (Mountkirk Games, EHR Healthcare, TerramEarth etc.) que somam peso alto (~20-30% da prova).
+- **Conteúdo:** design de soluções (compute, storage, rede, segurança), trade-offs custo × performance × disponibilidade, migração/modernização, SRE/SLO/RTO-RPO.
+- **Dica:** não é trivia de serviços — é **decisão de arquitetura** com alternativas "todas plausíveis". Estude os case studies publicados com antecedência; a resposta certa quase sempre é a mais *managed* e *cost-effective*.
+- **Posição na trilha:** após PDE ou PMLE. Quem já fez ACE pula direto. Reforça o mesmo raciocínio "Google-like" cobrado nas outras Professional.
+
+### 4.8 Professional Cloud Developer (PCD) — *opcional, complementa produtos de IA*
+
+- Apps cloud-native em Cloud Run, App Engine, GKE e Cloud Functions; **APIs de GenAI** (Gemini), CI/CD, observabilidade (Cloud Trace, Cloud Logging).
+- **Para quem:** vai construir produtos/APIs em cima de modelos e agentes (servir inferência, camadas de app). Não é central para o braço de dados/ML puro.
+- Formato: 50–60 questões, 2 h, US$ 200.
+
+### 4.9 Professional Cloud Security Engineer (PCSE) — *opcional, valor em empresas reguladas*
+
+- IAM avançado, VPC Service Controls, Cloud KMS, Security Command Center, controle de acesso a dados e auditoria.
+- **Para quem:** atua com dados sensíveis/regulados (fintech, saúde, governo) — o controle de acesso a BigQuery/datasets é tema recorrente. Complementa governança do PDE.
+- Formato: 50–60 questões, 2 h, US$ 200. Par com a PCA é a dupla padrão em contratos federais/governo.
+
+### 4.10 Professional Cloud Database Engineer (PCDBE) — *opcional, reforça o braço de dados*
+
+- Cloud SQL, Spanner, Firestore, Bigtable + BigQuery: design, migração, desempenho e disponibilidade de bancos.
+- **Para quem:** trabalha com camada transacional além do analytics. Se o foco é 100% BigQuery/Dataflow, o PDE cobre o essencial; o PCDBE agrega quando o problema envolve OLTP em escala.
+- Formato: 50–60 questões, 2 h, US$ 200.
+
+### 4.11 Professional Cloud DevOps Engineer (PCDE) — *opcional, foco MLOps*
+
+- CI/CD (Cloud Build, Cloud Deploy), SRE, entrega contínua e observabilidade.
+- **Para quem:** quer aprofundar o lado operacional do PMLE — pipelines de entrega contínua de modelos se beneficiam diretamente desses conceitos.
+- Formato: 50–60 questões, 2 h, US$ 200.
+
 ---
 
-## 5. Ponto de junção dos dois braços
+### Certificações e badges gratuitos
+
+> O que é realmente **GRÁTIS**, o que é **BARATO** e o que **NÃO é**. A trilha paga (US$ 99-200/exame) continua sendo o reconhecimento formal; abaixo, as credenciais para construir perfil e praticar sem (ou com pouco) dinheiro.
+
+| Credencial | Onde | Custo (2026) | O que rende | Validade |
+|---|---|---|---|---|
+| Skill badges de Generative AI / Gemini | Cloud Skills Boost (skills.google) | **GRÁTIS** em cursos selecionados; challenge labs exigem créditos/assinatura | Badge digital Google (compartilhável no LinkedIn) | permanente |
+| Generative AI Leader — learning path | Cloud Skills Boost | **GRÁTIS** (7–8 h, treino sem custo) | Preparação oficial para o exame | — |
+| Google AI Essentials | Coursera / skills.google | **BARATO**: audit grátis (sem certificado); certificado ~US$ 49/mês (financial aid → US$ 0) | Certificado de conclusão Google | não expira |
+| Google Analytics (GA4) + Google Ads (Search, Display, Video, Shopping, Apps, Measurement) | Skillshop | **GRÁTIS** (100%) | Certificados Google | 1 ano |
+| Google Data Analytics Professional Certificate | Coursera | **BARATO**: ~US$ 49/mês (~US$ 147-294 no total); financial aid → US$ 0 | Certificado Google Career | não expira |
+| BigQuery Sandbox | console.cloud.google.com | **GRÁTIS** (1 TB/mês de consulta, 10 GB de armazenamento, sem cartão) | Prática real de SQL | dados expiram em 60 dias |
+| Google Cloud free trial | Google Cloud | **GRÁTIS** (US$ 300 / 90 dias) | Ambiente GCP completo | 90 dias |
+
+- **Cloud Skills Boost (skills.google):** o nível gratuito cobre cursos selecionados e labs "No cost", e o **learning path de Generative AI é grátis**. Porém, **skill badges com challenge lab exigem créditos ou assinatura (~US$ 29/mês ou US$ 299/ano)**. Em eventos (Google Cloud Next, I/O, campanhas "30 Days of Google Cloud") a Google distribui códigos gratuitos de acesso — vale cadastrar e ficar de olho.
+- **Generative AI Leader:** confirmado em 2026 — **treino grátis, exame pago (US$ 99)**. O learning path oficial (7–8 h) é sem custo; o certificado em si é pago.
+- **Google AI Essentials (Coursera):** em 2026 está em **português (PT-BR)** e quem se inscreve ganha **3 meses de Google AI Pro grátis**. São ~4-5 h, 5 módulos de letramento em IA (prompting, uso responsável). Não substitui certificação técnica — é porta de entrada para a Fase 1.
+- **Skillshop é 100% gratuito** e as certificações de **Google Analytics (GA4)** e **Google Ads** são as de maior peso prático para perfil de dados/analytics. Valem **1 ano** (renovar). Observação: as versões "professional" de Google Ads podem passar a ser pagas no futuro — as fundamentals seguem gratuitas.
+- **Gemini Academy:** não existe "Gemini Academy" como certificação formal no catálogo Google Cloud. O que existe são **cursos/badges gratuitos de Gemini** no Cloud Skills Boost e Coursera: *Gemini for Google Cloud* (trilha na Coursera), *Gemini for Data Scientists and Analysts*, *Gemini for Application Developers*, *Gemini for Cloud Architects* — todos com badge. (Há ainda o *Gemini Certified Educator*, gratuito, mas voltado a educadores — fora do perfil dados/IA.)
+- **Google Cloud Innovators Program:** cadastro gratuito com acesso a eventos, conteúdo exclusivo e, ocasionalmente, **vouchers de exame** (incluindo descontos de 50% via desafios "Learn & Earn" e parceiros). Vale registrar.
+- **Resumo prático:** para o caminho dados/IA, o combo **gratuito = Skillshop (GA4/Ads) + badges GenAI/Gemini + BigQuery Sandbox + learning path do GenAI Leader**, e o **barato = Google AI Essentials (US$ 49) e o Google Data Analytics Certificate (US$ 49/mês)**.
+
+---
+
+## 5. SQL e Python para o caminho GCP
+
+**SQL** é a linguagem que aparece em **todas** as provas de dados/IA do GCP (Data Practitioner, PDE, PMLE) — quase tudo cai em cima de BigQuery. **Python** é a linguagem do Vertex AI: treino, pipelines (KFP) e as client libraries (`google-cloud-bigquery`, `google-cloud-aiplatform`) são Python. Não são certificações separadas na trilha, são **pré-requisitos de fato**.
+
+### SQL — BigQuery (o que estudar e onde)
+
+- **BigQuery Sandbox (GRÁTIS):** prática de SQL real **sem cartão de crédito** — 1 TB/mês de consulta e 10 GB de armazenamento (dados expiram em 60 dias). Consulte datasets públicos (e.g., o dataset público de nomes, criptomoedas, GitHub) direto no console.
+- **Cursos gratuitos:** *Introduction to SQL for BigQuery and Cloud SQL* (Coursera, ~2 h, grátis); *Working with BigQuery* (Coursera, guided project grátis); *BigQuery for Data Analysts* (Coursera/Google Cloud, tem versão gratuita de conteúdo); labs de BigQuery dos learning paths de Data Practitioner e PDE no Cloud Skills Boost.
+- **O que estudar:** SELECT/JOIN/subqueries → CTEs e **window functions** → particionamento e clustering → slots e custo de consulta → **BigQuery ML** (`CREATE MODEL` em SQL). São exatamente os temas do PDE.
+- **Ferramenta:** `bq` CLI para quem faz ACE/PDE; console BigQuery Studio (SQL + notebooks + Spark em um só lugar em 2026).
+
+### Python — Vertex AI / ML (o que estudar e onde)
+
+- **Cursos gratuitos:** Kaggle Learn (Python, Pandas, ML — grátis); *Gemini for Data Scientists and Analysts* (skills.google, grátis, com badge); cursos da DeepLearning.AI sobre MLOps/Vertex AI.
+- **Caminho barato oficial:** *Google Data Analytics Advanced Certificate* (Coursera, US$ 49/mês) — a sequência da Google que adiciona **Python**, estatística e noções de ML ao Google Data Analytics Certificate.
+- **O que estudar:** pandas/numpy para dados, scikit-learn para ML clássico, e as client libraries `google-cloud-bigquery` e `google-cloud-aiplatform` (Vertex AI SDK: datasets, treino, predição, pipelines); notebooks em Colab (grátis) ou Vertex AI Workbench.
+- **Onde praticar:** Colab (grátis) + BigQuery via Python + Vertex AI com os US$ 300 do free trial.
+
+> 💡 **Ordem sugerida:** SQL (BigQuery Sandbox) → Python (Kaggle/Colab) → depois entre na Fase 2 (Data Practitioner) e Fase 3 (PDE/PMLE). A maioria das questões dessas provas é resolvida com SQL fluente + noção de pipeline em Python.
+
+---
+
+## 6. Ponto de junção dos dois braços
 
 ```
                      Cloud Digital Leader (base comum)
@@ -174,7 +262,7 @@ Não existe (até hoje) uma *Professional* dedicada exclusivamente a GenAI no ca
 
 ---
 
-## 6. Tecnologias-chave que caem na prova
+## 7. Tecnologias-chave que caem na prova
 
 | Tecnologia | Onde cai | O que saber |
 |---|---|---|
@@ -192,7 +280,7 @@ Não existe (até hoje) uma *Professional* dedicada exclusivamente a GenAI no ca
 
 ---
 
-## 7. Dicas específicas de prova (diferenciais vs AWS/Azure)
+## 8. Dicas específicas de prova (diferenciais vs AWS/Azure)
 
 1. **Leia o cenário inteiro antes das alternativas.** As provas Google desenham respostas todas "plausíveis"; o certo é o mais *cost-effective*, *serverless* e *managed* — a filosofia Google é "menos infraestrutura, mais produto gerenciado".
 2. **Regra dos "nãos":** elimine alternativas que envolvem gerenciar servidores/instâncias quando há opção serverless (Cloud Run vs GKE vs VMs).
@@ -215,7 +303,7 @@ Não existe (até hoje) uma *Professional* dedicada exclusivamente a GenAI no ca
 - [ ] **PDE ou PMLE** — learning path completo no Cloud Skills Boost com TODOS os labs (6–8 semanas)
 - [ ] Estudar exam guide oficial e dominar os domínios de maior peso (desenvolvimento/orquestração)
 - [ ] Fazer 2–3 simulados completos cronometrados (2h, 50–60 questões)
-- [ ] Rever tecnologias-chave da seção 6 antes do exame
+- [ ] Rever tecnologias-chave da seção 7 antes do exame
 - [ ] *(Opcional, se IA)* **Generative AI Leader** — Study Guide + sample oficial (1 semana)
 - [ ] Agendar exame (online OnVUE ou centro Pearson VUE) e marcar renewal na agenda (3 anos)
 
@@ -285,6 +373,7 @@ Critérios de decisão (em ordem de peso):
 - **Generative AI Leader é a 1ª certificação de IA mais rápida do mercado** (10-20h) e inclui português — ótima porta de entrada.
 - **Renovação gratuita via renewal exam** — todos os certificados valem 3 anos e a renovação é feita por reexame na janela de elegibilidade, sem custo.
 - **Trilha IA enxuta** — menor esforço estimado das três clouds (~105-165h).
+- **Ecossistema gratuito/barato de aprendizado** — badges e learning paths gratuitos no Cloud Skills Boost (incluindo o treino do Generative AI Leader), certificações Skillshop (GA4/Google Ads) 100% grátis, Google AI Essentials barato (~US$ 49) e BigQuery Sandbox grátis para praticar SQL sem cartão. É a cloud com a porta de entrada de menor custo.
 
 **Onde a trilha GCP perde:**
 - **Provas mais difíceis e pesadas** — o estilo case-based Professional com distratores plausíveis exige mais preparo (12-20 semanas) e punição maior a quem decora em vez de decidir.

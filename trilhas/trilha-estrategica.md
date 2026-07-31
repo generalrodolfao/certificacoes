@@ -368,3 +368,27 @@ Ordem de demanda por competências em Dados & IA (padrão do time):
 | EUA — salário médio por cloud (2026) | — | GCP topo (~US$ 170-220k), AWS e Azure altos (~US$ 140-180k) |
 
 > **Leitura:** o custo de uma trilha completa cabe numa certificação individual (US$ ~400-650) e o retorno se paga em semanas/meses via premium salarial ou bônus — sem considerar que free tiers e simulados oficiais gratuitos reduzem ainda mais o OPEX real de estudo.
+
+### 6. Orçamento em reais (referência R$ 5,50/US$)
+
+| Valor (USD) | Aproximadamente (R$) |
+|---|---|
+| US$ 99 (AI-901, Generative AI Leader) | R$ ~545 |
+| US$ 100 (AWS AI Practitioner / Cloud Practitioner) | R$ ~550 |
+| US$ 125 (NVIDIA GenAI & LLM Associate) | R$ ~690 |
+| US$ 150 (AWS ML Engineer Associate) | R$ ~825 |
+| US$ 165 (AI-103, AB-620, AI-300) | R$ ~910 |
+| US$ 200 (Databricks GAIA/DEA, GCP Professional) | R$ ~1.100 |
+| US$ 300 (AWS GenAI Developer Professional) | R$ ~1.650 |
+
+**Com ~R$ 5.000 de orçamento (sequência sugerida):**
+
+1. ✅ Microsoft AI-901 — R$ ~545 (fundamentos de IA, nunca expira)
+2. ✅ AWS AI Practitioner (AIF-C01) — R$ ~550 (a cert de IA mais pedida)
+3. ✅ Microsoft AI-103 — R$ ~910 (apps + agentes, demanda 2026)
+4. ✅ Databricks GenAI Engineer Associate (GAIA) — R$ ~1.100 (RAG + dados proprietários)
+5. ✅ NVIDIA GenAI & LLM Associate (NCA-GENL) — R$ ~690 (profundidade técnica em LLM)
+
+**Total: ~R$ 3.800** — sobra para cursos preparatórios ou uma tentativa extra de prova.
+
+**Com ~R$ 10.000:** além das acima, incluir AWS ML Engineer Associate (~R$ 825) e AWS GenAI Developer Professional (~R$ 1.650). A combinação cobre fundamentos, engenharia de IA, GenAI, LLMs e múltiplas plataformas — melhor retorno que certificar só em uma nuvem para quem atua com arquitetura de IA, LangChain, Claude, MCP e engenharia de dados.

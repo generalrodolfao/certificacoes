@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos AI-901 — Fundamentos de IA do Azure</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #0078D4;
+            --color-secondary: #50E6FF;
+            --color-accent: #DDA0DD;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #0078D4, #50E6FF);
+            --primitive-gradient-accent: linear-gradient(135deg, #DDA0DD, #FF6B9D);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(18px, 2.5vw, 30px); }
+        .slide-title { font-size: clamp(26px, 4vw, 48px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-conceitos { background: rgba(221,160,221,0.2); color: var(--color-accent); }
+        .pill-implementacao { background: rgba(0,120,212,0.2); color: #5CB8FF; }
+        .pill-lab { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .pill-evo { background: rgba(255,193,7,0.2); color: #FFC107; }
+
+        .tip-box { background: rgba(0,120,212,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(11px, 0.95vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        .check { color: var(--color-correct); }
+        .cross { color: #F44336; }
+        .warn { color: #FFC107; }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">📘</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Guia de Estudos AI-901</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">Fundamentos de IA do Microsoft Azure</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">20 slides · Material expandido com arquitetura, evolução, catálogo e comparativos</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s;">
+            <span class="badge-pill pill-conceitos">Conceitos 40-45%</span>
+            <span class="badge-pill pill-implementacao">Implementação 55-60%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama do Exame</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Nota de aprovação</div>
+                <div class="stat-number">700</div>
+                <div class="desc">Escala 0-1000</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">⏱</div>
+                <div class="title">Duração</div>
+                <div class="stat-number">45 min</div>
+                <div class="desc">~40-50 questões</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">💵</div>
+                <div class="title">Preço</div>
+                <div class="stat-number">US$ 69</div>
+                <div class="desc">Consulte valores atualizados</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Atualizado em 15/04/2026</strong> — Foco pesado em <strong>Microsoft Foundry</strong> (55-60%). Domine o portal, agents, SDK e Foundry Tools.
+        </div>
+    </div>
+</div>
+
+<!-- 3: EVOLUÇÃO DO FOUNDRY (naming) -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-evo">Crucial</span>
+            <span style="color: #FFC107; font-weight: 700; font-size: clamp(12px, 1.2vw, 16px);">Cai na prova</span>
+        </div>
+        <h2 style="text-align: left;">🧬 Evolução do Foundry</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">O exame testa o novo nome. Decore esta tabela.</p>
+        <table class="comparison-table">
+            <tr><th>Dimensão</th><th>Antigo</th><th>Novo (2026)</th></tr>
+            <tr><td>Marca</td><td>Azure AI Studio / Azure AI Foundry</td><td><strong>Microsoft Foundry</strong></td></tr>
+            <tr><td>Marca</td><td>Azure AI Services</td><td><strong>Foundry Tools</strong></td></tr>
+            <tr><td>Portal</td><td>Foundry (classic)</td><td><strong>Foundry (novo portal)</strong></td></tr>
+            <tr><td>API de Agentes</td><td>Assistants API (v0.5/v1)</td><td><strong>Responses API (Agents v2)</strong></td></tr>
+            <tr><td>SDK</td><td>Vários pacotes</td><td><strong>azure-ai-projects</strong> (unificado)</td></tr>
+            <tr><td>Recurso</td><td>Hub + Azure OpenAI + Services</td><td><strong>Foundry resource único</strong></td></tr>
+            <tr><td>Terminologia</td><td>Threads, Messages, Runs</td><td><strong>Conversations, Items, Responses</strong></td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 4: ARQUITETURA DO FOUNDRY -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🏗 Arquitetura do Foundry</h2>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px; font-family: monospace; font-size: clamp(11px, 0.9vw, 13px); text-align: left; line-height: 1.6;">
+            Foundry Resource (governance, RBAC, networking)<br>
+            <span style="color: var(--color-muted);">├──</span> Model Deployments<br>
+            <span style="color: var(--color-muted);">├──</span> Security Settings<br>
+            <span style="color: var(--color-muted);">├──</span> Connections (Storage, Key Vault, AI Search)<br>
+            <span style="color: var(--color-muted);">│</span><br>
+            <span style="color: var(--color-muted);">└──</span> <strong>Project 1</strong> (development boundary)<br>
+            <span style="color: var(--color-muted);">    ├──</span> Project Assets (files, agents, evaluations)<br>
+            <span style="color: var(--color-muted);">    └──</span> Project-scoped RBAC<br>
+            <span style="color: var(--color-muted);">│</span><br>
+            <span style="color: var(--color-muted);">└──</span> <strong>Project 2</strong> (isolado do Project 1)
+        </div>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Foundry Resource:</strong> Top-level. Governance, networking, model deployments, connections (Storage, Key Vault, AI Search)</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Project:</strong> Limite de desenvolvimento. Times constroem agentes e avaliações isoladamente</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Connected Resources:</strong> Storage, Key Vault, AI Search — governança separada do Foundry</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 5: PROVEDORES E TIPOS DE RECURSO -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📦 Provedores de Recurso</h2>
+        <table class="comparison-table">
+            <tr><th>Provider</th><th>Propósito</th><th>Serviços</th></tr>
+            <tr><td><code>Microsoft.CognitiveServices</code></td><td>Desenvolvimento agentic e GenAI</td><td>Foundry, Azure OpenAI, Speech, Language, Vision, Content Understanding</td></tr>
+            <tr><td><code>Microsoft.Search</code></td><td>Retrieval de conhecimento</td><td>Azure AI Search</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🔧 Tipos de Deployment</h2>
+        <table class="comparison-table">
+            <tr><th>Tipo</th><th>Processamento</th><th>Cobrança</th></tr>
+            <tr><td><strong>Global Standard</strong></td><td>Cross-region</td><td>Pay-per-token</td></tr>
+            <tr><td><strong>Global Provisioned</strong></td><td>Cross-region</td><td>Capacidade reservada/hora</td></tr>
+            <tr><td><strong>Global Batch</strong></td><td>Cross-region</td><td>Preço batch</td></tr>
+            <tr><td><strong>Data Zone Standard</strong></td><td>Dentro da zona (US/EU)</td><td>Pay-per-token</td></tr>
+            <tr><td><strong>Standard (Regional)</strong></td><td>Região única</td><td>Pay-per-token</td></tr>
+            <tr><td><strong>Regional Provisioned</strong></td><td>Região única</td><td>Capacidade reservada/hora</td></tr>
+            <tr><td><strong>Developer</strong></td><td>Qualquer região</td><td>Fine-tuning; sem SLA</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 6: DOMÍNIO 1 — CONCEITOS -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-conceitos">Domínio 1</span>
+            <span style="color: var(--color-accent); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">40-45%</span>
+        </div>
+        <h2 style="text-align: left;">🧠 Identificar conceitos e recursos de IA</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">⚖️</span><div><strong>IA Responsável</strong> — 6 princípios: <strong>F</strong>airness, <strong>R</strong>eliability/Safety, <strong>P</strong>rivacy/Security, <strong>I</strong>nclusiveness, <strong>T</strong>ransparency, <strong>A</strong>ccountability</div></div>
+            <div class="topic-item"><span class="icon">🧬</span><div><strong>Modelos Generativos</strong> — GANs, Transformers, diffusion, embeddings, parâmetros (temperature, top_p, max_tokens)</div></div>
+            <div class="topic-item"><span class="icon">💼</span><div><strong>Cargas de trabalho</strong> — Gen AI, agentic AI, texto, fala, visão, extração de informações</div></div>
+            <div class="topic-item"><span class="icon">📊</span><div><strong>ML básico</strong> — Regressão, classificação binária/multiclasse, clustering, deep learning</div></div>
+            <div class="topic-item"><span class="icon">📝</span><div><strong>NLP</strong> — Análise de sentimento, extração de entidades, sumarização, detecção de idioma, PII</div></div>
+            <div class="topic-item"><span class="icon">👁</span><div><strong>Visão</strong> — Detecção de objetos, OCR, classificação de imagens, legendagem, geração</div></div>
+            <div class="topic-item"><span class="icon">🎤</span><div><strong>Fala</strong> — Speech-to-text, text-to-speech, speech translation, speaker recognition</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 7: DOMÍNIO 2 — IMPLEMENTAÇÃO -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-implementacao">Domínio 2</span>
+            <span style="color: #5CB8FF; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">55-60%</span>
+        </div>
+        <h2 style="text-align: left;">🔧 Implementar soluções com Microsoft Foundry</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🤖</span><div><strong>Gen AI & Agents</strong> — System prompts, deployment, playground, Foundry SDK (<code>azure-ai-projects</code>), agentes, tools/MCP, Responses API</div></div>
+            <div class="topic-item"><span class="icon">📝</span><div><strong>Texto</strong> — Azure Language no Foundry Tools: análise de sentimento, extração de entidades, PII, SDK Python</div></div>
+            <div class="topic-item"><span class="icon">🎤</span><div><strong>Fala</strong> — Speech-to-text, text-to-speech, modelos multimodais, speech translation no Foundry Tools</div></div>
+            <div class="topic-item"><span class="icon">👁</span><div><strong>Visão</strong> — Modelos multimodais (interpretar imagem via prompt), geração de imagens, análise de vídeo</div></div>
+            <div class="topic-item"><span class="icon">📄</span><div><strong>Extração</strong> — Azure Content Understanding: extrair de documentos, formulários, imagens, áudio, vídeo</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 8: FOUNDRY TOOLS — CATÁLOGO -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🧰 Foundry Tools — Catálogo de Serviços</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Antigo Azure AI Services. Serviços pré-construídos via REST APIs + SDKs.</p>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card">
+                <div class="title">🔊 Speech</div>
+                <div class="desc">Speech-to-text, text-to-speech, tradução, reconhecimento de locutor</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🌐 Translator</div>
+                <div class="desc">Tradução automática para 100+ idiomas</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📝 Language</div>
+                <div class="desc">NLP: sentimento, entidades, sumarização, PII, detecção de idioma</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📄 Content Understanding</div>
+                <div class="desc">Análise multi-modal: documentos, imagens, áudio, vídeo</div>
+            </div>
+            <div class="module-card">
+                <div class="title">👁 Vision</div>
+                <div class="desc">Análise de imagens e vídeos: OCR, detecção, legendagem</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🛡 Content Safety</div>
+                <div class="desc">Detecção de conteúdo indesejado (texto, imagens)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔍 Azure AI Search</div>
+                <div class="desc">Busca cloud com IA para apps mobile/web</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🎨 Custom Vision</div>
+                <div class="desc">Reconhecimento de imagem customizado</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 9: AGENTES NO FOUNDRY -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🤖 Agentes no Foundry</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>System Instructions</strong> — Prompt de sistema que define o comportamento central do agente</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Tools / MCP</strong> — Tool catalog integrado + Model Context Protocol para conectar serviços externos</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Knowledge</strong> — Bases de conhecimento + Azure AI Search para RAG</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Memory</strong> — Histórico de conversas integrado ao agente</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Guardrails</strong> — Content filters para input, output, tool calls e tool responses</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Fluxo:</strong> Playground (testar) → Portal (criar agente) → SDK (cliente Python) → Evaluations (avaliar) → Deploy
+        </div>
+        <h2 style="text-align: left; margin-top: 10px;">📡 Responses API (Agents v2)</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🔸</span><div><strong>API unificada</strong> — Rotas estáveis <code>/openai/v1/</code>. Substitui Assistants API (v0.5/v1)</div></div>
+            <div class="topic-item"><span class="icon">🔸</span><div><strong>SDK unificado</strong> — <code>azure-ai-projects</code> 2.x. Substitui múltiplos pacotes antigos</div></div>
+            <div class="topic-item"><span class="icon">🔸</span><div><strong>Terminologia:</strong> Conversations, Items, Responses, Agent Versions</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 10: PARÂMETROS DE MODELO -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">⚙️ Parâmetros de Modelo no Foundry</h2>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🌡 Temperature (0–2)</div>
+                <div class="desc">Controla a aleatoriedade. Baixo (0.1) = determinístico/factual. Alto (0.9) = criativo.</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🎯 Top P (0–1)</div>
+                <div class="desc">Nucleus sampling — tokens com probabilidade acumulada até P. Alternativa à temperature.</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📏 Max Tokens</div>
+                <div class="desc">Limite máximo de tokens na resposta (entrada + saída).</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🚫 Stop Sequences</div>
+                <div class="desc">Strings que param a geração. Controla formato da saída.</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔁 Frequency Penalty</div>
+                <div class="desc">Penaliza tokens repetidos com base na frequência. Reduz repetição.</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📎 Presence Penalty</div>
+                <div class="desc">Penaliza tokens que já apareceram. Incentiva novos tópicos.</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 temperature + top_p</strong> afetam a <strong>criatividade</strong>. <strong>max_tokens + stop_sequences</strong> controlam <strong>tamanho/estrutura</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 11: RBAC E GOVERNANÇA -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔐 RBAC e Governança</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Separation of concerns entre management e development</p>
+        <table class="comparison-table">
+            <tr><th>Papel Foundry</th><th>Nome antigo</th><th>Permissão</th></tr>
+            <tr><td><strong>Foundry User</strong></td><td>Azure AI User</td><td>Acesso a projetos, criar agentes</td></tr>
+            <tr><td><strong>Foundry Owner</strong></td><td>Azure AI Owner</td><td>Controle total do recurso</td></tr>
+            <tr><td><strong>Foundry Account Owner</strong></td><td>Azure AI Account Owner</td><td>Gerenciar conta</td></tr>
+            <tr><td><strong>Foundry Project Manager</strong></td><td>Azure AI Project Manager</td><td>Gerenciar projetos</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🛡 Content Safety</div>
+                <div class="desc">Guardrails: detecta riscos em input, output, tool calls e tool responses</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔒 Network Isolation</div>
+                <div class="desc">Private Link, Customer-managed VNet (BYO), Managed VNet</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔑 CMK + Key Vault</div>
+                <div class="desc">Customer-managed keys + Bring your own Key Vault para segredos</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📋 Monitoring</div>
+                <div class="desc">Azure Monitor: metrics, diagnostic logs, alerts por projeto</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 12: CONTENT UNDERSTANDING -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📄 Content Understanding — Extração Multi-modal</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Tópico novo e pesado no exame (domínio 2, implementação)</p>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">📄 Documentos e Formulários</div>
+                <div class="desc">Extrair campos, tabelas, valores de PDFs, contratos, notas fiscais</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-correct);">
+                <div class="title">🖼 Imagens</div>
+                <div class="desc">Extrair texto (OCR), objetos, legendas de fotos e imagens</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FFC107;">
+                <div class="title">🎵 Áudio</div>
+                <div class="desc">Transcrever e extrair insights de gravações, podcasts, chamadas</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">🎬 Vídeo</div>
+                <div class="desc">Analisar conteúdo visual + áudio de vídeos simultaneamente</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Use Content Understanding no <strong>Foundry Tools</strong> para construir aplicações leves em Python que extraem informações de múltiplos formatos de mídia com uma única API.
+        </div>
+    </div>
+</div>
+
+<!-- 13: KNOWLEDGE & GROUNDING (RAG) -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🧠 Knowledge & Grounding — RAG no Foundry</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">RAG automatizado · Permission-aware · Multi-fontes</p>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">⚡ RAG Automatizado</div>
+                <div class="desc">Indexação e vetorização via Azure AI Search — chunking, embeddings e retrieval integrados. Sem código manual</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-correct);">
+                <div class="title">🔗 Múltiplas Fontes</div>
+                <div class="desc">SharePoint, Microsoft Fabric, OneLake, Azure Blob Storage, Azure AI Search</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">🛡 Permission-aware</div>
+                <div class="desc">Respeita controles de acesso existentes — agentes não vazam informações para usuários não autorizados</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FFC107;">
+                <div class="title">🔌 MCP + Tool Catalog</div>
+                <div class="desc">MCP nativo + ferramentas de retrieval e memória do catálogo do Foundry</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">🧩 Knowledge Sources</div>
+                <div class="desc">Bases de conhecimento reutilizáveis conectadas aos agentes via tool catalog</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FF6B9D;">
+                <div class="title">🏗 Cenário típico</div>
+                <div class="desc">SharePoint + MCP → Knowledge Sources → Agente → Resposta embasada e segura</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> O termo da comunidade "Foundry IQ" não é oficial Microsoft. O nome oficial é <strong>Knowledge & Grounding capabilities</strong> via Azure AI Search + tool catalog + MCP.
+        </div>
+    </div>
+</div>
+
+<!-- 14: LABORATÓRIOS PRÁTICOS -->
+
+<div class="slide">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">🔬 Laboratórios Essenciais</h2>
+        <p class="slide-sub">Mão na massa — 60% da prova</p>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">🟦 Foundry Portal</div>
+                <div class="desc">Navegar, criar projeto, Model Catalog, deploy, Playground</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">🟪 Agentes no Foundry</div>
+                <div class="desc">Criar agente, system instructions, tools, testar no Playground</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">🟦 Chat Client Python</div>
+                <div class="desc">Foundry SDK (azure-ai-projects) — cliente de chat</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-correct);">
+                <div class="title">🟩 Content Understanding</div>
+                <div class="desc">Extrair informações de documentos, imagens, áudio, vídeo</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FFC107;">
+                <div class="title">🟡 Azure Speech</div>
+                <div class="desc">STT, TTS, modelos multimodais no Foundry Tools</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FF6B9D;">
+                <div class="title">🟠 Azure Language</div>
+                <div class="desc">Sentimento, entidades, PII via SDK</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 15: LEARNING PATH OFICIAL -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">📚 Learning Path Oficial</h2>
+        <p class="slide-sub">"Get started with AI applications and agents on Azure"</p>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div style="display: flex; justify-content: space-between;"><span class="title">① AI no Azure</span><span class="badge-pill pill-lab">LAB</span></div>
+                <div class="desc">Visão geral do Foundry, endpoints, portal</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/get-started-with-ai-in-azure/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="display: flex; justify-content: space-between;"><span class="title">② Gen AI & Agents</span><span class="badge-pill pill-lab">LAB</span></div>
+                <div class="desc">Deploy, playground, agentes, SDK</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/get-started-with-generative-ai-and-agents/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="display: flex; justify-content: space-between;"><span class="title">③ Texto</span><span class="badge-pill pill-lab">LAB</span></div>
+                <div class="desc">Azure Language, SDK Python, agentes MCP</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/get-started-text-analysis-azure/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="display: flex; justify-content: space-between;"><span class="title">④ Speech</span><span class="badge-pill pill-lab">LAB</span></div>
+                <div class="desc">STT, TTS, modelos multimodais</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/get-started-speech-azure/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="display: flex; justify-content: space-between;"><span class="title">⑤ Visão</span><span class="badge-pill pill-lab">LAB</span></div>
+                <div class="desc">Modelos multimodais, geração de imagem</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/get-started-vision-azure/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="display: flex; justify-content: space-between;"><span class="title">⑥ Extração</span><span class="badge-pill pill-lab">LAB</span></div>
+                <div class="desc">Content Understanding: docs, imagens, áudio, vídeo</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/get-started-information-extraction/" target="_blank">Abrir →</a>
+            </div>
+        </div>
+        <a class="link" href="https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/" target="_blank" style="margin-top: 6px; font-size: 13px;">📌 Learning Path completo →</a>
+    </div>
+</div>
+
+<!-- 16: MÓDULOS COMPLEMENTARES -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="font-size: clamp(18px, 2vw, 26px);">📖 Módulos Complementares</h2>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div style="font-size: 18px;">🧠</div>
+                <div class="title">Introdução a conceitos de IA</div>
+                <div class="desc">Cargas de trabalho, Gen AI, NLP, fala, visão, extração</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="font-size: 18px;">📊</div>
+                <div class="title">Introdução a Machine Learning</div>
+                <div class="desc">Regressão, classificação, clustering, deep learning</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/fundamentals-machine-learning/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="font-size: 18px;">⚖️</div>
+                <div class="title">IA Responsável</div>
+                <div class="desc">6 princípios, deepfakes, copyright</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/modules/responsible-ai/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="font-size: 18px;">🎓</div>
+                <div class="title">Curso AI-901T00</div>
+                <div class="desc">Curso oficial instructor-led (24h)</div>
+                <a class="link" href="https://learn.microsoft.com/pt-br/training/courses/ai-901t00" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="font-size: 18px;">📐</div>
+                <div class="title">Arquitetura Foundry</div>
+                <div class="desc">Hierarquia, deployment types, RBAC, storage</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/azure/foundry/concepts/architecture" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div style="font-size: 18px;">🧰</div>
+                <div class="title">Foundry Tools</div>
+                <div class="desc">Catálogo completo de serviços de IA</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/azure/ai-services/what-are-ai-services" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 17: CENÁRIO WALKTHROUGH -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🎬 Exemplo: Assistente de Atendimento</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Cenário completo conectando todos os conceitos do Foundry</p>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+            <div class="module-card" style="border-left: 4px solid var(--color-primary);">
+                <div class="title">🎯 Cenário</div>
+                <div class="desc">Empresa quer um agente que responda dúvidas de clientes com base em manuais (PDF) e chamadas de áudio gravadas</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid var(--color-secondary);">
+                <div class="title">1️⃣ Foundry Resource + Project</div>
+                <div class="desc">Criar recurso no portal Azure + projeto no Foundry. Escolher região com compliance (Data Zone). Deploy do modelo GPT-4o (Global Standard).</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid var(--color-correct);">
+                <div class="title">2️⃣ Content Understanding</div>
+                <div class="desc">Extrair texto dos PDFs + transcrever áudios das chamadas usando Content Understanding (Foundry Tools). Indexar no Azure AI Search.</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid #FFC107;">
+                <div class="title">3️⃣ Agente + Knowledge + Guardrails</div>
+                <div class="desc">Criar agente com system instructions. Conectar knowledge sources (Azure AI Search) via tool catalog. Adicionar guardrails para detectar PII.</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid var(--color-accent);">
+                <div class="title">4️⃣ Testar + Deploy + Monitorar</div>
+                <div class="desc">Testar no Playground. Avaliar respostas com Evaluations. Deploy via Responses API. Monitorar latência/tokens no Azure Monitor.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 18: DICAS POR TÓPICO -->
+
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="font-size: clamp(18px, 2vw, 26px);">🎯 Dicas por Tópico</h2>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">💡</span><div><strong>IA Responsável:</strong> Decore os 6 princípios (FRPITA). Cada um tem um caso de uso específico.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Naming:</strong> O exame testa <strong>Microsoft Foundry</strong> (não Azure AI Studio). Foundry Tools (não Azure AI Services).</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Content Understanding:</strong> Extração multi-modal (docs, imagens, áudio, vídeo). Novo e pesado no domínio 2.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Agentes:</strong> Agent = modelo + system instructions + tools + memory + guardrails. Testar no Playground.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>SDK Python:</strong> Foundry SDK (<code>azure-ai-projects</code>). Saber criar cliente, endpoint, enviar mensagens.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Modelos multimodais:</strong> Processam texto + imagem + áudio no mesmo prompt.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Deployment types:</strong> Global = cross-region. Regional = região única. Data Zone = dentro da zona. Provisioned = capacidade reservada.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Guarda:</strong> Se vir "Assistants API" é legado. A resposta certa é "Responses API" (Agents v2).</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 19: ECOSSISTEMA — COMO FICA NO MERCADO -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🌐 Foundry no Ecossistema de IA</h2>
+        <table class="comparison-table">
+            <tr><th>Ferramenta</th><th>Tipo</th><th>Relação com Foundry</th></tr>
+            <tr><td><strong>LangChain</strong></td><td>Framework orquestração</td><td>Complementar. LangChain pode chamar Foundry via API</td></tr>
+            <tr><td><strong>Bedrock</strong></td><td>Plataforma AWS</td><td>Concorrente. Foundry se destaca com Foundry Tools unificados</td></tr>
+            <tr><td><strong>Claude</strong></td><td>Modelo + API</td><td>Disponível no catálogo Foundry + API direta</td></tr>
+            <tr><td><strong>OpenAI</strong></td><td>Modelo + API + ChatGPT</td><td>Disponível no catálogo Foundry (GPT, o-series, DALL-E)</td></tr>
+            <tr><td><strong>OpenRouter</strong></td><td>API Gateway</td><td>Complementar. Roteia para 70+ providers</td></tr>
+            <tr><td><strong>OpenClaw</strong></td><td>Agente pessoal</td><td>Complementar. OpenClaw usa Foundry como provider</td></tr>
+            <tr><td><strong>Hermes (Nous)</strong></td><td>Modelo open-source</td><td>Disponível no catálogo Foundry</td></tr>
+            <tr><td><strong>CrewAI</strong></td><td>Framework multi-agente</td><td>Complementar. CrewAI orquestra agentes em cima de modelos Foundry</td></tr>
+            <tr><td><strong>GitHub Copilot</strong></td><td>Assistente de código</td><td>AI Toolkit + Copilot integrados com Foundry</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Foundry é a plataforma.</strong> Os demais são modelos, frameworks ou gateways que se integram a ela.
+        </div>
+    </div>
+</div>
+
+<!-- 20: FLUXO DE DESENVOLVIMENTO -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔄 Fluxo de Desenvolvimento no Foundry</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+            <div class="module-card" style="border-left: 4px solid var(--color-primary);">
+                <div class="title">1️⃣ Criar Foundry Resource</div>
+                <div class="desc">No portal Azure (portal.azure.com) ou via CLI. Define região, RBAC, networking.</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid var(--color-secondary);">
+                <div class="title">2️⃣ Criar Projeto e Deploy de Modelo</div>
+                <div class="desc">No Foundry portal (ai.azure.com). Escolher modelo do catálogo (Global/Regional).</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid var(--color-correct);">
+                <div class="title">3️⃣ Testar no Playground</div>
+                <div class="desc">Testar prompts, parâmetros (temperature, top_p), system instructions.</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid #FFC107;">
+                <div class="title">4️⃣ Construir Agente</div>
+                <div class="desc">Adicionar system instructions, tools (MCP), knowledge, memory, guardrails.</div>
+            </div>
+            <div class="module-card" style="border-left: 4px solid var(--color-accent);">
+                <div class="title">5️⃣ Avaliar e Deploy</div>
+                <div class="desc">Evaluations (built-in) → Deploy → Monitor via Azure Monitor.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 21: PLANO DE AÇÃO -->
+<div class="slide">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px); animation-delay: 0.05s;">🚀 Plano de Ação</h2>
+        <p style="color: var(--color-secondary); animation-delay: 0.1s;">2 semanas · 2h/dia</p>
+        <div class="topic-list" style="margin-top: 6px;">
+            <div class="topic-item" style="animation-delay: 0.15s;"><span class="icon">1️⃣</span><div><strong>Learning Path oficial</strong> — 6 módulos com labs práticos (Foundry, agents, SDK, Content Understanding)</div></div>
+            <div class="topic-item" style="animation-delay: 0.2s;"><span class="icon">2️⃣</span><div><strong>Pratique no Foundry</strong> — Conta Azure gratuita, deploy de modelo, Playground, agente</div></div>
+            <div class="topic-item" style="animation-delay: 0.25s;"><span class="icon">3️⃣</span><div><strong>Decore evolução</strong> — Tabela old vs new (Azure AI Studio → Microsoft Foundry, Assistants → Responses API)</div></div>
+            <div class="topic-item" style="animation-delay: 0.3s;"><span class="icon">4️⃣</span><div><strong>Content Understanding</strong> — Tópico novo e pesado. Extraia info de documentos e imagens.</div></div>
+            <div class="topic-item" style="animation-delay: 0.35s;"><span class="icon">5️⃣</span><div><strong>6 princípios de IA Responsável</strong> — Saiba identificar cada um (Fairness, Reliability, Privacy, Inclusiveness, Transparency, Accountability)</div></div>
+            <div class="topic-item" style="animation-delay: 0.4s;"><span class="icon">6️⃣</span><div><strong>Simulado</strong> — Refazer até bater 70%+</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 8px; animation-delay: 0.45s;">
+            <strong>🎯 Meta:</strong> 70%+ no simulado → Agendar exame
+        </div>
+    </div>
+</div>
+
+<!-- 22: RECURSOS -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="font-size: clamp(18px, 2vw, 26px);">🔗 Recursos</h2>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📄 Study Guide Oficial</div>
+                <div class="desc">Todos os tópicos medidos no exame</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🧪 Practice Assessment</div>
+                <div class="desc">Simulado oficial no AI Skills Navigator</div>
+                <a class="link" href="https://aiskillsnavigator.microsoft.com/credentials/cert-83587e0a0754cfee561ade3e27d9fa1cdaf15ae03be52d2413b2b858d1b4eda4" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🏖 Exam Sandbox</div>
+                <div class="desc">Simulação do ambiente de prova</div>
+                <a class="link" href="https://aka.ms/examdemo" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Material de Estudo</div>
+                <div class="desc">Documento completo com transcrições + glossário</div>
+                <a class="link" href="material-de-estudo.md" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📋 Simulado 20 questões</div>
+                <div class="desc">Refaça o simulado</div>
+                <a class="link" href="index.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📊 Comparativos</div>
+                <div class="desc">9 docs comparando Foundry com outras plataformas</div>
+                <a class="link" href="comparativos/resumo.md" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🎓 AI-102 (Azure AI Engineer)</div>
+                <div class="desc">Próximo passo após AI-901 — material de estudos</div>
+                <a class="link" href="../az102/plano-de-estudos.md" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📺 The AI Show</div>
+                <div class="desc">Vídeos Microsoft sobre IA no Azure</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/shows/ai-show/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">❓ Microsoft Q&A</div>
+                <div class="desc">Fórum oficial de dúvidas</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/answers/products/" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 23: ENCERRAMENTO -->
+<div class="slide">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(40px, 6vw, 60px);">🎓</div>
+        <h2 class="slide-title" style="animation-delay: 0.1s;">Bons estudos!</h2>
+        <p style="font-size: clamp(14px, 1.4vw, 18px); color: var(--color-secondary); animation-delay: 0.2s;">Revisão + prática = certificação ✅</p>
+        <div style="margin-top: 16px; display: flex; gap: 14px; justify-content: center; animation-delay: 0.3s; flex-wrap: wrap;">
+            <a href="https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/" target="_blank" style="background: var(--color-primary); color: #fff; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600;">📚 Learning Path</a>
+            <a href="index.html" target="_blank" style="background: var(--color-card); color: var(--color-text); padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--color-border);">📝 Simulado</a>
+            <a href="material-de-estudo.md" target="_blank" style="background: var(--color-card); color: var(--color-text); padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--color-border);">📖 Material</a>
+            <a href="../az102/plano-de-estudos.md" target="_blank" style="background: var(--color-card); color: var(--color-secondary); padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--color-secondary);">🎓 AI-102</a>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">23</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = total;
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>

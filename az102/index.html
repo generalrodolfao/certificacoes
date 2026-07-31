@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado AI-102 — Azure AI Engineer Associate</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #0078D4;
+            --color-secondary: #50E6FF;
+            --color-accent: #DDA0DD;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-wrong: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #0078D4, #50E6FF);
+            --color-planejamento: #5CB8FF;
+            --color-genai: #DDA0DD;
+            --color-agencias: #4CAF50;
+            --color-visao: #FF9800;
+            --color-nlp: #00BCD4;
+            --color-mineracao: #E91E63;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: var(--typography-font-body);
+            overflow: hidden;
+        }
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+            }
+        }
+        .slide {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 48px 56px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s;
+            background: var(--color-background);
+            overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content {
+            width: 100%;
+            max-width: 960px;
+            max-height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+        }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(20px, 3vw, 36px); }
+        .slide-title {
+            font-size: clamp(32px, 5vw, 64px);
+            background: var(--primitive-gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+        .slide-sub {
+            font-size: clamp(16px, 2vw, 24px);
+            color: var(--color-muted);
+        }
+        .question-number {
+            display: inline-block;
+            background: var(--primitive-gradient-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            -webkit-text-fill-color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .question-text {
+            font-size: clamp(16px, 2vw, 24px);
+            font-weight: 600;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            margin-top: 4px;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: clamp(14px, 1.4vw, 18px);
+            line-height: 1.3;
+        }
+        .option:hover { border-color: var(--color-primary); background: #1E2A45; }
+        .option.selected { border-color: var(--color-primary); background: #1E2A45; }
+        .option .letter {
+            flex-shrink: 0;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .option.selected .letter { background: var(--color-primary); }
+        .option.correct { border-color: var(--color-correct); background: rgba(76,175,80,0.12); }
+        .option.correct .letter { background: var(--color-correct); }
+        .option.wrong { border-color: var(--color-wrong); background: rgba(244,67,54,0.12); }
+        .option.wrong .letter { background: var(--color-wrong); }
+        .feedback {
+            margin-top: 8px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: clamp(13px, 1.2vw, 16px);
+            text-align: left;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.correct { background: rgba(76,175,80,0.15); border-left: 4px solid var(--color-correct); }
+        .feedback.wrong { background: rgba(244,67,54,0.15); border-left: 4px solid var(--color-wrong); }
+        .check-btn {
+            align-self: flex-start;
+            padding: 10px 24px;
+            background: var(--color-primary);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .check-btn:hover { background: #0098E0; }
+        .check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .domain-tag {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .domain-planejamento { background: rgba(0,120,212,0.2); color: var(--color-planejamento); }
+        .domain-genai { background: rgba(221,160,221,0.2); color: var(--color-genai); }
+        .domain-agencias { background: rgba(76,175,80,0.2); color: var(--color-agencias); }
+        .domain-visao { background: rgba(255,152,0,0.2); color: var(--color-visao); }
+        .domain-nlp { background: rgba(0,188,212,0.2); color: var(--color-nlp); }
+        .domain-mineracao { background: rgba(233,30,99,0.2); color: var(--color-mineracao); }
+
+        .tag-difficulty {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .diff-easy { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .diff-med { background: rgba(255,193,7,0.2); color: #FFC107; }
+        .diff-hard { background: rgba(244,67,54,0.2); color: var(--color-wrong); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .stat-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number { font-size: clamp(28px, 4vw, 52px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: var(--color-muted); font-size: clamp(11px, 1vw, 14px); margin-top: 4px; }
+        .score-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--color-card);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+            background: var(--primitive-gradient-primary);
+        }
+
+        .question-review {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+        .question-review .qr-q { font-weight: 600; margin-bottom: 6px; }
+        .question-review .qr-a { color: var(--color-muted); }
+        .question-review .qr-status { font-weight: 700; }
+        .qr-status.correct { color: var(--color-correct); }
+        .qr-status.wrong { color: var(--color-wrong); }
+
+        .chart-container {
+            width: min(80%, 500px);
+            height: clamp(180px, 30vh, 280px);
+            margin: 0 auto;
+        }
+
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 12px;
+        }
+        .badge-item {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            gap: 4px;
+        }
+        .badge-item .label { font-size: 10px; color: var(--color-muted); }
+
+        .tag-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: var(--color-primary);
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+        .nav-controls {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 14px; }
+
+        @media (max-width: 768px) {
+            .slide { padding: 28px 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .badge-item { width: 64px; height: 64px; font-size: 22px; }
+        }
+        @media (max-width: 480px) {
+            .slide { padding: 20px 14px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .option { padding: 10px 14px; }
+        }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- ========================= SLIDE 1: CAPA ========================= -->
+<div class="slide active">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(40px, 8vw, 80px); margin-bottom: 8px;">🤖</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Simulado AI-102</h1>
+        <p style="font-size: clamp(18px, 2.5vw, 28px); color: var(--color-secondary); animation-delay: 0.2s;">Azure AI Engineer Associate</p>
+        <p style="color: var(--color-muted); font-size: clamp(14px, 1.6vw, 20px); animation-delay: 0.3s;">40 questões · 6 domínios · Revisão completa</p>
+        <div style="margin-top: 16px; animation-delay: 0.4s;">
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="domain-tag domain-nlp">NLP</span>
+            <span class="domain-tag domain-mineracao">Mineração</span>
+        </div>
+        <p style="color: var(--color-muted); font-size: 14px; margin-top: 24px; animation-delay: 0.5s;">Use ← → ou clique para navegar · Selecione a alternativa e clique em "Verificar"</p>
+    </div>
+</div>
+
+<!-- ========================= SLIDE 2: INSTRUÇÕES ========================= -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📋 Instruções</h2>
+        <div style="text-align: left; font-size: clamp(14px, 1.4vw, 18px); display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+            <p>✅ <strong>40 questões</strong> baseadas no exame oficial AI-102 (Azure AI Engineer Associate)</p>
+            <p>✅ <strong>6 domínios:</strong> Planejamento (20%) · IA Generativa (20%) · Agentes (17%) · Visão (17%) · NLP (13%) · Mineração (13%)</p>
+            <p>✅ Clique na alternativa desejada e depois em <strong>"Verificar"</strong> para conferir</p>
+            <p>✅ Use as setas do teclado ← → ou clique nas setas na navegação</p>
+            <p>✅ Ao final, veja seu <strong>desempenho por domínio</strong> com gráfico radar e revisão</p>
+            <p style="color: var(--color-muted);">⏱ Tempo sugerido: 45-60 minutos · Aprovação: ≥ 700 pontos (70%)</p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 1: PLANEJAR E GERENCIAR (Q1-Q8) ========================= -->
+
+<!-- Q1 -->
+<div class="slide" data-q="1" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 1</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual princípio de IA Responsável garante que os sistemas de IA sejam desenvolvidos para tratar todos os grupos de forma equitativa, sem viés discriminatório?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Transparência</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Privacidade e segurança</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Justiça (Fairness)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Responsabilidade (Accountability)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q2 -->
+<div class="slide" data-q="2" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 2</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">No Microsoft Foundry, qual função (role) do Azure RBAC tem permissão total para gerenciar projetos, implantar agentes e atribuir permissões a outros usuários?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Project Manager</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Contributor</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Owner</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Account Owner</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q3 -->
+<div class="slide" data-q="3" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 3</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você precisa garantir que seu agente no Foundry filtre conteúdo ofensivo tanto nas entradas do usuário quanto nas saídas geradas pelo modelo. Qual recurso deve ser configurado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Guardrails de Content Safety (input, output, tool calls, tool responses)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure Policy</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Azure Blueprints</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Log Analytics</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q4 -->
+<div class="slide" data-q="4" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 4</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma equipe de desenvolvedores precisa criar e gerenciar agentes no Foundry, mas não deve ter acesso a configurações de cobrança ou gerenciar permissões de outros usuários. Qual função deve ser atribuída?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Project Manager</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Owner</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Foundry User</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Account Owner</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q5 -->
+<div class="slide" data-q="5" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 5</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Sua empresa precisa garantir que toda implantação de modelo de IA passe por uma revisão de conformidade antes de ir para produção. Qual estratégia de governança é mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Configurar guardrails de Content Safety em cada implantação</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Usar Azure Policy para auditar todos os recursos de IA implantados</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Implementar um pipeline de CI/CD com aprovação manual obrigatória antes do deploy em produção</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Ativar o log de diagnóstico em todos os recursos de IA</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q6 -->
+<div class="slide" data-q="6" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 6</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">No Microsoft Foundry, qual tipo de implantação é mais indicado para cargas de trabalho de produção com volume previsível e necessidade de latência consistente?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Global Standard</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Regional Standard</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Provisioned (capacidade reservada)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Data Zone</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q7 -->
+<div class="slide" data-q="7" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 7</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Uma empresa de saúde precisa garantir que todos os dados processados por modelos de IA permaneçam dentro da União Europeia devido a requisitos regulatórios (GDPR). Qual tipo de implantação do Foundry atende a esse requisito?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Global Standard</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Regional Standard</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Provisioned</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Data Zone</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q8 -->
+<div class="slide" data-q="8" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 8</span>
+            <span class="domain-tag domain-planejamento">Planejamento</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual recurso do Foundry permite visualizar métricas de desempenho como latência, tokens por segundo e taxa de erros de um modelo implantado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Playground</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Model Catalog</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Monitoramento (Azure Monitor / Foundry observability)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Content Understanding</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 2: IA GENERATIVA (Q9-Q16) ========================= -->
+
+<!-- Q9 -->
+<div class="slide" data-q="9" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 9</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">No Microsoft Foundry, qual recurso permite testar interativamente diferentes prompts e configurações com um modelo de linguagem antes de implantá-lo em produção?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Playground</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Model Catalog</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Content Understanding Studio</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AI Search</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q10 -->
+<div class="slide" data-q="10" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 10</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">O que significa RAG (Retrieval-Augmented Generation) no contexto do Microsoft Foundry?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Método de compressão de modelos para reduzir custos de inferência</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Tipo de implantação de modelos com capacidade reservada e latência previsível</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Serviço de reconhecimento de áudio e fala em tempo real</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Técnica que combina recuperação de informações de fontes externas com geração de texto para fundamentar respostas em dados confiáveis</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q11 -->
+<div class="slide" data-q="11" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 11</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você está construindo um assistente que precisa responder perguntas sobre a documentação interna da empresa (centenas de PDFs). Qual abordagem é mais adequada para fundamentar as respostas em dados confiáveis?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fine-tuning do modelo com toda a documentação</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Incluir toda a documentação nas system instructions do agente</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Treinar um modelo customizado do zero com os documentos</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> RAG com AI Search como fonte de Knowledge conectada ao agente</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q12 -->
+<div class="slide" data-q="12" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 12</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">No Foundry, qual parâmetro de configuração controla a diversidade das respostas limitando o conjunto de tokens considerados ao percentil de probabilidade acumulada (nucleus sampling)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> temperature</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> top_p</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> max_tokens</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> frequency_penalty</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q13 -->
+<div class="slide" data-q="13" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 13</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Você precisa criar uma aplicação que permita aos usuários fazer perguntas sobre o conteúdo de vídeos de treinamento (áudio e cenas visuais). Qual combinação de recursos do Foundry é mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Content Understanding (extrair áudio + cenas) + agente com RAG + modelo generativo</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Computer Vision + Speech SDK</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Language Service + Text Analytics</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Machine Learning + AutoML para classificar vídeos</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q14 -->
+<div class="slide" data-q="14" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 14</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Ao implantar um modelo no Foundry, você precisa escolher entre Global Standard, Regional Standard, Provisioned ou Data Zone. Qual informação é necessária para fazer essa escolha?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Requisitos de latência, volume de chamadas, localidade dos dados e orçamento</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Apenas o nome do modelo a ser implantado</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Apenas a região do datacenter mais próximo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O número de usuários simultâneos esperados</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q15 -->
+<div class="slide" data-q="15" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 15</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Sua aplicação precisa gerar resumos de e-mails em formato JSON estruturado usando um modelo no Foundry. Qual abordagem é mais eficaz para garantir que a saída seja sempre JSON válido?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Configurar response_format como "json_object" nas system instructions e incluir o esquema JSON desejado</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fazer pós-processamento com regex para converter a saída de texto em JSON</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Treinar um modelo customizado apenas para gerar JSON</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar um modelo de embedding para converter a saída em JSON</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q16 -->
+<div class="slide" data-q="16" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 16</span>
+            <span class="domain-tag domain-genai">IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">No Foundry, como se chama a funcionalidade que permite fundamentar as respostas do modelo em fontes de dados externas conectadas ao projeto, como Azure AI Search?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Memory</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Tools</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Guardrails</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Knowledge</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 3: AGENTES (Q17-Q23) ========================= -->
+
+<!-- Q17 -->
+<div class="slide" data-q="17" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 17</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">No Foundry, qual elemento define o propósito, o tom, as regras de comportamento e as limitações de um agente?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Tools</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> System instructions (instruções do sistema)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Knowledge</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Memory</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q18 -->
+<div class="slide" data-q="18" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 18</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual protocolo padronizado e aberto o Foundry utiliza para conectar agentes a ferramentas e serviços externos de forma interoperável?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> HTTP REST</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> gRPC</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> MCP (Model Context Protocol)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AMQP</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q19 -->
+<div class="slide" data-q="19" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 19</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você precisa criar um agente no Foundry que possa consultar um banco de dados SQL para responder perguntas de clientes sobre seus pedidos. Como deve estender as capacidades do agente?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Adicionar o banco SQL como uma fonte de Knowledge</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Incluir todos os dados do banco nas system instructions do agente</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Criar uma ferramenta MCP conectada ao banco SQL e registrá-la como tool no agente</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar um modelo fine-tuned com os dados do banco</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q20 -->
+<div class="slide" data-q="20" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 20</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um agente de suporte precisa lembrar informações da conversa atual com o usuário (como nome, número do pedido) para fornecer respostas contextuais sem repetir perguntas. Qual recurso do agente permite esse comportamento?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Knowledge</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Session memory (memória de sessão)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> System instructions</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Tools</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q21 -->
+<div class="slide" data-q="21" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 21</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Você está criando um agente que precisa executar ações em múltiplos sistemas (CRM, ERP, sistema de tickets) baseado em comandos do usuário. O agente deve decidir qual sistema chamar e em qual ordem. Qual abordagem é mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Criar um agente separado para cada sistema</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Configurar function calling / tool calling no agente, registrando cada sistema como uma ferramenta</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Programar manualmente toda a lógica de decisão em uma função Python externa</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar RAG para que o agente aprenda qual sistema usar</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q22 -->
+<div class="slide" data-q="22" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 22</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">No Foundry, o recurso de Knowledge permite que agentes acessem fontes de dados externas para buscar informações. Qual serviço do Azure é comumente usado como backend de Knowledge para buscar dados não estruturados?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Azure SQL Database</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure AI Search</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Azure Cosmos DB</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Azure Blob Storage</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q23 -->
+<div class="slide" data-q="23" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 23</span>
+            <span class="domain-tag domain-agencias">Agentes</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Um agente de vendas no Foundry precisa enviar automaticamente um e-mail de confirmação quando detectar uma intenção de compra do usuário. Qual mecanismo o agente deve usar para executar essa ação externa?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> O agente gera texto explicando que precisa enviar um e-mail, e um processo separado executa</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> O agente usa uma ferramenta MCP conectada a um serviço de e-mail via function calling</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> O agente usa Knowledge para buscar instruções de como enviar e-mails</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O agente usa Memory para lembrar de enviar e-mails depois</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 4: VISÃO COMPUTACIONAL (Q24-Q30) ========================= -->
+
+<!-- Q24 -->
+<div class="slide" data-q="24" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 24</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual recurso do Azure Computer Vision é usado para detectar e extrair texto de imagens e documentos digitalizados?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Análise de sentimento</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Reconhecimento facial</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Descrição de imagens</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> OCR (Optical Character Recognition)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q25 -->
+<div class="slide" data-q="25" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 25</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual serviço do Azure permite identificar, verificar e analisar rostos em imagens, incluindo detecção de atributos como idade, emoção e óculos?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Computer Vision - Image Analysis</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Video Indexer</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Custom Vision</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Azure Face API</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q26 -->
+<div class="slide" data-q="26" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 26</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você precisa extrair legendas, identificar cenas, detectar rostos e reconhecer fala em uma biblioteca de vídeos. Qual serviço do Azure é mais adequado para essa análise multimodal de vídeo?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Video Indexer (Azure Video Analyzer)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Computer Vision - Image Analysis</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Custom Vision</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Content Understanding</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q27 -->
+<div class="slide" data-q="27" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 27</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa precisa classificar imagens de seus produtos em categorias personalizadas como "eletrônicos", "vestuário" e "alimentos". Qual serviço permite treinar um modelo de classificação com suas próprias imagens?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Custom Vision</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Computer Vision - Image Analysis</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Video Indexer</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Face API</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q28 -->
+<div class="slide" data-q="28" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 28</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Você está construindo uma aplicação de manutenção preditiva que analisa imagens de esteiras rolantes para detectar rachaduras e desgaste. O dataset de imagens com defeito é pequeno (cerca de 200 imagens). Qual abordagem é mais eficiente?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Treinar um modelo de deep learning do zero usando PyTorch/TensorFlow</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Usar OCR para detectar texto em relatórios de manutenção</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Usar Video Indexer para analisar vídeos das esteiras</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar Custom Vision com transfer learning a partir de um modelo pré-treinado</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q29 -->
+<div class="slide" data-q="29" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 29</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual recurso do Azure Computer Vision permite gerar uma descrição em linguagem natural (legenda) do conteúdo de uma imagem?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Image Analysis - Caption generation (geração de legendas)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> OCR</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Face detection</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Spatial Analysis</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q30 -->
+<div class="slide" data-q="30" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 30</span>
+            <span class="domain-tag domain-visao">Visão Computacional</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Uma loja de varejo quer usar IA para contar o número de pessoas entrando na loja, monitorar filas e detectar aglomerações em tempo real usando câmeras. Qual recurso do Azure Computer Vision é mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> OCR</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Image Analysis</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Spatial Analysis</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Custom Vision</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 5: NLP (Q31-Q35) ========================= -->
+
+<!-- Q31 -->
+<div class="slide" data-q="31" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 31</span>
+            <span class="domain-tag domain-nlp">NLP</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual recurso do Azure Language Service permite identificar automaticamente o idioma em que um texto foi escrito?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Detecção de idioma (Language Detection)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Análise de sentimento</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Reconhecimento de entidades (NER)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Extração de palavras-chave</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q32 -->
+<div class="slide" data-q="32" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 32</span>
+            <span class="domain-tag domain-nlp">NLP</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual recurso do Azure Language Service extrai entidades como pessoas, locais, organizações, datas e valores de um texto?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Análise de sentimento</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Detecção de idioma</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> NER (Named Entity Recognition)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Sumarização</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q33 -->
+<div class="slide" data-q="33" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 33</span>
+            <span class="domain-tag domain-nlp">NLP</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você precisa traduzir documentos de negócios do português para inglês, francês e alemão mantendo a formatação original. Qual serviço do Azure deve ser usado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Azure Language Service - NER</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure Content Understanding</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Azure AI Translator (Translation)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Azure Speech - Speech-to-text</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q34 -->
+<div class="slide" data-q="34" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 34</span>
+            <span class="domain-tag domain-nlp">NLP</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um chatbot de suporte ao cliente precisa identificar automaticamente quando um cliente está frustrado ou insatisfeito com base no texto da conversa. Qual recurso do Language Service é mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Detecção de idioma</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> NER (Named Entity Recognition)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Análise de sentimento (Sentiment Analysis)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Sumarização</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q35 -->
+<div class="slide" data-q="35" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 35</span>
+            <span class="domain-tag domain-nlp">NLP</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Você está construindo um sistema que transcreve chamadas de suporte em tempo real e analisa o sentimento durante a chamada para alertar supervisores sobre clientes insatisfeitos. Qual combinação de serviços é necessária?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Azure Speech (speech-to-text) + Azure Language Service (sentiment analysis)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure Speech (text-to-speech) + Azure Language (NER)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Azure AI Translator + Azure Speech (speech-to-text)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Content Understanding + Custom Vision</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 6: MINERAÇÃO DE CONHECIMENTO (Q36-Q40) ========================= -->
+
+<!-- Q36 -->
+<div class="slide" data-q="36" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 36</span>
+            <span class="domain-tag domain-mineracao">Mineração de Conhecimento</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual serviço do Azure permite criar índices de busca sobre dados não estruturados e fornece capacidades de busca全文 (full-text), busca vetorial e busca híbrida?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Azure SQL Database</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure Cosmos DB</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Azure AI Search</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Azure Blob Storage</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q37 -->
+<div class="slide" data-q="37" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 37</span>
+            <span class="domain-tag domain-mineracao">Mineração de Conhecimento</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você precisa extrair informações estruturadas (como nome do fornecedor, data de emissão, valor total, itens) de milhares de faturas em PDF. Qual serviço do Azure é mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Azure AI Search</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure Document Intelligence (antigo Form Recognizer)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Computer Vision - OCR</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Custom Vision</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q38 -->
+<div class="slide" data-q="38" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 38</span>
+            <span class="domain-tag domain-mineracao">Mineração de Conhecimento</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">No Azure AI Search, qual componente é responsável por conectar automaticamente uma fonte de dados a um índice e gerenciar o processo de ingestão e atualização dos dados?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Indexer</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Index</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Skillset</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Data Source</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q39 -->
+<div class="slide" data-q="39" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 39</span>
+            <span class="domain-tag domain-mineracao">Mineração de Conhecimento</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Você precisa criar um sistema de busca que permita aos usuários pesquisar documentos usando tanto palavras-chave quanto conceitos semânticos (ex: buscar "cachorro" e encontrar resultados sobre "animal de estimação"). Qual combinação de recursos do Azure AI Search permite isso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Faceted navigation + Scoring profiles</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Suggester (autocomplete) + Filters</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Cognitive skills (enriquecimento de IA) + Vector search (busca vetorial semântica)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Indexer + Data Source</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q40 -->
+<div class="slide" data-q="40" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 40</span>
+            <span class="domain-tag domain-mineracao">Mineração de Conhecimento</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">No Foundry, qual recurso unificado permite extrair informações estruturadas de múltiplos tipos de conteúdo (documentos, imagens, áudio e vídeo) usando modelos de IA pré-definidos e personalizáveis?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Azure AI Search</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Content Understanding</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Document Intelligence</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Computer Vision</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= RESULTADOS ========================= -->
+<div class="slide" id="results-slide">
+    <div class="slide-content" style="gap: 10px; overflow-y: auto; max-height: 100%; padding: 10px 0;">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📊 Resultado Final</h2>
+
+        <div class="stats-grid" id="resultsStats"></div>
+
+        <div style="width: 100%; margin-top: 4px;">
+            <p style="color: var(--color-muted); font-size: 13px; margin-bottom: 4px;">Pontuação geral</p>
+            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+        </div>
+
+        <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span id="scoreText" style="font-weight: 700; font-size: clamp(18px, 2.5vw, 28px);"></span>
+                <span id="statusText" style="font-weight: 600;"></span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+        <div id="domainLegend" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px;"></div>
+
+        <div id="reviewList" style="width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 4px;"></div>
+    </div>
+</div>
+
+</div><!-- /.slide-deck -->
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">43</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+const answers = {};
+const selections = {};
+const feedbacks = {};
+
+document.querySelectorAll('.slide[data-q]').forEach(s => {
+    const q = s.dataset.q;
+    answers[q] = s.dataset.answer;
+});
+
+function selectOption(el) {
+    const container = el.closest('.slide').querySelector('.options');
+    container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    const slide = el.closest('.slide');
+    slide.querySelector('.check-btn').disabled = false;
+}
+
+function checkAnswer(btn) {
+    const slide = btn.closest('.slide');
+    const q = slide.dataset.q;
+    const selected = slide.querySelector('.option.selected');
+    if (!selected) return;
+
+    const opt = selected.dataset.opt;
+    const correct = answers[q];
+    const feedback = slide.querySelector('.feedback');
+    const options = slide.querySelectorAll('.option');
+
+    options.forEach(o => {
+        o.style.cursor = 'default';
+        o.onclick = null;
+        if (o.dataset.opt === correct) o.classList.add('correct');
+    });
+
+    if (opt === correct) {
+        selected.classList.add('correct');
+        feedback.className = 'feedback show correct';
+        feedback.textContent = '✅ Correto!';
+        selections[q] = true;
+    } else {
+        selected.classList.add('wrong');
+        feedback.className = 'feedback show wrong';
+        feedback.textContent = `❌ Incorreto. A resposta certa é ${correct}.`;
+        selections[q] = false;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '✓ Verificado';
+    feedbacks[q] = true;
+}
+
+function nextSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx < slides.length - 1) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx + 1].classList.add('active');
+        updateCounter(currentIdx + 2);
+        if (slides[currentIdx + 1].id === 'results-slide') buildResults();
+    }
+}
+
+function prevSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx > 0) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx - 1].classList.add('active');
+        updateCounter(currentIdx);
+    }
+}
+
+function updateCounter(n) {
+    document.getElementById('current').textContent = n;
+    const total = document.querySelectorAll('.slide').length;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.option') && !e.target.closest('.check-btn')) nextSlide();
+});
+
+const domains = {
+    planejamento: { label: 'Planejamento', questions: [1,2,3,4,5,6,7,8], color: '#5CB8FF' },
+    genai: { label: 'IA Generativa', questions: [9,10,11,12,13,14,15,16], color: '#DDA0DD' },
+    agencias: { label: 'Agentes', questions: [17,18,19,20,21,22,23], color: '#4CAF50' },
+    visao: { label: 'Visão Computacional', questions: [24,25,26,27,28,29,30], color: '#FF9800' },
+    nlp: { label: 'NLP', questions: [31,32,33,34,35], color: '#00BCD4' },
+    mineracao: { label: 'Mineração Conhecimento', questions: [36,37,38,39,40], color: '#E91E63' }
+};
+
+const domainOrder = ['planejamento', 'genai', 'agencias', 'visao', 'nlp', 'mineracao'];
+
+function buildResults() {
+    const total = Object.keys(selections).length;
+    const correct = Object.values(selections).filter(v => v === true).length;
+    const wrong = total - correct;
+    const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+    const passed = pct >= 70;
+
+    document.getElementById('resultsStats').innerHTML = `
+        <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">Respondidas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #4CAF50; background: none; color: #4CAF50;">${correct}</div><div class="stat-label">Corretas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #F44336; background: none; color: #F44336;">${wrong}</div><div class="stat-label">Incorretas</div></div>
+        <div class="stat-card"><div class="stat-number">${pct}%</div><div class="stat-label">Aproveitamento</div></div>
+    `;
+
+    document.getElementById('scoreFill').style.width = pct + '%';
+    document.getElementById('scoreText').innerHTML = passed ? '🎉 Aprovado!' : '📚 Precisa estudar mais';
+    document.getElementById('statusText').innerHTML = passed
+        ? '<span style="color: #4CAF50;">✓ Acima de 70% — pronto para o exame!</span>'
+        : '<span style="color: #F44336;">✗ Abaixo de 70% — revise os tópicos com desempenho baixo</span>';
+
+    const domainData = {};
+    const domainLabels = [];
+    const domainColors = [];
+    const domainPcts = [];
+
+    domainOrder.forEach(key => {
+        const d = domains[key];
+        const answered = d.questions.filter(q => selections[q] !== undefined);
+        const corrects = answered.filter(q => selections[q] === true).length;
+        const pctVal = answered.length > 0 ? Math.round(corrects / answered.length * 100) : 0;
+        domainData[key] = { answered: answered.length, correct: corrects, pct: pctVal };
+        domainLabels.push(d.label);
+        domainColors.push(d.color);
+        domainPcts.push(pctVal);
+    });
+
+    const chartCtx = document.getElementById('resultChart');
+    if (chartCtx.chart) chartCtx.chart.destroy();
+
+    chartCtx.chart = new Chart(chartCtx, {
+        type: 'radar',
+        data: {
+            labels: domainLabels,
+            datasets: [{
+                label: 'Aproveitamento (%)',
+                data: domainPcts,
+                backgroundColor: 'rgba(0,120,212,0.1)',
+                borderColor: '#0078D4',
+                borderWidth: 2,
+                pointBackgroundColor: domainColors,
+                pointBorderColor: domainColors,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    ticks: { color: '#8B95B0', backdropColor: 'transparent', stepSize: 25 },
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    pointLabels: { color: '#E8EAF0', font: { size: 11 } }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    const legendHtml = domainOrder.map(key => {
+        const d = domains[key];
+        const dd = domainData[key];
+        return `<span style="font-size:11px;color:var(--color-muted);"><span style="color:${d.color};font-weight:700;">●</span> ${d.label}: ${dd.pct}% (${dd.correct}/${dd.answered})</span>`;
+    }).join(' ');
+    document.getElementById('domainLegend').innerHTML = legendHtml;
+
+    let reviewHtml = '';
+    const allQ = [];
+    domainOrder.forEach(key => allQ.push(...domains[key].questions));
+    allQ.forEach(q => {
+        if (selections[q] === undefined) return;
+        const status = selections[q] ? '✅' : '❌';
+        const statusClass = selections[q] ? 'correct' : 'wrong';
+        let domainName = '';
+        for (const key of domainOrder) {
+            if (domains[key].questions.includes(parseInt(q))) {
+                domainName = domains[key].label;
+                break;
+            }
+        }
+        reviewHtml += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} <span style="color:var(--color-muted);font-weight:400;font-size:12px;">[${domainName}]</span>: <span class="qr-status ${statusClass}">${status} ${selections[q] ? 'Correta' : 'Incorreta'}</span></div>
+                <div class="qr-a">Resposta correta: ${answers[q]}</div>
+            </div>
+        `;
+    });
+    document.getElementById('reviewList').innerHTML = reviewHtml;
+}
+
+// Initialize
+let totalSlides = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = totalSlides;
+document.getElementById('progressBar').style.width = (1 / totalSlides * 100) + '%';
+</script>
+</body>
+</html>

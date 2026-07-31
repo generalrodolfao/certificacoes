@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos AI-102 — Azure AI Engineer Associate</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #0078D4;
+            --color-secondary: #50E6FF;
+            --color-accent: #DDA0DD;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #0078D4, #50E6FF);
+            --primitive-gradient-accent: linear-gradient(135deg, #DDA0DD, #FF6B9D);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); }
+        .slide-title { font-size: clamp(26px, 4vw, 48px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-conceitos { background: rgba(221,160,221,0.2); color: var(--color-accent); }
+        .pill-implementacao { background: rgba(0,120,212,0.2); color: #5CB8FF; }
+        .pill-lab { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .pill-evo { background: rgba(255,193,7,0.2); color: #FFC107; }
+
+        .tip-box { background: rgba(0,120,212,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(11px, 0.95vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        .check { color: var(--color-correct); }
+        .cross { color: #F44336; }
+        .warn { color: #FFC107; }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">🧠</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Guia de Estudos AI-102</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">Azure AI Engineer Associate</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">18 slides · Material completo para certificação Microsoft</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s;">
+            <span class="badge-pill pill-conceitos">Conceitos 35%</span>
+            <span class="badge-pill pill-implementacao">Implementação 65%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama do Exame</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Nota de aprovação</div>
+                <div class="stat-number">700</div>
+                <div class="desc">Escala 0-1000 · Nível intermediário</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">⏱</div>
+                <div class="title">Duração</div>
+                <div class="stat-number">100 min</div>
+                <div class="desc">~40-50 questões</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">💵</div>
+                <div class="title">Preço</div>
+                <div class="stat-number">US$ 165</div>
+                <div class="desc">Consulte valores atualizados</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Público-alvo:</strong> AI engineers, data scientists, developers. Pré-requisito: experiência em Azure + Python/C#. Domínios: planejamento, GenAI, agentes, visão, NLP, knowledge mining.
+        </div>
+    </div>
+</div>
+
+<!-- 3: DOMÍNIO 1 — PLAN AND MANAGE -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-conceitos">Domínio 1</span>
+            <span style="color: var(--color-accent); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">15-20%</span>
+        </div>
+        <h2 style="text-align: left;">📐 Planejar e gerenciar soluções de IA no Azure</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🛡</span><div><strong>Segurança e governança</strong> — RBAC para Foundry (Foundry User, Owner, Project Manager), Managed Identity, Private Link, CMK, Key Vault</div></div>
+            <div class="topic-item"><span class="icon">💰</span><div><strong>Custo e capacidade</strong> — Global Standard vs Provisioned vs Data Zone, pay-per-token vs reservado, monitorar com Azure Monitor + Cost Management</div></div>
+            <div class="topic-item"><span class="icon">📊</span><div><strong>Monitoramento</strong> — Azure Monitor metrics, diagnostic logs, alerts por projeto, Application Insights para tracing</div></div>
+            <div class="topic-item"><span class="icon">⚖️</span><div><strong>IA Responsável</strong> — 6 princípios (FRPITA), Content Safety, guardrails, transparência, fairness</div></div>
+            <div class="topic-item"><span class="icon">🧩</span><div><strong>Networking</strong> — Managed VNet, BYO VNet, Private Endpoints, firewall rules, data exfiltration protection</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡</strong> Saber escolher o <strong>tipo de deployment</strong> certo para cada cenário (latência, compliance, custo) é ponto frequente na prova.
+        </div>
+    </div>
+</div>
+
+<!-- 4: DOMÍNIO 2 — GENERATIVE AI -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-implementacao">Domínio 2</span>
+            <span style="color: #5CB8FF; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">25-30%</span>
+        </div>
+        <h2 style="text-align: left;">🤖 Implementar soluções generativas de IA</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🏗</span><div><strong>Microsoft Foundry</strong> — Arquitetura: Resource → Project → Deployments. Model Catalog, Playground, SDK unificado (<code>azure-ai-projects</code>)</div></div>
+            <div class="topic-item"><span class="icon">✍️</span><div><strong>Prompts e parâmetros</strong> — System prompt, temperature, top_p, max_tokens, stop sequences, frequency/presence penalty</div></div>
+            <div class="topic-item"><span class="icon">📚</span><div><strong>RAG (Knowledge & Grounding)</strong> — Azure AI Search + tool catalog + MCP. Fontes: SharePoint, Fabric, Blob Storage. Permission-aware retrieval</div></div>
+            <div class="topic-item"><span class="icon">🚀</span><div><strong>Deployments</strong> — Global Standard, Global Provisioned, Global Batch, Data Zone, Regional, Developer (fine-tuning, sem SLA)</div></div>
+            <div class="topic-item"><span class="icon">🧪</span><div><strong>Avaliação</strong> — Built-in Evaluations, métricas de qualidade, safety, groundedness</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 5: DOMÍNIO 3 — AGENTIC SOLUTIONS -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-implementacao">Domínio 3</span>
+            <span style="color: #5CB8FF; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">15-20%</span>
+        </div>
+        <h2 style="text-align: left;">🕵️ Implementar soluções agentic</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🤖</span><div><strong>Agentes</strong> — System instructions + modelo + tools + knowledge + memory + guardrails</div></div>
+            <div class="topic-item"><span class="icon">🔧</span><div><strong>Tools / MCP</strong> — Tool catalog integrado ao Foundry. Model Context Protocol para conectar serviços externos (SharePoint, SQL, APIs REST)</div></div>
+            <div class="topic-item"><span class="icon">🧠</span><div><strong>Knowledge</strong> — Bases de conhecimento reutilizáveis conectadas via tool catalog. Azure AI Search como engine de RAG</div></div>
+            <div class="topic-item"><span class="icon">💾</span><div><strong>Memory</strong> — Histórico de conversas integrado. Agent memory para contexto contínuo</div></div>
+            <div class="topic-item"><span class="icon">📡</span><div><strong>Responses API (Agents v2)</strong> — API unificada <code>/openai/v1/</code>. Conversations, Items, Responses. Substitui Assistants API legada</div></div>
+            <div class="topic-item"><span class="icon">🔄</span><div><strong>Fluxo</strong> — Playground → Portal → SDK → Evaluations → Deploy → Monitor</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 6: DOMÍNIO 4 — COMPUTER VISION -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-implementacao">Domínio 4</span>
+            <span style="color: #5CB8FF; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">15-20%</span>
+        </div>
+        <h2 style="text-align: left;">👁 Implementar soluções de visão computacional</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🖼</span><div><strong>Image Analysis</strong> — Legendagem, detecção de objetos, tags, OCR (Read API), modelos multimodais (imagem + texto no prompt)</div></div>
+            <div class="topic-item"><span class="icon">📝</span><div><strong>OCR</strong> — Azure AI Vision Read API vs Document Intelligence. Extrair texto de imagens, PDFs, documentos digitalizados</div></div>
+            <div class="topic-item"><span class="icon">🎯</span><div><strong>Custom Vision</strong> — Classificação de imagem (multiclasse/multirótulo) + detecção de objetos. Treinar com portal ou API. Export para ONNX, TensorFlow</div></div>
+            <div class="topic-item"><span class="icon">👤</span><div><strong>Face API</strong> — Detecção facial, identificação, verificação. Liveness detection. Uso responsável: face não identifica emoções</div></div>
+            <div class="topic-item"><span class="icon">📹</span><div><strong>Video Analysis</strong> — Video Indexer: extrair insights, transcrições, faces, objetos, OCR de vídeos</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡</strong> Face API não pode mais ser usada para identificar emoções. Saber quando usar <strong>Custom Vision</strong> vs <strong>Image Analysis</strong> pré-treinado.
+        </div>
+    </div>
+</div>
+
+<!-- 7: DOMÍNIO 5 — NLP -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-implementacao">Domínio 5</span>
+            <span style="color: #5CB8FF; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">20-25%</span>
+        </div>
+        <h2 style="text-align: left;">📝 Implementar soluções de NLP</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">📊</span><div><strong>Azure AI Language</strong> — Análise de sentimento (opinion mining), extração de entidades nomeadas (NER), reconhecimento de PII, sumarização, detecção de idioma</div></div>
+            <div class="topic-item"><span class="icon">🌐</span><div><strong>Translator</strong> — Tradução automática 100+ idiomas. Document Translation, Custom Translator. Roteamento dinâmico vs dicionário</div></div>
+            <div class="topic-item"><span class="icon">🎤</span><div><strong>Speech-to-Text</strong> — Transcrição em tempo real e batch. Custom Speech (modelos acústicos + linguísticos). Formato: WAV, MP3, etc.</div></div>
+            <div class="topic-item"><span class="icon">🔊</span><div><strong>Text-to-Speech</strong> — SSML, vozes neurais, voz personalizada (Custom Neural Voice), Speaking styles</div></div>
+            <div class="topic-item"><span class="icon">🗣</span><div><strong>Speech Translation</strong> — Tradução de fala em tempo real. Speech SDK para streaming</div></div>
+            <div class="topic-item"><span class="icon">📋</span><div><strong>Custom Text Classification</strong> — Classificação de documentos customizada (single vs multi-label). Language service + Studio</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 8: DOMÍNIO 6 — KNOWLEDGE MINING -->
+<div class="slide">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-conceitos">Domínio 6</span>
+            <span style="color: var(--color-accent); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">10-15%</span>
+        </div>
+        <h2 style="text-align: left;">🔍 Knowledge Mining e Extração de Informações</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🔎</span><div><strong>Azure AI Search</strong> — Search index, indexers, semantic ranking, vector search, hybrid search. Fontes: Blob, SQL, Cosmos DB, SharePoint</div></div>
+            <div class="topic-item"><span class="icon">🧩</span><div><strong>AI Enrichment</strong> — Skillsets: OCR, NER, tradução, entidades. Cognitive Skills + Custom Skills (Azure Functions)</div></div>
+            <div class="topic-item"><span class="icon">📄</span><div><strong>Document Intelligence</strong> — Análise de documentos (prebuilt vs custom). Layout, invoices, receipts, identity documents, contracts</div></div>
+            <div class="topic-item"><span class="icon">🎬</span><div><strong>Content Understanding</strong> — Extração multi-modal: documentos, imagens, áudio, vídeo. API unificada no Foundry Tools</div></div>
+            <div class="topic-item"><span class="icon">📂</span><div><strong>Knowledge Store</strong> — Projeções em tabelas + objetos no Azure Storage para downstream</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 9: ARQUITETURA DO FOUNDRY -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🏗 Arquitetura do Foundry</h2>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px; font-family: monospace; font-size: clamp(11px, 0.9vw, 13px); text-align: left; line-height: 1.6;">
+            Foundry Resource (governance, RBAC, networking)<br>
+            <span style="color: var(--color-muted);">├──</span> Model Deployments (Global / Regional / Data Zone)<br>
+            <span style="color: var(--color-muted);">├──</span> Security Settings (Managed Identity, CMK, Private Link)<br>
+            <span style="color: var(--color-muted);">├──</span> Connections (Storage, Key Vault, AI Search)<br>
+            <span style="color: var(--color-muted);">│</span><br>
+            <span style="color: var(--color-muted);">└──</span> <strong>Project 1</strong> (development boundary)<br>
+            <span style="color: var(--color-muted);">    ├──</span> Project Assets (agents, evaluations, files)<br>
+            <span style="color: var(--color-muted);">    └──</span> Project-scoped RBAC<br>
+            <span style="color: var(--color-muted);">│</span><br>
+            <span style="color: var(--color-muted);">└──</span> <strong>Project 2</strong> (isolado do Project 1)
+        </div>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Foundry Resource:</strong> Top-level. Governance centralizada, networking, model deployments, conexões a recursos</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Project:</strong> Limite de desenvolvimento. Times isolados constroem agentes, avaliações e assets próprios</div></div>
+            <div class="topic-item"><span class="icon">🔹</span><div><strong>Connected Resources:</strong> Storage, Key Vault, AI Search — governança separada, conexão via connections</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 10: FOUNDRY TOOLS — CATÁLOGO -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🧰 Foundry Tools — Catálogo de Serviços</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Antigo Azure AI Services. REST APIs + SDKs para construção de soluções de IA.</p>
+        <div class="grid-3" style="margin-top: 4px;">
+            <div class="module-card">
+                <div class="title">👁 Vision</div>
+                <div class="desc">Image Analysis, OCR, Custom Vision, Face, Video Indexer</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📝 Language</div>
+                <div class="desc">Sentimento, NER, PII, sumarização, classificação, detecção de idioma</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔊 Speech</div>
+                <div class="desc">STT, TTS, speech translation, speaker recognition, Custom Speech</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🌐 Translator</div>
+                <div class="desc">Tradução 100+ idiomas, Document Translation, Custom Translator</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📄 Document Intelligence</div>
+                <div class="desc">Layout, invoices, receipts, identity docs — prebuilt e custom</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🎬 Content Understanding</div>
+                <div class="desc">Extração multi-modal: docs, imagens, áudio, vídeo</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🛡 Content Safety</div>
+                <div class="desc">Detecção de conteúdo indesejado, guardrails, jailbreak detection</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔍 AI Search</div>
+                <div class="desc">Vector search, semantic ranking, hybrid search, skillsets</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🧠 Azure OpenAI</div>
+                <div class="desc">GPT, o-series, DALL-E, embeddings. Modelos via Foundry</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 11: CONTENT SAFETY E GUARDRAILS -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🛡 Content Safety e Guardrails</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Camada de segurança essential para produção</p>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">🛡 Content Safety Studio</div>
+                <div class="desc">Detecção de conteúdo de ódio, sexual, violência, automutilação. Texto + imagens. Severidade 0-6</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-correct);">
+                <div class="title">🚧 Guardrails no Foundry</div>
+                <div class="desc">Content filters para input, output, tool calls e tool responses. Aplicados por projeto</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FFC107;">
+                <div class="title">🔓 Jailbreak Detection</div>
+                <div class="desc">Detecta tentativas de jailbreak no input. Configurável no Content Safety</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">📊 Monitoring</div>
+                <div class="desc">Azure Monitor + Content Safety logs. Alertas por severidade. Dashboard de safety</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">🔌 SDK</div>
+                <div class="desc"><code>azure-ai-contentsafety</code> — análise programática de texto e imagem</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FF6B9D;">
+                <div class="title">⚙️ Configuração</div>
+                <div class="desc">Bloco por severidade, níveis por categoria. Custom categories para domínios específicos</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 12: IA RESPONSÁVEL APLICADA -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">⚖️ IA Responsável — Princípios Aplicados</h2>
+        <table class="comparison-table">
+            <tr><th>Princípio</th><th>Sigla</th><th>Aplicação prática no Azure</th></tr>
+            <tr><td><strong>Fairness</strong></td><td>F</td><td>Fairlearn, avaliação de viés em modelos, parity constraints</td></tr>
+            <tr><td><strong>Reliability & Safety</strong></td><td>R</td><td>Content Safety, guardrails, jailbreak detection, testing em produção</td></tr>
+            <tr><td><strong>Privacy & Security</strong></td><td>P</td><td>CMK, Private Link, Managed Identity, PII detection, data residency</td></tr>
+            <tr><td><strong>Inclusiveness</strong></td><td>I</td><td>Acessibilidade, Cognitive Services para todos os públicos, multilingual</td></tr>
+            <tr><td><strong>Transparency</strong></td><td>T</td><td>Documentação de modelo, Impact Assessments, notas de transparência</td></tr>
+            <tr><td><strong>Accountability</strong></td><td>A</td><td>Azure Policy, RBAC, audit logs, lineage tracking</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Mnemônico: FRPITA</strong> — Cada princípio tem um serviço Azure correspondente. Saber qual se aplica a cada cenário.
+        </div>
+    </div>
+</div>
+
+<!-- 13: SDK — PYTHON E C# -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="text-align: left;">💻 SDK — Padrões de Desenvolvimento</h2>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">🐍 Python — azure-ai-projects</div>
+                <div class="desc">SDK unificado para Foundry. Client → Project Client → Chat, Agents, Tools. <code>DefaultAzureCredential</code> para auth</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-correct);">
+                <div class="title">🔷 C# — Azure.AI.Projects</div>
+                <div class="desc">Mesmo padrão. NuGet package. ProjectClient, agent operations, tool binding</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FFC107;">
+                <div class="title">📡 Responses API</div>
+                <div class="desc"><code>client.ai_client.create_response()</code> — substitui Assistants API</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">🔌 Autenticação</div>
+                <div class="desc">DefaultAzureCredential, Managed Identity, API Key (dev). RBAC via Foundry User/Owner roles</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">🧪 Exemplo Python</div>
+                <div class="desc"><code>client = ProjectClient(conn_str, credential)</code> → <code>agent = client.agents.create_agent(model, instructions)</code></div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FF6B9D;">
+                <div class="title">📦 Outros SDKs</div>
+                <div class="desc"><code>azure-ai-vision</code>, <code>azure-ai-textanalytics</code>, <code>azure-ai-translation</code>, <code>azure-ai-contentsafety</code></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 14: LABORATÓRIOS PRÁTICOS -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">🔬 Laboratórios Essenciais</h2>
+        <p class="slide-sub">Mão na massa — domine os serviços principais</p>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">🟦 Foundry Portal</div>
+                <div class="desc">Criar recurso, projeto, deploy de modelo, Playground, agentes</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-correct);">
+                <div class="title">🟩 Foundry SDK (Python)</div>
+                <div class="desc">Chat com modelo, criar agente, tool binding, Responses API</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">🟪 Azure AI Vision</div>
+                <div class="desc">Image Analysis, OCR (Read API), Custom Vision treinamento + predição</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">🟦 Azure AI Language</div>
+                <div class="desc">Sentimento, NER, PII, sumarização via SDK Python</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FFC107;">
+                <div class="title">🟡 Azure Speech</div>
+                <div class="desc">STT em tempo real, TTS com SSML, speech translation</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FF6B9D;">
+                <div class="title">🟠 AI Search + Document Intelligence</div>
+                <div class="desc">Indexar documentos, skillsets, enrichment, query com vector search</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 15: RECURSOS OFICIAIS -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">📚 Recursos Oficiais de Aprendizado</h2>
+        <p class="slide-sub">Microsoft Learn + Documentação</p>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📄 Study Guide Oficial</div>
+                <div class="desc">Todos os tópicos medidos no exame AI-102</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-102" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🧪 Practice Assessment</div>
+                <div class="desc">Simulado oficial no AI Skills Navigator</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/practice/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Learning Path</div>
+                <div class="desc">"Create AI solutions with Azure AI Services"</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/paths/create-ai-solutions-azure-ai-services/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🎓 Curso AI-102T00</div>
+                <div class="desc">Curso oficial instructor-led (5 dias)</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/training/courses/ai-102t00" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🏖 Exam Sandbox</div>
+                <div class="desc">Simulação do ambiente de prova</div>
+                <a class="link" href="https://aka.ms/examdemo" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📘 Azure AI Docs</div>
+                <div class="desc">Documentação completa dos serviços</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/azure/ai-services/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📺 The AI Show</div>
+                <div class="desc">Vídeos Microsoft sobre IA no Azure</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/shows/ai-show/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">❓ Microsoft Q&A</div>
+                <div class="desc">Fórum oficial de dúvidas</div>
+                <a class="link" href="https://learn.microsoft.com/en-us/answers/products/" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 16: DICAS E ESTRATÉGIA -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="font-size: clamp(18px, 2vw, 26px);">🎯 Dicas e Estratégia de Prova</h2>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Leia o estudo guia:</strong> O <a class="link" href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-102" target="_blank">study guide oficial</a> lista exatamente o que cai. Use como checklist.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Domine o Foundry:</strong> Saber navegar no portal, criar projeto, deploy, playground, agentes. 55-60% do exame é Foundry.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>SDK Python:</strong> O exame testa código. Saiba criar cliente, enviar mensagem, criar agente com azure-ai-projects.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Casos de uso:</strong> A prova apresenta cenários e pergunta qual serviço usar. Treine identificar qual Azure AI service resolve cada problema.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>RBAC:</strong> Foundry User vs Owner vs Project Manager. Saber quem pode criar agente, deploy, gerenciar projeto.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Deployment types:</strong> Saber diferença entre Global Standard, Provisioned, Data Zone, Regional, Developer. Quando usar cada um.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Content Safety:</strong> Guardrails, jailbreak detection, severidade 0-6, categorias. Essencial para produção.</div></div>
+            <div class="topic-item"><span class="icon">💡</span><div><strong>Legado vs Novo:</strong> Foundry (não AI Studio). Responses API (não Assistants). azure-ai-projects (não pacotes separados).</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 17: PLANO DE AÇÃO — 4 SEMANAS -->
+<div class="slide">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px); animation-delay: 0.05s;">🚀 Plano de Ação — 4 Semanas</h2>
+        <p style="color: var(--color-secondary); animation-delay: 0.1s;">~2h/dia · Foco em prática + revisão</p>
+        <div class="topic-list" style="margin-top: 6px;">
+            <div class="topic-item" style="animation-delay: 0.15s;"><span class="icon">1️⃣</span><div><strong>Semana 1 — Fundamentos</strong> Study Guide + Learning Path + Laboratórios Foundry portal (criar recurso, projeto, deploy, playground)</div></div>
+            <div class="topic-item" style="animation-delay: 0.2s;"><span class="icon">2️⃣</span><div><strong>Semana 2 — Serviços Core</strong> Vision, Language, Speech, Document Intelligence + SDK Python. Labs práticos de cada serviço</div></div>
+            <div class="topic-item" style="animation-delay: 0.25s;"><span class="icon">3️⃣</span><div><strong>Semana 3 — Agentes + Governance</strong> Agentes no Foundry, Responses API, Content Safety, guardrails, RBAC, deployment types</div></div>
+            <div class="topic-item" style="animation-delay: 0.3s;"><span class="icon">4️⃣</span><div><strong>Semana 4 — Revisão + Simulados</strong> Refazer labs, simulado oficial, revisar study guide, agendar exame</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 8px; animation-delay: 0.45s;">
+            <strong>🎯 Meta:</strong> 85%+ no Practice Assessment → Agendar exame
+        </div>
+    </div>
+</div>
+
+<!-- 18: ENCERRAMENTO -->
+<div class="slide">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(40px, 6vw, 60px);">🎓</div>
+        <h2 class="slide-title" style="animation-delay: 0.1s;">Bons estudos!</h2>
+        <p style="font-size: clamp(14px, 1.4vw, 18px); color: var(--color-secondary); animation-delay: 0.2s;">Prática + revisão = Azure AI Engineer ✅</p>
+        <div style="margin-top: 16px; display: flex; gap: 14px; justify-content: center; animation-delay: 0.3s; flex-wrap: wrap;">
+            <a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/" target="_blank" style="background: var(--color-primary); color: #fff; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600;">📄 Página do Exame</a>
+            <a href="https://learn.microsoft.com/en-us/training/paths/create-ai-solutions-azure-ai-services/" target="_blank" style="background: var(--color-card); color: var(--color-text); padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--color-border);">📚 Learning Path</a>
+            <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-102" target="_blank" style="background: var(--color-card); color: var(--color-text); padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--color-border);">📖 Study Guide</a>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">18</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = total;
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>

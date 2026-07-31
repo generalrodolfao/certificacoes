@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Trilhas Data & IA — AWS · Azure · GCP · Estratégia</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #FF9900;
+            --color-secondary: #7AA116;
+            --color-accent: #44B9D6;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-wrong: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #FF9900, #FF5F00);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: var(--typography-font-body);
+            overflow: hidden;
+        }
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+            }
+        }
+        .slide {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 48px 56px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s;
+            background: var(--color-background);
+            overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content {
+            width: 100%;
+            max-width: 960px;
+            max-height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+        }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(20px, 3vw, 36px); }
+        .slide-title {
+            font-size: clamp(32px, 5vw, 64px);
+            background: var(--primitive-gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+        .slide-sub {
+            font-size: clamp(16px, 2vw, 24px);
+            color: var(--color-muted);
+        }
+        .question-number {
+            display: inline-block;
+            background: var(--primitive-gradient-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            -webkit-text-fill-color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .question-text {
+            font-size: clamp(16px, 2vw, 24px);
+            font-weight: 600;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            margin-top: 4px;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: clamp(14px, 1.4vw, 18px);
+            line-height: 1.3;
+        }
+        .option:hover { border-color: var(--color-primary); background: #1E2A45; }
+        .option.selected { border-color: var(--color-primary); background: #1E2A45; }
+        .option .letter {
+            flex-shrink: 0;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .option.selected .letter { background: var(--color-primary); }
+        .option.correct { border-color: var(--color-correct); background: rgba(76,175,80,0.12); }
+        .option.correct .letter { background: var(--color-correct); }
+        .option.wrong { border-color: var(--color-wrong); background: rgba(244,67,54,0.12); }
+        .option.wrong .letter { background: var(--color-wrong); }
+        .feedback {
+            margin-top: 8px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: clamp(13px, 1.2vw, 16px);
+            text-align: left;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.correct { background: rgba(76,175,80,0.15); border-left: 4px solid var(--color-correct); }
+        .feedback.wrong { background: rgba(244,67,54,0.15); border-left: 4px solid var(--color-wrong); }
+        .check-btn {
+            align-self: flex-start;
+            padding: 10px 24px;
+            background: var(--color-primary);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .check-btn:hover { background: #FFB347; color: #0B0E14; }
+        .check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .domain-tag {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .domain-estrategia { background: rgba(68,185,214,0.2); color: var(--color-accent); }
+        .domain-aws { background: rgba(255,153,0,0.2); color: #FFB347; }
+        .domain-azure { background: rgba(0,120,212,0.2); color: #5CB8FF; }
+        .domain-gcp { background: rgba(122,161,22,0.2); color: #B5C950; }
+
+        .tag-difficulty {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .diff-easy { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .diff-med { background: rgba(255,193,7,0.2); color: #FFC107; }
+        .diff-hard { background: rgba(244,67,54,0.2); color: var(--color-wrong); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .stat-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number { font-size: clamp(28px, 4vw, 52px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: var(--color-muted); font-size: clamp(11px, 1vw, 14px); margin-top: 4px; }
+        .score-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--color-card);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+            background: var(--primitive-gradient-primary);
+        }
+
+        .question-review {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+        .question-review .qr-q { font-weight: 600; margin-bottom: 6px; }
+        .question-review .qr-a { color: var(--color-muted); }
+        .question-review .qr-status { font-weight: 700; }
+        .qr-status.correct { color: var(--color-correct); }
+        .qr-status.wrong { color: var(--color-wrong); }
+
+        .chart-container {
+            width: min(80%, 500px);
+            height: clamp(180px, 30vh, 280px);
+            margin: 0 auto;
+        }
+
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 12px;
+        }
+        .badge-item {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            gap: 4px;
+        }
+        .badge-item .label { font-size: 10px; color: var(--color-muted); }
+
+        .tag-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: var(--color-primary);
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+        .nav-controls {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 14px; }
+
+        @media (max-width: 768px) {
+            .slide { padding: 28px 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .badge-item { width: 64px; height: 64px; font-size: 22px; }
+        }
+        @media (max-width: 480px) {
+            .slide { padding: 20px 14px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .option { padding: 10px 14px; }
+        }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- ========================= SLIDE 1: CAPA ========================= -->
+<div class="slide active">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(40px, 8vw, 80px); margin-bottom: 8px;">🏆</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Simulado Trilhas Data & IA</h1>
+        <p style="font-size: clamp(18px, 2.5vw, 28px); color: var(--color-secondary); animation-delay: 0.2s;">Certificações de Dados e IA — foco em IA</p>
+        <p style="color: var(--color-muted); font-size: clamp(14px, 1.6vw, 20px); animation-delay: 0.3s;">40 questões · 4 domínios · AWS · Azure · GCP · Estratégia</p>
+        <div style="margin-top: 16px; animation-delay: 0.4s;">
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+        </div>
+        <p style="color: var(--color-muted); font-size: 14px; margin-top: 24px; animation-delay: 0.5s;">Use ← → ou clique para navegar · Selecione a alternativa e clique em "Verificar"</p>
+    </div>
+</div>
+
+<!-- ========================= SLIDE 2: INSTRUÇÕES ========================= -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📋 Instruções</h2>
+        <div style="text-align: left; font-size: clamp(14px, 1.4vw, 18px); display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+            <p>✅ <strong>40 questões</strong> sobre as trilhas de certificação de Dados & IA (2026)</p>
+            <p>✅ <strong>4 domínios:</strong> Estratégia (10) · AWS (10) · Azure (10) · GCP (10)</p>
+            <p>✅ Clique na alternativa desejada e depois em <strong>"Verificar"</strong> para conferir</p>
+            <p>✅ Use as setas do teclado ← → ou clique nas setas na navegação</p>
+            <p>✅ Ao final, veja seu <strong>desempenho por domínio</strong> com gráfico radar e revisão</p>
+            <p style="color: var(--color-muted);">⏱ Tempo sugerido: 30-40 minutos · Aprovação: ≥ 70%</p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: ESTRATÉGIA (Q1-Q10) ========================= -->
+
+<!-- Q1 -->
+<div class="slide" data-q="1" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 1</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é a certificação foundational de IA mais rápida do mercado em 2026, segundo a trilha estratégica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> AWS Certified AI Practitioner (AIF-C01)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Microsoft Azure AI Fundamentals (AI-901)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Google Cloud Generative AI Leader (10-20h)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> NVIDIA Generative AI and LLMs (NCA-GENL)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q2 -->
+<div class="slide" data-q="2" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 2</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um profissional com 5 anos de TI tradicional (suporte/infra) quer migrar para IA. Qual é o primeiro passo recomendado pela trilha estratégica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Estudar três clouds em paralelo para ampliar o leque</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Escolher uma cloud e começar pelos fundamentos de nuvem + IA</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Fazer direto a certificação Professional de IA</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Estudar apenas matemática e estatística por 6 meses</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q3 -->
+<div class="slide" data-q="3" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 3</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual é a ordem de demanda de mercado de IA em 2026, segundo o benchmark do time?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> IA generativa/agentes > engenharia de dados > ML/MLOps > analytics</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Analytics > ML/MLOps > engenharia de dados > IA generativa</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Engenharia de dados > IA generativa > analytics > ML/MLOps</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Todas as áreas têm exatamente a mesma demanda</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q4 -->
+<div class="slide" data-q="4" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 4</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual cadência de estudo a trilha estratégica recomenda para concluir o roadmap em 12 meses?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> 1-2 horas por fim de semana</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> 40 horas semanais em tempo integral</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> 10-15 horas por semana (1h/dia útil + fim de semana)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Somente 1 mês intensivo antes de cada prova</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q5 -->
+<div class="slide" data-q="5" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 5</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um profissional já domina AWS e busca o maior prestígio técnico em Machine Learning e salários de topo. Qual caminho a trilha estratégica indica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fazer a trilha AWS completa desde o CLF-C02</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Migrar para Azure e começar do AZ-900</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Estudar as três clouds em paralelo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> GCP — Professional Machine Learning Engineer (provas mais respeitadas em ML)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q6 -->
+<div class="slide" data-q="6" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 6</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa enterprise que usa intensamente Microsoft 365, Office e Power Platform quer certificar seu time de IA. Qual cloud é a escolha mais natural?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> AWS — maior catálogo de serviços</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure — integração com Microsoft 365, Copilot e Foundry</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> GCP — melhores salários em ML</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Qualquer cloud, pois a integração é indiferente</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q7 -->
+<div class="slide" data-q="7" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 7</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é a "regra de ouro" da trilha estratégica ao escolher clouds?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Profundidade em UMA cloud vence conhecimento raso em três</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Estudar as três clouds simultaneamente é sempre melhor</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Certificações dispensam prática e projetos</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Sempre começar pela cloud mais barata</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q8 -->
+<div class="slide" data-q="8" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 8</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">A trilha prioriza IA em vez de dados. Qual é a justificativa central dessa decisão?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Dados perderam valor de mercado e não são mais necessários</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Certificações de dados foram todas aposentadas</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> O mercado contrata e paga mais por quem aplica dados para construir IA; dados são pré-requisito implícito</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> IA é mais fácil de aprender que dados</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q9 -->
+<div class="slide" data-q="9" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 9</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um profissional já produz soluções de GenAI/RAG/agentes em produção. Qual é o atalho recomendado na trilha estratégica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Começar do zero pela certificação foundational de nuvem</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fazer o curso completo de SQL e Python novamente</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Tirar todas as certificações foundations das três clouds</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Ir direto para uma certificação de agentes (CCAR-F, AIP-C01 ou NCP-AAI) e fortalecer o portfólio</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q10 -->
+<div class="slide" data-q="10" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 10</span>
+            <span class="domain-tag domain-estrategia">Estratégia</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Antes de agendar qualquer prova, qual é a ação obrigatória recomendada pela trilha estratégica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Comprar o maior pacote de simulados disponível</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Confirmar o status, código e escopo do exame na página oficial do provedor</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Decorar brain dumps de questões anteriores</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Fazer a prova em inglês mesmo sem fluência</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: AWS (Q11-Q20) ========================= -->
+
+<!-- Q11 -->
+<div class="slide" data-q="11" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 11</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Em quantos níveis a AWS organiza seu ecossistema de certificações?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Dois níveis (Básico e Avançado)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Três níveis (Fundamental, Associate, Professional)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Quatro níveis (Foundational, Associate, Professional, Specialty)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Cinco níveis (inclui uma camada de mestrado)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q12 -->
+<div class="slide" data-q="12" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 12</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa usa EC2 e VPC (IaaS). No modelo de responsabilidade compartilhada, de quem é a responsabilidade pelo sistema operacional da instância EC2?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Somente da AWS</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Somente do cliente — a AWS cuida da camada física, o cliente do SO e de tudo acima</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Compartilhada 50/50 entre AWS e cliente</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Da AWS, porque EC2 é um serviço gerenciado</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q13 -->
+<div class="slide" data-q="13" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 13</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual serviço AWS é o mais adequado como data lake para armazenar dados brutos em qualquer formato (parquet, JSON, imagens) com versionamento e lifecycle?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Amazon S3</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Amazon Redshift</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon DynamoDB</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Amazon RDS</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q14 -->
+<div class="slide" data-q="14" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 14</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa quer um chatbot que responda com base em documentos internos, sem retreinar um foundation model e com respostas citando fontes. Qual abordagem no Bedrock é a mais recomendada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fine-tuning de um foundation model com os documentos</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Usar um modelo de classificação discriminativo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon Bedrock Knowledge Bases com RAG (embeddings + consulta vetorial)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Criar um bucket S3 público e usar o modelo sem contexto</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q15 -->
+<div class="slide" data-q="15" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 15</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual é o fluxo canônico do SageMaker para orquestrar o ciclo de vida de ML em produção?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Notebooks manuais + treino local</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Processing → Training → Tuning → Model Registry → Endpoint + Model Monitor</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Ground Truth → AutoML → deploy manual</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Model Registry sozinho, sem endpoint</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q16 -->
+<div class="slide" data-q="16" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 16</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual a diferença entre IA generativa e IA discriminativa, cobrada na AIF-C01?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> A generativa classifica dados; a discriminativa gera conteúdo novo</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> São termos intercambiáveis</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A discriminativa é sempre não supervisionada</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> A generativa gera novos dados aprendendo a distribuição; a discriminativa separa/classifica categorias</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q17 -->
+<div class="slide" data-q="17" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 17</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Sobre a transição da certificação Machine Learning Engineer da AWS em 2026, qual afirmação está correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> MLA-C02 abre em 01/09/2026; MLA-C01 sai em 28/09/2026; MLS-C01 foi aposentada em 31/03/2026</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> MLS-C01 continua ativa e é a única certificação de ML</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> MLS-C01 foi substituída pela DEA-C01</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> A AIP-C01 substituiu diretamente a MLS-C01</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q18 -->
+<div class="slide" data-q="18" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 18</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa precisa ingerir eventos de clique em tempo quase real para alimentar recomendações. Qual serviço atende o requisito de streaming?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> AWS Glue em lote diário</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Amazon S3 com upload manual de CSV</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon Kinesis Data Streams para captura e processamento contínuo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Amazon RDS com replicação noturna</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q19 -->
+<div class="slide" data-q="19" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 19</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Qual é o foco central da nova certificação AWS Certified Generative AI Developer — Professional (AIP-C01)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Administração de infraestrutura de redes</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Produção de soluções com Bedrock: RAG, agentes, guardrails, avaliação, segurança e custo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Criação de dashboards com QuickSight</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Modelagem dimensional de data warehouses</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q20 -->
+<div class="slide" data-q="20" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 20</span>
+            <span class="domain-tag domain-aws">AWS</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Um profissional tem a AIF-C01 e passa na MLA-C01. O que acontece com a validade?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> A AIF-C01 vence imediatamente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Nada muda; a AIF-C01 vale por conta própria</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A AIF-C01 passa a valer 5 anos</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Passar em nível superior renova automaticamente as certificações anteriores (3 anos)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: AZURE (Q21-Q30) ========================= -->
+
+<!-- Q21 -->
+<div class="slide" data-q="21" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 21</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">A certificação AI-102 (Azure AI Engineer) foi aposentada. Qual exame a substituiu em 2026?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> DP-100</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> AI-103 (Azure AI Apps and Agents Developer)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> AI-901</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> DP-700</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q22 -->
+<div class="slide" data-q="22" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 22</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é o exame atual de fundamentos de IA do Azure, sucessor da AI-900?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> AI-900 (ainda ativa)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> AB-620</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> AI-901 (Azure AI Fundamentals)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AI-300</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q23 -->
+<div class="slide" data-q="23" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 23</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual é o novo pilar de dados do Azure que unifica lakehouse, warehouse, pipelines e analytics, e sustenta a DP-700?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Azure Synapse Analytics (legado)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure SQL Database</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Azure Databricks</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Microsoft Fabric (OneLake)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q24 -->
+<div class="slide" data-q="24" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 24</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é a plataforma unificada da Microsoft para construir, testar e implantar soluções de IA generativa e agentes (o centro da trilha Azure de IA)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Microsoft Foundry</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Azure DevOps</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Power Apps</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Azure Service Fabric</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q25 -->
+<div class="slide" data-q="25" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 25</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é a validade das certificações Fundamentals da Microsoft (ex.: AZ-900, AI-901)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Expira em 1 ano</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Não expiram (vitalícias)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Expira em 3 anos</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Expira em 2 anos com renewal pago</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q26 -->
+<div class="slide" data-q="26" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 26</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual exame cobre a construção de agentes enterprise no Microsoft Copilot Studio (tópicos, ferramentas, RAG, MCP)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> AI-051 (superado)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> DP-600</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> AB-620 (AI Agent Builder Associate)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AZ-305</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q27 -->
+<div class="slide" data-q="27" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 27</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">A DP-100 (Data Scientist) foi aposentada. Qual exame a substituiu no caminho de MLOps?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> DP-900</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> DP-203</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> AB-620</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AI-300 (MLOps Engineer Associate)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q28 -->
+<div class="slide" data-q="28" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 28</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa precisa que um modelo responda com base em um corpus corporativo (contratos e manuais), atualizável sem retreinar. Qual abordagem a trilha Azure recomenda?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> RAG com Azure AI Search / AI Foundry index</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fine-tuning do modelo com os documentos</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Treinar um modelo novo do zero</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar um banco SQL comum para armazenar os contratos</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q29 -->
+<div class="slide" data-q="29" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 29</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Onde uma aplicação de IA no Azure deve armazenar segredos, chaves de API e connection strings?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> No código-fonte, para facilitar o acesso</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> No Azure Key Vault</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Em arquivos de configuração versionados no GitHub</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> No Application Insights</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q30 -->
+<div class="slide" data-q="30" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 30</span>
+            <span class="domain-tag domain-azure">Azure</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Quais são os tópicos de maior peso na nova AI-901 (fundamentos de IA do Azure)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Virtualização e redes</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Banco de dados e data warehouses</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Microsoft Foundry, RAG, agentes e responsible AI</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> DevOps e pipelines CI/CD</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: GCP (Q31-Q40) ========================= -->
+
+<!-- Q31 -->
+<div class="slide" data-q="31" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 31</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é a certificação mais respeitada do Google Cloud para Machine Learning e o núcleo da trilha GCP de IA?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Cloud Digital Leader</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Associate Cloud Engineer</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Generative AI Leader</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Professional Machine Learning Engineer</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q32 -->
+<div class="slide" data-q="32" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 32</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual é a função do BigQuery no ecossistema GCP de dados?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Data warehouse serverless para analytics em escala (SQL)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fila de mensagens para streaming</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Orquestração de pipelines de ML</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Criação de chatbots</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q33 -->
+<div class="slide" data-q="33" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 33</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual é a regra de ouro para resolver questões das provas Professional do Google (ex.: PMLE)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Escolher sempre a solução com mais servidores e controle</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Escolher a solução mais serverless, gerenciada e cost-effective</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Preferir clusters Hadoop para tudo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Escolher pela marca do fornecedor</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q34 -->
+<div class="slide" data-q="34" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 34</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Em qual nível está a certificação Google Cloud Generative AI Leader?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Professional</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Associate</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Foundational (sem codificação, foco em GenAI e negócio)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Specialty</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q35 -->
+<div class="slide" data-q="35" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 35</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Após o Google Cloud Next '26, o que o Professional Machine Learning Engineer passou a incluir?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Apenas administração de redes</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Somente BigQuery SQL avançado</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Nenhuma mudança desde 2022</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O Gemini Enterprise Agent Platform, RAG e agentes</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q36 -->
+<div class="slide" data-q="36" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 36</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma aplicação precisa receber eventos (mensagens) de produtores e entregá-los a consumidores de forma desacoplada e escalável no GCP. Qual serviço é o mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Pub/Sub</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Cloud Storage</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Cloud SQL</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Compute Engine</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q37 -->
+<div class="slide" data-q="37" data-answer="B">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 37</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é a validade das certificações Google Cloud e como se renova?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Vitalícias, sem renovação</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> 3 anos, com renewal exam gratuito na janela de elegibilidade</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> 1 ano, com prova paga obrigatória</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> 5 anos, sem renewal exam</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q38 -->
+<div class="slide" data-q="38" data-answer="C">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 38</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">O que é a certificação Google Cloud Data Practitioner, lançada recentemente?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Uma certificação de administração de redes</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Uma certificação de arquitetura de soluções</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A primeira certificação de dados de nível Associate (preparar, analisar e orquestrar dados)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Uma certificação de segurança em nuvem</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q39 -->
+<div class="slide" data-q="39" data-answer="D">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 39</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Qual é o escopo completo do Vertex AI, o serviço central das provas de ML do Google?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Apenas armazenamento de datasets</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Somente autoML</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Apenas endpoints de inferência</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O ciclo completo: datasets → treino → AutoML → pipelines (KFP) → Model Registry → Endpoints → monitoramento</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q40 -->
+<div class="slide" data-q="40" data-answer="A">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 40</span>
+            <span class="domain-tag domain-gcp">GCP</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa com um data warehouse on-premises (Hadoop/Cloudera) quer modernizar analytics para nuvem. Segundo o padrão das provas Google, qual é a resposta "certa"?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Migrar para BigQuery (serverless, sem gerenciar cluster)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Recriar o cluster Hadoop na nuvem com Dataproc</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Manter tudo on-premises, sem mudanças</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar Compute Engine com bancos auto-instalados</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= RESULTADOS ========================= -->
+<div class="slide" id="results-slide">
+    <div class="slide-content" style="gap: 10px; overflow-y: auto; max-height: 100%; padding: 10px 0;">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📊 Resultado Final</h2>
+
+        <div class="stats-grid" id="resultsStats"></div>
+
+        <div style="width: 100%; margin-top: 4px;">
+            <p style="color: var(--color-muted); font-size: 13px; margin-bottom: 4px;">Pontuação geral</p>
+            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+        </div>
+
+        <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span id="scoreText" style="font-weight: 700; font-size: clamp(18px, 2.5vw, 28px);"></span>
+                <span id="statusText" style="font-weight: 600;"></span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+
+        <div id="reviewList" style="width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 4px;"></div>
+    </div>
+</div>
+
+</div><!-- /.slide-deck -->
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">44</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+const answers = {};
+const selections = {};
+const feedbacks = {};
+
+document.querySelectorAll('.slide[data-q]').forEach(s => {
+    const q = s.dataset.q;
+    answers[q] = s.dataset.answer;
+});
+
+function selectOption(el) {
+    const container = el.closest('.slide').querySelector('.options');
+    container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    const slide = el.closest('.slide');
+    slide.querySelector('.check-btn').disabled = false;
+}
+
+function checkAnswer(btn) {
+    const slide = btn.closest('.slide');
+    const q = slide.dataset.q;
+    const selected = slide.querySelector('.option.selected');
+    if (!selected) return;
+
+    const opt = selected.dataset.opt;
+    const correct = answers[q];
+    const feedback = slide.querySelector('.feedback');
+    const options = slide.querySelectorAll('.option');
+
+    options.forEach(o => {
+        o.style.cursor = 'default';
+        o.onclick = null;
+        if (o.dataset.opt === correct) o.classList.add('correct');
+    });
+
+    if (opt === correct) {
+        selected.classList.add('correct');
+        feedback.className = 'feedback show correct';
+        feedback.textContent = '✅ Correto!';
+        selections[q] = true;
+    } else {
+        selected.classList.add('wrong');
+        feedback.className = 'feedback show wrong';
+        feedback.textContent = `❌ Incorreto. A resposta certa é ${correct}.`;
+        selections[q] = false;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '✓ Verificado';
+    feedbacks[q] = true;
+}
+
+function nextSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx < slides.length - 1) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx + 1].classList.add('active');
+        updateCounter(currentIdx + 2);
+        if (slides[currentIdx + 1].id === 'results-slide') buildResults();
+    }
+}
+
+function prevSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx > 0) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx - 1].classList.add('active');
+        updateCounter(currentIdx);
+    }
+}
+
+function updateCounter(n) {
+    document.getElementById('current').textContent = n;
+    const total = document.querySelectorAll('.slide').length;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.option') && !e.target.closest('.check-btn')) nextSlide();
+});
+
+function buildResults() {
+    const total = Object.keys(selections).length;
+    const correct = Object.values(selections).filter(v => v === true).length;
+    const wrong = total - correct;
+    const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+    const passed = pct >= 70;
+
+    document.getElementById('resultsStats').innerHTML = `
+        <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">Respondidas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #4CAF50; background: none; color: #4CAF50;">${correct}</div><div class="stat-label">Corretas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #F44336; background: none; color: #F44336;">${wrong}</div><div class="stat-label">Incorretas</div></div>
+        <div class="stat-card"><div class="stat-number">${pct}%</div><div class="stat-label">Aproveitamento</div></div>
+    `;
+
+    document.getElementById('scoreFill').style.width = pct + '%';
+    document.getElementById('scoreText').innerHTML = passed ? '🎉 Aprovado!' : '📚 Precisa estudar mais';
+    document.getElementById('statusText').innerHTML = passed
+        ? '<span style="color: #4CAF50;">✓ Acima de 70% — pronto para a prova!</span>'
+        : '<span style="color: #F44336;">✗ Abaixo de 70% — revise os domínios com desempenho baixo</span>';
+
+    const estrategia = [1,2,3,4,5,6,7,8,9,10];
+    const aws = [11,12,13,14,15,16,17,18,19,20];
+    const azure = [21,22,23,24,25,26,27,28,29,30];
+    const gcp = [31,32,33,34,35,36,37,38,39,40];
+
+    function domStats(list) {
+        const corretas = list.filter(q => selections[q] === true).length;
+        const totalDom = list.filter(q => selections[q] !== undefined).length;
+        return totalDom > 0 ? Math.round(corretas / totalDom * 100) : 0;
+    }
+
+    new Chart(document.getElementById('resultChart'), {
+        type: 'radar',
+        data: {
+            labels: ['Estratégia', 'AWS', 'Azure', 'GCP'],
+            datasets: [{
+                label: 'Aproveitamento (%)',
+                data: [domStats(estrategia), domStats(aws), domStats(azure), domStats(gcp)],
+                backgroundColor: 'rgba(255,153,0,0.15)',
+                borderColor: '#FF9900',
+                borderWidth: 2,
+                pointBackgroundColor: ['#44B9D6', '#FFB347', '#5CB8FF', '#B5C950'],
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    ticks: { color: '#8B95B0', backdropColor: 'transparent' },
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    pointLabels: { color: '#E8EAF0', font: { size: 12 } }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    let reviewHtml = '';
+    const allQ = [...estrategia, ...aws, ...azure, ...gcp];
+    const domName = { 'Estratégia': estrategia, 'AWS': aws, 'Azure': azure, 'GCP': gcp };
+    const qToDom = {};
+    Object.entries(domName).forEach(([name, list]) => list.forEach(q => qToDom[q] = name));
+
+    allQ.forEach(q => {
+        if (selections[q] === undefined) return;
+        const status = selections[q] ? '✅' : '❌';
+        const statusClass = selections[q] ? 'correct' : 'wrong';
+        reviewHtml += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} (${qToDom[q]}): <span class="qr-status ${statusClass}">${status} ${selections[q] ? 'Correta' : 'Incorreta'}</span></div>
+                <div class="qr-a">Resposta correta: ${answers[q]} · Consulte o banco de questões da trilha para a explicação</div>
+            </div>
+        `;
+    });
+    document.getElementById('reviewList').innerHTML = reviewHtml;
+}
+
+// Initialize
+let totalSlides = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = totalSlides;
+document.getElementById('progressBar').style.width = (1 / totalSlides * 100) + '%';
+</script>
+</body>
+</html>

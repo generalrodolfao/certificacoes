@@ -25,6 +25,7 @@ O squad vive em `~/projetos/squads/certs-data-ai/` (arquivos `squad.yaml`, `agen
 | `trilha-aws.md` | Trilha AWS — Cloud Practitioner → AI Practitioner → ML Engineer → GenAI Developer (braço de dados: Data Engineer) |
 | `trilha-azure.md` | Trilha Azure — AZ-900 → AI-901 → AI-103 (Foundry) / dados via Fabric (DP-700/DP-600) |
 | `trilha-gcp.md` | Trilha GCP — Digital Leader → Professional ML Engineer (Vertex AI) / Professional Data Engineer (BigQuery) |
+| `trilha-databricks.md` | Trilha Databricks — Lakehouse Fundamentals → Data Engineer / GenAI Engineer (lakehouse + IA aplicada a dados proprietários) |
 
 ## Como usar
 
@@ -37,4 +38,4 @@ O squad vive em `~/projetos/squads/certs-data-ai/` (arquivos `squad.yaml`, `agen
    - `az102/` — engenheiro de IA do Azure (conteúdo legado, base para AI-103/AI-300)
 
 > ⚠️ **Atenção:** o mercado de certificações muda rápido. Antes de agendar qualquer
-> prova, confirme o status do exame na página oficial do provedor (AWS, Microsoft Learn, Google Cloud).
+> prova, confirme o status do exame na página oficial do provedor (AWS, Microsoft Learn, Google Cloud, Databricks Academy).

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos AWS CLF-C02 — Cloud Practitioner</title>
+    <style>
+        :root {
+            --color-primary: #FF9900;
+            --color-secondary: #44B9D6;
+            --color-accent: #DDA0DD;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-warn: #FFC107;
+            --color-danger: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #FF9900, #FF4F00);
+            --primitive-gradient-accent: linear-gradient(135deg, #DDA0DD, #FF6B9D);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(18px, 2.5vw, 30px); }
+        .slide-title { font-size: clamp(26px, 4vw, 48px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-conceitos { background: rgba(221,160,221,0.2); color: var(--color-accent); }
+        .pill-seguranca { background: rgba(255,153,0,0.2); color: #FFB74D; }
+        .pill-tecnologia { background: rgba(68,185,214,0.2); color: var(--color-secondary); }
+        .pill-cobranca { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .pill-revisao { background: rgba(255,193,7,0.2); color: var(--color-warn); }
+
+        .tip-box { background: rgba(255,153,0,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .topbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(92vw, 980px); }
+        .topbar-row { display: flex; align-items: center; gap: 8px; }
+        .topbar-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-muted); padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 11px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .topbar-btn:hover { background: rgba(255,255,255,0.15); color: var(--color-text); }
+        .topbar-btn.active { background: rgba(255,153,0,0.2); color: var(--color-primary); border-color: var(--color-primary); }
+        .index-bar { display: none; flex-wrap: wrap; gap: 4px; justify-content: center; background: rgba(11,14,20,0.92); border: 1px solid var(--color-border); border-radius: 12px; padding: 8px 10px; max-height: 46vh; overflow-y: auto; }
+        .index-bar.open { display: flex; }
+        .index-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-muted); font-size: 10px; padding: 3px 8px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .index-chip:hover { border-color: var(--color-primary); color: var(--color-text); }
+        .index-chip.active { background: rgba(255,153,0,0.2); color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 0.9vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.92em; }
+        .check { color: var(--color-correct); }
+        .cross { color: var(--color-danger); }
+        .warn { color: var(--color-warn); }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="topbar">
+    <div class="topbar-row">
+        <button class="topbar-btn" id="indexToggle">📑 Índice</button>
+        <button class="topbar-btn" id="fsBtn">⛶ Tela cheia</button>
+    </div>
+    <div class="index-bar" id="indexBar"></div>
+</div>
+
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active" data-title="Capa">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">☁️</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">AWS Certified Cloud Practitioner</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">CLF-C02 · Revisão completa para a prova</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">24 slides · 4 domínios · por Amanda Aurora (Dados &amp; IA)</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <span class="badge-pill pill-conceitos">Conceitos 24%</span>
+            <span class="badge-pill pill-seguranca">Segurança 30%</span>
+            <span class="badge-pill pill-tecnologia">Tecnologia 34%</span>
+            <span class="badge-pill pill-cobranca">Cobrança 12%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide" data-title="Panorama do Exame">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama da Prova CLF-C02</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Nota de corte</div>
+                <div class="stat-number">700</div>
+                <div class="desc">Escala 0–1000 · Nível Foundational, sem pré-requisitos</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">⏱</div>
+                <div class="title">Duração</div>
+                <div class="stat-number">90 min</div>
+                <div class="desc">65 questões (50 pontuadas + 15 não pontuadas)</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">🌎</div>
+                <div class="title">Idioma</div>
+                <div class="stat-number">PT-BR</div>
+                <div class="desc">Disponível em português do Brasil</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra de ouro:</strong> identifique a <strong>palavra-chave</strong> do enunciado (custo, segurança, latência, escala, disponibilidade) e escolha a opção que resolve exatamente esse problema — sem resolver o que não foi pedido.
+        </div>
+    </div>
+</div>
+
+<!-- 3: OS 4 DOMÍNIOS -->
+<div class="slide" data-title="Os 4 Domínios e Pesos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗂 Os 4 Domínios da Prova</h2>
+        <table class="comparison-table">
+            <tr><th>Domínio</th><th>Peso</th><th>O que cai</th></tr>
+            <tr><td><strong>1. Conceitos de Nuvem</strong></td><td><span class="warn">24%</span></td><td>6 vantagens, CAPEX×OPEX, IaaS/PaaS/SaaS, modelos de implantação</td></tr>
+            <tr><td><strong>2. Segurança e Conformidade</strong></td><td><span class="warn">30%</span></td><td>Responsabilidade compartilhada, IAM, detecção/auditoria, criptografia, governança</td></tr>
+            <tr><td><strong>3. Tecnologia e Arquitetura</strong></td><td><span class="warn">34%</span></td><td>Infra global, EC2/S3/bancos/rede, serverless, migração</td></tr>
+            <tr><td><strong>4. Cobrança, Preço e Suporte</strong></td><td><span class="warn">12%</span></td><td>Ferramentas de custo, Free Tier, planos de suporte</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Estratégia de peso:</strong> Segurança (30%) + Tecnologia (34%) somam <strong>64% da prova</strong>. Domine responsabilidade compartilhada, IAM, S3 e EC2 antes de tudo.
+        </div>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Tipos de questão: múltipla escolha (1 resposta), múltiplas respostas (marque 2–3) e cenários práticos.</p>
+    </div>
+</div>
+
+<!-- 4: D1 — 6 VANTAGENS -->
+<div class="slide" data-title="D1 · 6 Vantagens da Nuvem">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-conceitos">Domínio 1</span>
+            <span style="color: var(--color-accent); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">24%</span>
+        </div>
+        <h2 style="text-align: left;">✨ As 6 Vantagens da Computação em Nuvem</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div><strong>Troque capital fixo por variável</strong> — CAPEX vira OPEX; pare de adivinhar capacidade</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div><strong>Economias de escala massivas</strong> — AWS compra em escala e repassa custo unitário menor</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div><strong>Pare de adivinhar capacidade</strong> — escale para cima/baixo sob demanda, sem ocioso</div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div><strong>Aumente velocidade e agilidade</strong> — novos recursos em minutos</div></div>
+            <div class="topic-item"><span class="icon">5️⃣</span><div><strong>Pare de gastar com data centers</strong> — AWS cuida da infraestrutura física</div></div>
+            <div class="topic-item"><span class="icon">6️⃣</span><div><strong>Seja global em minutos</strong> — implante em várias regiões facilmente</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡 Base da nuvem:</strong> entrega <strong>sob demanda</strong> pela internet + modelo <strong>pay-as-you-go</strong> + <strong>economy of scale</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 5: D1 — CAPEX x OPEX e Implantação -->
+<div class="slide" data-title="D1 · CAPEX×OPEX e Implantação">
+    <div class="slide-content">
+        <h2 style="text-align: left;">💰 CAPEX × OPEX</h2>
+        <table class="comparison-table">
+            <tr><th>CAPEX (On-premises)</th><th>OPEX (Nuvem)</th></tr>
+            <tr><td>Investimento inicial alto (hardware, datacenter)</td><td>Pagamento mensal variável conforme uso</td></tr>
+            <tr><td>Custos fixos e previsíveis</td><td>Custo variável ligado ao consumo</td></tr>
+            <tr><td>Hardware ocioso = dinheiro parado</td><td>Pague somente o que usar</td></tr>
+            <tr><td>Desvalorização do ativo</td><td>Sem ativo para depreciar</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🏢 Modelos de Implantação</h2>
+        <table class="comparison-table">
+            <tr><th>Modelo</th><th>Descrição</th><th>Quando usar</th></tr>
+            <tr><td><strong>Cloud (100%)</strong></td><td>Tudo rodando na AWS</td><td>Startups, cargas elásticas</td></tr>
+            <tr><td><strong>Hybrid</strong></td><td>Parte on-premises + parte nuvem</td><td>Legado, dados sensíveis, migração gradual</td></tr>
+            <tr><td><strong>On-premises</strong></td><td>Tudo no próprio datacenter</td><td>Requisitos regulatórios rígidos</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 TCO:</strong> estima custo total da carga na nuvem vs on-premises (hardware, energia, refrigeração, mão de obra). A nuvem costuma reduzir o TCO.
+        </div>
+    </div>
+</div>
+
+<!-- 6: D1 — IaaS/PaaS/SaaS -->
+<div class="slide" data-title="D1 · IaaS/PaaS/SaaS">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🧩 Modelos de Serviço — Quem gerencia o quê</h2>
+        <table class="comparison-table">
+            <tr><th>Modelo</th><th>Você gerencia</th><th>AWS gerencia</th><th>Exemplos</th></tr>
+            <tr><td><strong>IaaS</strong></td><td>SO, aplicação, dados</td><td>Servidor físico, virtualização, rede, armazenamento</td><td>EC2, EBS, VPC</td></tr>
+            <tr><td><strong>PaaS</strong></td><td>Só aplicação e dados</td><td>Plataforma (runtime, SO, servidor)</td><td>Elastic Beanstalk, RDS, Lambda</td></tr>
+            <tr><td><strong>SaaS</strong></td><td>Nada (só usa)</td><td>Tudo</td><td>WorkDocs, Chime, Rekognition, SES</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Mnemônico:</strong> <strong>I</strong>aaS = você gerencia o "I" (infra do SO pra cima). <strong>S</strong>aaS = você <strong>só</strong> usa. <strong>P</strong>aaS = <strong>plataforma</strong> gerenciada.
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🧾 IaC (Infra como código)</div>
+                <div class="desc">Provisionar infra por código (CloudFormation, Terraform) — repetível, versionável, menos erro humano</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📈 On-demand + pay-as-you-go</div>
+                <div class="desc">Computação sob demanda, sem custo fixo inicial, pague somente o que usar</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 7: D2 — RESPONSABILIDADE COMPARTILHADA -->
+<div class="slide" data-title="D2 · Responsabilidade Compartilhada">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-seguranca">Domínio 2</span>
+            <span style="color: #FFB74D; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">30%</span>
+        </div>
+        <h2 style="text-align: left;">🤝 Responsabilidade Compartilhada <span class="warn">(cai SEMPRE)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Recurso</th><th>AWS</th><th>Cliente</th></tr>
+            <tr><td>Datacenter físico, hardware, rede física, refrigeração, energia</td><td class="check">✔</td><td class="cross">✘</td></tr>
+            <tr><td>Hypervisor e virtualização</td><td class="check">✔</td><td class="cross">✘</td></tr>
+            <tr><td>Patches do SO em EC2</td><td class="cross">✘</td><td class="check">✔</td></tr>
+            <tr><td>Patches do SO em serviços gerenciados (RDS, Lambda, S3)</td><td class="check">✔</td><td class="cross">✘</td></tr>
+            <tr><td>Configuração de security groups / NACL / firewall</td><td class="cross">✘</td><td class="check">✔</td></tr>
+            <tr><td>Dados (em repouso/trânsito), acesso e criptografia</td><td class="cross">✘</td><td class="check">✔</td></tr>
+            <tr><td>IAM, MFA e acesso de usuários</td><td class="cross">✘</td><td class="check">✔</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> AWS = <strong>segurança DA nuvem</strong> (of the cloud). Cliente = <strong>segurança NA nuvem</strong> (in the cloud). O limite muda conforme IaaS/PaaS/SaaS.
+        </div>
+    </div>
+</div>
+
+<!-- 8: D2 — IAM -->
+<div class="slide" data-title="D2 · IAM">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔑 IAM — Identity and Access Management</h2>
+        <table class="comparison-table">
+            <tr><th>Recurso</th><th>Função</th></tr>
+            <tr><td><strong>IAM User</strong></td><td>Identidade de longo prazo para pessoa/aplicação</td></tr>
+            <tr><td><strong>IAM Group</strong></td><td>Coleção de usuários — herdam políticas em conjunto</td></tr>
+            <tr><td><strong>IAM Role</strong></td><td>Identidade <strong>temporária</strong> assumida (serviços, apps, cross-account) — sem credenciais de longo prazo</td></tr>
+            <tr><td><strong>IAM Policy</strong></td><td>Documento JSON de permissões (Allow/Deny)</td></tr>
+            <tr><td><strong>MFA</strong></td><td>Autenticação multifator — segunda camada de proteção</td></tr>
+            <tr><td><strong>Root User</strong></td><td>Conta dona — usar só para tarefas específicas; <strong>habilitar MFA!</strong></td></tr>
+            <tr><td><strong>Access Keys</strong></td><td>Access Key ID + Secret (CLI/SDK) — nunca compartilhar</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regras:</strong> princípio do <strong>menor privilégio</strong>; IAM é <strong>global</strong> (não regional); prefira <strong>Roles</strong> a users de longo prazo para aplicações.
+        </div>
+    </div>
+</div>
+
+<!-- 9: D2 — PREVENÇÃO -->
+<div class="slide" data-title="D2 · Segurança Preventiva">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🛡 Segurança — Camada Preventiva</h2>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">🌐 AWS WAF</div>
+                <div class="desc">Web Application Firewall — filtra tráfego HTTP(S); protege contra SQL injection e XSS</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">⚔️ AWS Shield</div>
+                <div class="desc">Proteção contra DDoS — Standard (grátis) / Advanced (pago)</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #FFC107;">
+                <div class="title">🧱 Security Groups</div>
+                <div class="desc">Firewall virtual do EC2 — nível <strong>instância</strong> (stateful)</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">🌊 Network ACLs (NACL)</div>
+                <div class="desc">Firewall de <strong>sub-rede</strong> (stateless) — primeira linha de defesa</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 SG × NACL:</strong> SG é nível instância e stateful; NACL é nível sub-rede e stateless. IAM também é preventivo (controle de acesso).
+        </div>
+    </div>
+</div>
+
+<!-- 10: D2 — DETECÇÃO E AUDITORIA -->
+<div class="slide" data-title="D2 · Detecção e Auditoria">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔍 Detecção e Auditoria — não confunda!</h2>
+        <table class="comparison-table">
+            <tr><th>Serviço</th><th>Categoria</th><th>Função</th></tr>
+            <tr><td><strong>GuardDuty</strong></td><td>Detecção</td><td>Detecta ameaças e comportamento malicioso (análise contínua de logs)</td></tr>
+            <tr><td><strong>Inspector</strong></td><td>Detecção</td><td>Varre vulnerabilidades em EC2/containers (automatizado)</td></tr>
+            <tr><td><strong>Macie</strong></td><td>Detecção</td><td>Descobre <strong>dados sensíveis</strong> no S3 (ex.: PII) usando ML</td></tr>
+            <tr><td><strong>Config</strong></td><td>Auditoria</td><td>Monitora configuração e <strong>conformidade</strong> dos recursos ao longo do tempo</td></tr>
+            <tr><td><strong>CloudTrail</strong></td><td>Auditoria</td><td>Registra <strong>todas as chamadas de API</strong> — quem fez o quê e quando</td></tr>
+            <tr><td><strong>CloudWatch</strong></td><td>Observabilidade</td><td>Métricas, logs, alarmes de <strong>desempenho</strong></td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Mnemônico:</strong> CloudTrail = <strong>quem fez</strong> (auditoria de API) · CloudWatch = <strong>como está</strong> (métricas) · Config = <strong>está conforme?</strong> · GuardDuty = <strong>tem ameaça?</strong>
+        </div>
+    </div>
+</div>
+
+<!-- 11: D2 — CRIPTOGRAFIA -->
+<div class="slide" data-title="D2 · Criptografia KMS">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔐 Criptografia e Gerenciamento de Chaves</h2>
+        <table class="comparison-table">
+            <tr><th>Serviço/Opção</th><th>Função</th></tr>
+            <tr><td><strong>AWS KMS</strong></td><td>Cria, rotaciona e gerencia chaves (CMKs); integra com S3, EBS, RDS</td></tr>
+            <tr><td><strong>CloudHSM</strong></td><td>Hardware Security Module dedicado — chaves em hardware físico</td></tr>
+            <tr><td><strong>SSE-S3</strong></td><td>Criptografia server-side no S3 com chaves gerenciadas pela AWS</td></tr>
+            <tr><td><strong>SSE-KMS</strong></td><td>Criptografia no S3 com chaves do KMS (mais controle)</td></tr>
+            <tr><td><strong>SSE-C</strong></td><td>Criptografia no S3 com chaves fornecidas pelo <strong>cliente</strong></td></tr>
+            <tr><td><strong>Client-side</strong></td><td>Cliente criptografa antes de enviar à AWS</td></tr>
+            <tr><td><strong>In transit vs At rest</strong></td><td>Em trânsito = HTTPS/TLS · Em repouso = criptografia no armazenamento</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Criptografar dados sensíveis" → <strong>KMS</strong>. "Chaves em hardware dedicado" → <strong>CloudHSM</strong>. Em repouso é a AWS/SSE; em trânsito é TLS/HTTPS.
+        </div>
+    </div>
+</div>
+
+<!-- 12: D2 — ORGANIZAÇÕES E GOVERNANÇA -->
+<div class="slide" data-title="D2 · Organizations e Conformidade">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🏛 Governança, Organização e Conformidade</h2>
+        <table class="comparison-table">
+            <tr><th>Serviço</th><th>Função</th></tr>
+            <tr><td><strong>AWS Organizations</strong></td><td>Gerencia múltiplas contas; <strong>Consolidated Billing</strong>; aplica SCPs</td></tr>
+            <tr><td><strong>SCP</strong></td><td>Service Control Policy — <strong>restringe permissões</strong> no nível da organização/OU (limite para todas as contas)</td></tr>
+            <tr><td><strong>Control Tower</strong></td><td>Provisiona e governa uma "landing zone" multi-account</td></tr>
+            <tr><td><strong>AWS Artifact</strong></td><td>Portal de <strong>relatórios de conformidade</strong> (SOC, ISO, PCI, HIPAA) — baixar evidências</td></tr>
+            <tr><td><strong>Service Catalog</strong></td><td>Catálogo de serviços/TI aprovados para self-service</td></tr>
+            <tr><td><strong>Trusted Advisor</strong></td><td>Recomendações em custo, performance, segurança, tolerância a falhas e limites (7 checks grátis)</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Baixar relatório de auditoria" → <strong>Artifact</strong> · "Limitar o que as contas podem fazer" → <strong>SCP</strong> · "Uma fatura para várias contas" → <strong>Consolidated Billing</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 13: D3 — INFRA GLOBAL -->
+<div class="slide" data-title="D3 · Infraestrutura Global">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-tecnologia">Domínio 3</span>
+            <span style="color: var(--color-secondary); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">34%</span>
+        </div>
+        <h2 style="text-align: left;">🌍 Infraestrutura Global</h2>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(11px, 0.9vw, 13px); text-align: center; line-height: 1.6;">
+            Região (Region) → <span style="color: var(--color-secondary);">Zonas de Disponibilidade (AZs)</span> → <span style="color: var(--color-primary);">Edge Locations</span>
+        </div>
+        <table class="comparison-table" style="margin-top: 4px;">
+            <tr><th>Componente</th><th>O que é</th></tr>
+            <tr><td><strong>Region</strong></td><td>Área geográfica com 2+ AZs (ex.: sa-east-1 = São Paulo)</td></tr>
+            <tr><td><strong>Availability Zone</strong></td><td>Data center isolado (energia, rede, refrigeração independentes)</td></tr>
+            <tr><td><strong>Edge Location</strong></td><td>Ponto de presença para <strong>CloudFront (CDN)</strong> e DNS Route 53 — menor latência, cache</td></tr>
+            <tr><td><strong>Local Zones / Wavelength</strong></td><td>Latência muito baixa / computação em redes 5G</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Alta disponibilidade = replicar em múltiplas AZs.</strong> DR = replicar entre regiões. Escolha de região: conformidade/legal, latência, preço, disponibilidade de serviços.
+        </div>
+    </div>
+</div>
+
+<!-- 14: D3 — EC2 E PREÇOS -->
+<div class="slide" data-title="D3 · EC2 e Preços">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🖥 EC2 e os 4 Modelos de Preço <span class="warn">(memorize)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Opção</th><th>Custo</th><th>Uso ideal</th></tr>
+            <tr><td><strong>On-Demand</strong></td><td>Mais alto, sem compromisso</td><td>Cargas imprevisíveis, testes</td></tr>
+            <tr><td><strong>Reserved (RI)</strong></td><td>Até <strong>72%</strong> mais barato (1 ou 3 anos)</td><td>Carga previsível e estável</td></tr>
+            <tr><td><strong>Savings Plans</strong></td><td>Até <strong>72%</strong> (compromisso $/h)</td><td>Flexível entre serviços</td></tr>
+            <tr><td><strong>Spot</strong></td><td>Até <strong>90%</strong> mais barato</td><td>Cargas <strong>tolerantes a interrupção</strong> (batch, testes)</td></tr>
+            <tr><td><strong>Dedicated Hosts</strong></td><td>Mais caro</td><td>Compliance / trazer sua licença</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">⚙️ Serviços de computação</div>
+                <div class="desc"><strong>EC2</strong> VM (IaaS) · <strong>Auto Scaling</strong> escala por demanda · <strong>ELB</strong> balanceia · <strong>ECS/EKS</strong> containers · <strong>Fargate</strong> serverless containers · <strong>Beanstalk</strong> PaaS · <strong>Lightsail</strong> VPS fixa</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🚀 Lambda</div>
+                <div class="desc">Funções serverless — pague por invocação + duração (GB-segundos). Sem gerenciar servidor</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 15: D3 — S3 E CLASSES -->
+<div class="slide" data-title="D3 · S3 e Classes">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📦 S3 e Classes de Armazenamento</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Armazenamento de <strong>objetos</strong>: ilimitado, 11 noves de durabilidade, site estático, data lake, backups.</p>
+        <table class="comparison-table">
+            <tr><th>Classe</th><th>Custo</th><th>Acesso</th></tr>
+            <tr><td><strong>S3 Standard</strong></td><td>Alto</td><td>Frequente</td></tr>
+            <tr><td><strong>Intelligent-Tiering</strong></td><td>Médio</td><td>Automático entre tiers (monitora padrão de acesso)</td></tr>
+            <tr><td><strong>Standard-IA</strong></td><td>Médio</td><td>Raro, acesso imediato</td></tr>
+            <tr><td><strong>One Zone-IA</strong></td><td>Menor</td><td>Dados recriáveis em 1 AZ</td></tr>
+            <tr><td><strong>Glacier Instant Retrieval</strong></td><td>Baixo</td><td>Arquivo com acesso em ms</td></tr>
+            <tr><td><strong>Glacier Flexible</strong></td><td>Baixo</td><td>Arquivo (minutos–horas)</td></tr>
+            <tr><td><strong>Glacier Deep Archive</strong></td><td>Menor</td><td>Arquivo (12h+)</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Backup barato de longo prazo → <strong>Glacier</strong>. <strong>Lifecycle policies</strong> movem objetos entre classes automaticamente (Standard → IA → Glacier). Discos de EC2 = <strong>EBS</strong>; filesystem compartilhado = <strong>EFS</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 16: D3 — BANCOS DE DADOS -->
+<div class="slide" data-title="D3 · Banco de Dados">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗄 Banco de Dados — qual usar?</h2>
+        <table class="comparison-table">
+            <tr><th>Serviço</th><th>Tipo</th><th>Quando usar</th></tr>
+            <tr><td><strong>RDS</strong></td><td>Relacional gerenciado</td><td>MySQL, PostgreSQL, Oracle, SQL Server — patch/backup gerenciados</td></tr>
+            <tr><td><strong>Aurora</strong></td><td>Relacional</td><td>Compatível MySQL/PostgreSQL, 5x mais rápido, alta disponibilidade</td></tr>
+            <tr><td><strong>DynamoDB</strong></td><td>NoSQL key-value</td><td><strong>Serverless, escala massiva, latência &lt;10ms</strong></td></tr>
+            <tr><td><strong>Redshift</strong></td><td>Data warehouse</td><td>Analytics em grandes volumes (SQL)</td></tr>
+            <tr><td><strong>ElastiCache</strong></td><td>Cache em memória</td><td>Redis/Memcached — acelera leituras</td></tr>
+            <tr><td><strong>DocumentDB / Neptune / QLDB / Timestream</strong></td><td>Especializados</td><td>MongoDB / grafos / ledger imutável / time-series</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Guia rápido:</strong> relacional gerenciado → <strong>RDS/Aurora</strong> · NoSQL + escala massiva → <strong>DynamoDB</strong> · analytics pesado → <strong>Redshift</strong> · cache → <strong>ElastiCache</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 17: D3 — REDE -->
+<div class="slide" data-title="D3 · Rede e Entrega">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🌐 Rede e Entrega de Conteúdo</h2>
+        <table class="comparison-table">
+            <tr><th>Serviço</th><th>Função</th></tr>
+            <tr><td><strong>VPC</strong></td><td>Rede virtual isolada da conta; subnets públicas/privadas por AZ</td></tr>
+            <tr><td><strong>IGW / NAT</strong></td><td>Internet Gateway conecta a VPC à internet · NAT deixa recursos privados saírem sem receber conexões</td></tr>
+            <tr><td><strong>Route 53</strong></td><td><strong>DNS</strong> gerenciado + roteamento (failover, latência, weighted)</td></tr>
+            <tr><td><strong>CloudFront</strong></td><td><strong>CDN</strong> global — cache em edge locations, acelera conteúdo, integra WAF e Shield</td></tr>
+            <tr><td><strong>ELB</strong></td><td>Distribui tráfego (ALB HTTP/S, NLB TCP/UDP)</td></tr>
+            <tr><td><strong>VPN</strong></td><td>Túnel criptografado pela internet (barato, menos estável)</td></tr>
+            <tr><td><strong>Direct Connect</strong></td><td>Linha física dedicada e privada (rápida, estável, porém cara)</td></tr>
+            <tr><td><strong>API Gateway</strong></td><td>Cria e gerencia APIs REST/WebSocket</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Route 53 = DNS, CloudFront = CDN.</strong> "Conectar datacenter à AWS com conexão privada dedicada" → <strong>Direct Connect</strong>; "túnel pela internet" → <strong>VPN</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 18: D3 — SERVERLESS E MENSAGERIA -->
+<div class="slide" data-title="D3 · Serverless e Mensageria">
+    <div class="slide-content">
+        <h2 style="text-align: left;">⚡ Serverless — computação sem gerenciar servidor</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Vantagens: sem provisionamento, escala automática, cobrança por uso.</p>
+        <div class="grid-4" style="margin-top: 4px;">
+            <div class="module-card"><div class="title">λ Lambda</div><div class="desc">Funções de código — pague por invocação</div></div>
+            <div class="module-card"><div class="title">🗃 DynamoDB</div><div class="desc">Banco NoSQL serverless</div></div>
+            <div class="module-card"><div class="title">🔌 API Gateway</div><div class="desc">APIs REST/WebSocket</div></div>
+            <div class="module-card"><div class="title">📦 S3</div><div class="desc">Armazenamento estático</div></div>
+        </div>
+        <h2 style="text-align: left; margin-top: 8px;">💬 Mensageria e Integração</h2>
+        <table class="comparison-table">
+            <tr><th>Serviço</th><th>Função</th></tr>
+            <tr><td><strong>SQS</strong></td><td><strong>Fila</strong> (pull) — desacopla componentes</td></tr>
+            <tr><td><strong>SNS</strong></td><td><strong>Pub/sub</strong> (push) — notificações por email, SMS, Lambda</td></tr>
+            <tr><td><strong>EventBridge</strong></td><td><strong>Roteamento de eventos</strong> entre serviços</td></tr>
+            <tr><td><strong>Step Functions</strong></td><td>Orquestração de workflows</td></tr>
+            <tr><td><strong>SES</strong></td><td>Envio de email em escala</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Fila com consumer que busca → <strong>SQS</strong> · notificação push em massa → <strong>SNS</strong> · reagir a eventos do ciclo de vida → <strong>EventBridge</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 19: D3 — MIGRAÇÃO 6Rs E SNOW -->
+<div class="slide" data-title="D3 · Migração e Snow Family">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔄 Migração — as 6Rs <span class="warn">(memorize)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Estratégia</th><th>O que é</th></tr>
+            <tr><td><strong>Rehost</strong></td><td>Lift-and-shift — mais rápida, pouco redesenho</td></tr>
+            <tr><td><strong>Replatform</strong></td><td>Lift-tinker — muda pouco (ex.: migrar para RDS)</td></tr>
+            <tr><td><strong>Refactor / Re-architect</strong></td><td>Reescreve para a nuvem (serverless)</td></tr>
+            <tr><td><strong>Repurchase</strong></td><td>Drop-and-shop — troca por SaaS</td></tr>
+            <tr><td><strong>Retain</strong></td><td>Manter on-premises</td></tr>
+            <tr><td><strong>Retire</strong></td><td>Desligar o que não serve</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">❄️ Snow Family</div>
+                <div class="desc">Transferência <strong>física</strong> quando a internet não basta: <strong>Snowcone, Snowball Edge, Snowmobile</strong></div>
+            </div>
+            <div class="module-card">
+                <div class="title">🧰 Serviços de migração</div>
+                <div class="desc"><strong>DMS</strong> migra bancos · <strong>MGN</strong> rehost de servidores · <strong>DataSync</strong> transfere dados · <strong>Migration Hub</strong> acompanha tudo</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 20: D4 — FERRAMENTAS DE CUSTO -->
+<div class="slide" data-title="D4 · Ferramentas de Custo">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-cobranca">Domínio 4</span>
+            <span style="color: var(--color-correct); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">12%</span>
+        </div>
+        <h2 style="text-align: left;">💰 Ferramentas de Custo</h2>
+        <table class="comparison-table">
+            <tr><th>Ferramenta</th><th>Função</th></tr>
+            <tr><td><strong>Cost Explorer</strong></td><td>Visualiza e analisa gastos (gráficos, filtros) — sem custo adicional</td></tr>
+            <tr><td><strong>AWS Budgets</strong></td><td>Cria orçamentos e <strong>alarmes</strong> de custo/uso (notificação por email)</td></tr>
+            <tr><td><strong>Cost &amp; Usage Report (CUR)</strong></td><td>Relatório detalhado — o mais completo (para Athena/QuickSight)</td></tr>
+            <tr><td><strong>Pricing Calculator</strong></td><td><strong>Estima custo antes de implementar</strong></td></tr>
+            <tr><td><strong>Cost Anomaly Detection</strong></td><td>Detecta gastos anômalos usando ML</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📈 3 modelos de preço AWS</div>
+                <div class="desc">1) <strong>Pay-as-you-go</strong> sem upfront · 2) <strong>Reserve</strong> (RI/Savings Plans) p/ desconto · 3) <strong>Volume</strong> — quanto mais usa, menor preço unitário</div>
+            </div>
+            <div class="module-card">
+                <div class="title">👥 Consolidated Billing</div>
+                <div class="desc">Uma fatura agregada (Organizations) — <strong>união de descontos</strong> e monitoramento central de custos</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 21: D4 — FREE TIER E PLANOS -->
+<div class="slide" data-title="D4 · Free Tier e Planos de Suporte">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🎁 Free Tier</h2>
+        <table class="comparison-table">
+            <tr><th>Tipo</th><th>O que inclui</th></tr>
+            <tr><td><strong>Sempre gratuito</strong></td><td>1GB S3 (1 ano), 1 milhão invocações Lambda/mês, CloudWatch 5GB</td></tr>
+            <tr><td><strong>12 meses</strong></td><td>EC2 t2.micro/t3.micro (750h/mês), RDS db.t3.micro, EBS 30GB</td></tr>
+            <tr><td><strong>Períodos de teste</strong></td><td>Ex.: 2 meses SageMaker, 3 meses Managed Grafana</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🎧 Planos de Suporte</h2>
+        <table class="comparison-table">
+            <tr><th>Plano</th><th>Característica principal</th></tr>
+            <tr><td><strong>Basic</strong></td><td>Grátis — docs, fórum, Trusted Advisor (7 checks)</td></tr>
+            <tr><td><strong>Developer</strong></td><td>~$29/mês — suporte por email em horário comercial</td></tr>
+            <tr><td><strong>Business</strong></td><td>~$100/mês — suporte <strong>24/7</strong>, Trusted Advisor <strong>completo</strong>, Health API</td></tr>
+            <tr><td><strong>Enterprise On-Ramp</strong></td><td>~$5.5k/mês — suporte <strong>Concierge</strong> + TAMs em pool</td></tr>
+            <tr><td><strong>Enterprise</strong></td><td>~$15k/mês — <strong>TAM dedicado</strong> + Concierge, resposta 15 min, Well-Architected</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Dica:</strong> <strong>TAM</strong> → Enterprise · <strong>Concierge</strong> → On-Ramp/Enterprise · <strong>Trusted Advisor completo + 24/7</strong> → Business · <strong>custo/grátis</strong> → Basic.
+        </div>
+    </div>
+</div>
+
+<!-- 22: REVISÃO — WELL-ARCHITECTED -->
+<div class="slide" data-title="Revisão · Well-Architected">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-revisao">Revisão final</span>
+        </div>
+        <h2 style="text-align: left;">🏗 Well-Architected — 6 Pilares <span class="warn">(CORPS + S)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Pilar</th><th>Foco</th><th>Exemplos</th></tr>
+            <tr><td><strong>Cost Optimization</strong></td><td>Evitar gasto desnecessário</td><td>Spot, right-sizing, Savings Plans, desligar ocioso</td></tr>
+            <tr><td><strong>Operational Excellence</strong></td><td>Operação e monitoramento</td><td>CloudWatch, CloudTrail, IaC</td></tr>
+            <tr><td><strong>Reliability</strong></td><td>Recuperação e disponibilidade</td><td>Multi-AZ, backups, Auto Scaling</td></tr>
+            <tr><td><strong>Performance Efficiency</strong></td><td>Uso eficiente de recursos</td><td>Serverless, right-sizing, caching</td></tr>
+            <tr><td><strong>Security</strong></td><td>Proteção de dados e acesso</td><td>IAM, MFA, criptografia, least privilege</td></tr>
+            <tr><td><strong>Sustainability</strong></td><td>Impacto ambiental</td><td>Eficiência energética, serverless</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🎓 CAF</div>
+                <div class="desc">Cloud Adoption Framework — perspectivas Business, People, Governance, Platform, Security, Operations</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🧪 Well-Architected Tool</div>
+                <div class="desc">Avalia a arquitetura contra os pilares; review gratuito</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 23: REVISÃO — ERROS E ESTRATÉGIA -->
+<div class="slide" data-title="Revisão · Erros e Estratégia">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🚨 Erros Comuns <span class="warn">(não caia nesses)</span></h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">❌</span><div><strong>CloudTrail × CloudWatch</strong> — Trails = quem fez (auditoria); Watch = como está (métricas)</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>SG × NACL</strong> — SG nível instância (stateful); NACL nível sub-rede (stateless)</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>User × Role</strong> — User tem credenciais de longo prazo; Role é temporária (assumida)</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Route 53 × CloudFront</strong> — Route 53 = DNS; CloudFront = CDN</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Spot × RI</strong> — Spot é para cargas tolerantes a interrupção; RI para carga previsível</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>AWS protege os dados do cliente?</strong> Não — dados e acesso são responsabilidade do cliente</div></div>
+        </div>
+        <h2 style="text-align: left; margin-top: 8px;">🎯 Estratégia de Prova</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div><strong>Leia a última frase</strong> da questão primeiro (o que está sendo perguntado)</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div>Identifique o objetivo (custo, segurança, latência, disponibilidade) e elimine distratores</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div><strong>Cuidado com NEVER / ALWAYS / ONLY</strong> — raramente são a resposta certa</div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div>Em múltiplas respostas, marque somente o que a pergunta pede</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 24: FINAL — CHECKLIST E RECURSOS -->
+<div class="slide" data-title="Checklist e Recursos">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">✅ Checklist antes de agendar + Recursos</h2>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">✅</span><div>Decore as <strong>6 vantagens</strong>, os <strong>4 preços de EC2</strong>, as <strong>classes S3</strong> e os <strong>6Rs</strong></div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Domine <strong>responsabilidade compartilhada</strong> (quem faz o quê) — pergunta clássica</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Diferencie os serviços de segurança: CloudTrail, CloudWatch, Config, GuardDuty, Macie, Inspector</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Saiba associar palavra-chave → serviço (relacional → RDS, NoSQL → DynamoDB, CDN → CloudFront)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Decore os <strong>planos de suporte</strong> e as <strong>ferramentas de custo</strong> (12%)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Bata <strong>85%+ nos simulados</strong> (Tutorials Dojo / Whizlabs) antes de agendar</div></div>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📄 Página oficial</div>
+                <div class="desc">Exam guide PDF + sample questions</div>
+                <a class="link" href="https://aws.amazon.com/certification/certified-cloud-practitioner/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🎓 AWS Skill Builder</div>
+                <div class="desc">Curso oficial CLF-C02 + labs gratuitos</div>
+                <a class="link" href="https://skillbuilder.aws/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🧮 Pricing Calculator</div>
+                <div class="desc">Estime custos de arquitetura</div>
+                <a class="link" href="https://calculator.aws/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📋 Simulado do repo</div>
+                <div class="desc">40 questões para treinar</div>
+                <a class="link" href="index.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Material completo</div>
+                <div class="desc">Guia de estudo com todos os detalhes</div>
+                <a class="link" href="material-de-estudo.md" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🔗 Tutorials Dojo</div>
+                <div class="desc">Simulados pagos bem avaliados</div>
+                <a class="link" href="https://www.tutorialsdojo.com/aws-cloud-practitioner/" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> de <span id="total">24</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+document.getElementById('total').textContent = total;
+
+const indexBar = document.getElementById('indexBar');
+slides.forEach((s, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'index-chip';
+    chip.textContent = (i + 1) + '. ' + s.dataset.title;
+    chip.addEventListener('click', () => { showSlide(i + 1); });
+    indexBar.appendChild(chip);
+});
+
+const chips = indexBar.querySelectorAll('.index-chip');
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    chips.forEach((c, i) => c.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+    if (indexBar.classList.contains('open')) {
+        chips[n - 1].scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.getElementById('indexToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    indexBar.classList.toggle('open');
+    document.getElementById('indexToggle').classList.toggle('active', indexBar.classList.contains('open'));
+});
+
+const fsBtn = document.getElementById('fsBtn');
+function updateFsBtn() {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+}
+fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+});
+document.addEventListener('fullscreenchange', updateFsBtn);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(total); }
+    if (e.key === 'Escape' && indexBar.classList.contains('open')) { indexBar.classList.remove('open'); document.getElementById('indexToggle').classList.remove('active'); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.topbar') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>

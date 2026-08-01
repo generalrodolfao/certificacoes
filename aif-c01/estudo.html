@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos AWS AI Practitioner (AIF-C01)</title>
+    <style>
+        :root {
+            --color-primary: #FF9900;
+            --color-secondary: #44B9D6;
+            --color-accent: #B58FFF;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-warn: #FFC107;
+            --color-danger: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #FF9900, #B58FFF);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(18px, 2.5vw, 30px); }
+        .slide-title { font-size: clamp(26px, 4vw, 48px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-fundamentos { background: rgba(181,143,255,0.2); color: #C7A8FF; }
+        .pill-genai { background: rgba(68,185,214,0.2); color: #5CC6E8; }
+        .pill-aplicacoes { background: rgba(255,153,0,0.2); color: #FFB347; }
+        .pill-responsavel { background: rgba(76,175,80,0.2); color: #81C784; }
+        .pill-seguranca { background: rgba(244,67,54,0.2); color: #FF6B5E; }
+        .pill-revisao { background: rgba(255,193,7,0.2); color: var(--color-warn); }
+
+        .tip-box { background: rgba(255,153,0,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .topbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(92vw, 980px); }
+        .topbar-row { display: flex; align-items: center; gap: 8px; }
+        .topbar-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-muted); padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 11px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .topbar-btn:hover { background: rgba(255,255,255,0.15); color: var(--color-text); }
+        .topbar-btn.active { background: rgba(255,153,0,0.2); color: var(--color-primary); border-color: var(--color-primary); }
+        .index-bar { display: none; flex-wrap: wrap; gap: 4px; justify-content: center; background: rgba(11,14,20,0.92); border: 1px solid var(--color-border); border-radius: 12px; padding: 8px 10px; max-height: 46vh; overflow-y: auto; }
+        .index-bar.open { display: flex; }
+        .index-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-muted); font-size: 10px; padding: 3px 8px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .index-chip:hover { border-color: var(--color-primary); color: var(--color-text); }
+        .index-chip.active { background: rgba(255,153,0,0.2); color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 0.9vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.92em; }
+        .check { color: var(--color-correct); }
+        .cross { color: var(--color-danger); }
+        .warn { color: var(--color-warn); }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="topbar">
+    <div class="topbar-row">
+        <button class="topbar-btn" id="indexToggle">📑 Índice</button>
+        <button class="topbar-btn" id="fsBtn">⛶ Tela cheia</button>
+    </div>
+    <div class="index-bar" id="indexBar"></div>
+</div>
+
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active" data-title="Capa">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">🧠</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">AWS Certified AI Practitioner</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">AIF-C01 · Revisão completa para a prova</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">19 slides · 5 domínios · por Amanda Aurora (Dados &amp; IA)</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <span class="badge-pill pill-fundamentos">Fundamentos IA/ML 20%</span>
+            <span class="badge-pill pill-genai">Fundamentos GenAI 24%</span>
+            <span class="badge-pill pill-aplicacoes">Aplicações FM 28%</span>
+            <span class="badge-pill pill-responsavel">IA Responsável 14%</span>
+            <span class="badge-pill pill-seguranca">Segurança 14%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide" data-title="Panorama do Exame">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama da Prova AIF-C01</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Nota de corte</div>
+                <div class="stat-number">700</div>
+                <div class="desc">Escala 100–1000 · Compensatória (não precisa passar por domínio) · Custo US$ 100 · Validade 3 anos</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">⏱</div>
+                <div class="title">Duração</div>
+                <div class="stat-number">90 min</div>
+                <div class="desc">65 questões (50 pontuadas + 15 não pontuadas) · ~83 s por questão</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">🌎</div>
+                <div class="title">Idioma</div>
+                <div class="stat-number">PT-BR</div>
+                <div class="desc">Disponível em português do Brasil · Sem pré-requisito · Esforço sugerido: 50–70h</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra de ouro:</strong> identifique a <strong>palavra-chave</strong> no enunciado (customizar sem retreinar, responder com base em documentos, filtrar conteúdo, extrair texto de PDF) e escolha a opção que resolve exatamente esse problema — o requisito não-funcional (custo, latência, compliance) é o que elimina alternativas.
+        </div>
+    </div>
+</div>
+
+<!-- 3: OS 5 DOMÍNIOS -->
+<div class="slide" data-title="Os 5 Domínios e Pesos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗂 Os 5 Domínios da Prova</h2>
+        <table class="comparison-table">
+            <tr><th>Domínio</th><th>Peso</th><th>O que cai</th></tr>
+            <tr><td><strong>1. Fundamentos de IA e ML</strong></td><td><span class="warn">20%</span></td><td>Terminologia, tipos de aprendizado, inferência, MLOps, métricas, ML tradicional × FM</td></tr>
+            <tr><td><strong>2. Fundamentos de IA Generativa</strong></td><td><span class="warn">24%</span></td><td>Tokens, embeddings, context window, alucinação, não determinismo, modelos multimodais</td></tr>
+            <tr><td><strong>3. Aplicações de Foundation Models</strong></td><td><span class="warn">28%</span></td><td>Bedrock, RAG, prompt engineering, fine-tuning, parâmetros de inferência, avaliação, agentes</td></tr>
+            <tr><td><strong>4. Diretrizes para IA Responsável</strong></td><td><span class="warn">14%</span></td><td>Bias/fairness, Guardrails, Clarify, A2I, Model Cards, riscos legais</td></tr>
+            <tr><td><strong>5. Segurança, Conformidade e Governança</strong></td><td><span class="warn">14%</span></td><td>Responsabilidade compartilhada, IAM, KMS, Macie, CloudTrail, Artifact, prompt injection</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Estratégia de peso:</strong> Aplicações de FM (28%) + Fundamentos de GenAI (24%) somam <strong>52% da prova</strong>. Domine Bedrock, RAG, prompt engineering e fine-tuning antes de tudo.
+        </div>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Tipos de questão: múltipla escolha, múltiplas respostas (sem crédito parcial), ordenação e associação (matching).</p>
+    </div>
+</div>
+
+<!-- 4: D1 — TERMINOLOGIA -->
+<div class="slide" data-title="D1 · Terminologia e Aprendizado">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-fundamentos">Domínio 1</span>
+            <span style="color: #C7A8FF; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">20%</span>
+        </div>
+        <h2 style="text-align: left;">🧠 Terminologia e Hierarquia <span class="warn">(memorize)</span></h2>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 10px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(12px, 1.1vw, 15px); text-align: center;">
+            IA ⊃ ML ⊃ Deep Learning ⊃ GenAI
+        </div>
+        <table class="comparison-table">
+            <tr><th>Termo</th><th>Definição</th></tr>
+            <tr><td><strong>IA</strong></td><td>Campo amplo: máquinas simulando capacidades humanas</td></tr>
+            <tr><td><strong>Machine Learning</strong></td><td>Subconjunto da IA: aprende padrões a partir de dados</td></tr>
+            <tr><td><strong>Deep Learning</strong></td><td>Subconjunto do ML: redes neurais com muitas camadas</td></tr>
+            <tr><td><strong>GenAI</strong></td><td>Categoria do deep learning que <strong>gera novo conteúdo</strong></td></tr>
+            <tr><td><strong>Agentic AI</strong></td><td>IA que age de forma autônoma rumo a um objetivo</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 6px;">📊 Tipos de Aprendizado</h2>
+        <table class="comparison-table">
+            <tr><th>Tipo</th><th>Dados</th><th>Exemplo</th></tr>
+            <tr><td><strong>Supervisionado</strong></td><td>Rotulados (entrada→saída)</td><td>Classificação (spam), regressão (preço)</td></tr>
+            <tr><td><strong>Não supervisionado</strong></td><td>Sem rótulos</td><td>Clustering, segmentação de clientes</td></tr>
+            <tr><td><strong>Reinforcement learning</strong></td><td>Recompensas</td><td>Robótica, jogos, recomendações</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 5: D1 — INFERÊNCIA, MLOPS E MÉTRICAS -->
+<div class="slide" data-title="D1 · Inferência, MLOps e Métricas">
+    <div class="slide-content">
+        <h2 style="text-align: left;">⚡ Tipos de Inferência</h2>
+        <table class="comparison-table">
+            <tr><th>Tipo</th><th>Uso</th></tr>
+            <tr><td><strong>Batch (lote)</strong></td><td>Processa lotes agendados, sem resposta imediata</td></tr>
+            <tr><td><strong>Tempo real (online)</strong></td><td>Baixa latência, síncrona (chatbot, detecção)</td></tr>
+            <tr><td><strong>Assíncrona</strong></td><td>Fila / processamento posterior</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 6px;">🔄 Ciclo de vida e MLOps</h2>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 10px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(11px, 0.95vw, 14px); text-align: center;">
+            Coletar → Explorar → Preparar → Treinar → Avaliar → Implantar → Monitorar/Retreinar
+        </div>
+        <p style="text-align: left; font-size: clamp(12px, 1.05vw, 15px); margin-top: 4px;">MLOps = processos repetíveis, escala, <strong>monitoramento de drift</strong> e <strong>retreino</strong>, dívida técnica.</p>
+        <h2 style="text-align: left; margin-top: 6px;">📏 Métricas</h2>
+        <table class="comparison-table">
+            <tr><th>Métrica</th><th>O que mede</th></tr>
+            <tr><td><strong>Accuracy</strong></td><td>Proporção de predições corretas no total</td></tr>
+            <tr><td><strong>Precision</strong></td><td>Das predições positivas, quantas eram realmente positivas (falsos positivos pesam)</td></tr>
+            <tr><td><strong>Recall</strong></td><td>Das positivas reais, quantas o modelo capturou (falsos negativos pesam)</td></tr>
+            <tr><td><strong>F1 Score</strong></td><td>Média harmônica entre precisão e recall</td></tr>
+            <tr><td><strong>Negócio</strong></td><td>Custo por usuário, ROI, feedback de cliente</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra:</strong> resposta esperada é <strong>predição sobre dados estruturados</strong> → ML tradicional (SageMaker). É <strong>conteúdo novo/livre</strong> → FM (Bedrock).
+        </div>
+    </div>
+</div>
+
+<!-- 6: D2 — CONCEITOS-CHAVE -->
+<div class="slide" data-title="D2 · Conceitos-chave GenAI">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-genai">Domínio 2</span>
+            <span style="color: #5CC6E8; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">24%</span>
+        </div>
+        <h2 style="text-align: left;">🧩 Conceitos-chave <span class="warn">(memorize)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Conceito</th><th>Definição</th></tr>
+            <tr><td><strong>Foundation Model (FM)</strong></td><td>Modelo grande pré-treinado, reutilizável para várias tarefas</td></tr>
+            <tr><td><strong>LLM</strong></td><td>FM de texto baseado em transformers (Claude, Titan, Llama)</td></tr>
+            <tr><td><strong>Transformer</strong></td><td>Arquitetura dos LLMs (mecanismo de atenção)</td></tr>
+            <tr><td><strong>Token</strong></td><td>Unidade mínima de texto processada (palavra/parte/caractere) — base da cobrança</td></tr>
+            <tr><td><strong>Embedding</strong></td><td>Vetor numérico que representa o <strong>significado semântico</strong></td></tr>
+            <tr><td><strong>Vector database</strong></td><td>Banco que armazena e busca embeddings por similaridade</td></tr>
+            <tr><td><strong>Context window</strong></td><td>Máximo de tokens que o modelo considera em uma entrada</td></tr>
+            <tr><td><strong>Chunking</strong></td><td>Dividir documentos grandes em pedaços antes de processar/armazenar</td></tr>
+            <tr><td><strong>Modelo multimodal</strong></td><td>Processa mais de um tipo de entrada (texto, imagem, áudio, vídeo)</td></tr>
+            <tr><td><strong>Diffusion model</strong></td><td>Gera imagens a partir de ruído ("desruidificação")</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Custo:</strong> inferência = <strong>tokens de entrada + tokens de saída</strong>. Prompt caching reduz custo de entradas repetidas. Modelos menores = mais baratos e rápidos.
+        </div>
+    </div>
+</div>
+
+<!-- 7: D2 — LIMITAÇÕES E SELEÇÃO -->
+<div class="slide" data-title="D2 · Limitações e Seleção de Modelos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">⚠️ Limitações da GenAI <span class="warn">(cobradas na prova)</span></h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Alucinação</strong> — gera conteúdo plausível mas falso (limitação clássica)</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Não determinismo</strong> — a mesma entrada pode gerar saídas diferentes</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Interpretabilidade limitada</strong> — difícil explicar o porquê da resposta</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Imprecisão</strong> — pode errar fatos, números e citações</div></div>
+        </div>
+        <h2 style="text-align: left; margin-top: 8px;">🎯 Critérios para selecionar um modelo</h2>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">💰 Custo e latência</div>
+                <div class="desc">Modelos maiores = mais caros e lentos; menores às vezes bastam (trade-off)</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">🧩 Capacidades</div>
+                <div class="desc">Multimodal? Idiomas suportados? Tamanho da janela de contexto?</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #C7A8FF;">
+                <div class="title">🛡 Compliance e restrições</div>
+                <div class="desc">Requisitos regulatórios e de privacidade dos dados</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid #81C784;">
+                <div class="title">🔧 Customização necessária</div>
+                <div class="desc">Quanto de ajuste a tarefa exige (prompt, RAG ou fine-tuning)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 8: D3 — PARÂMETROS DE INFERÊNCIA -->
+<div class="slide" data-title="D3 · Parâmetros de Inferência">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-aplicacoes">Domínio 3</span>
+            <span style="color: #FFB347; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">28%</span>
+        </div>
+        <h2 style="text-align: left;">⚙️ Parâmetros de Inferência <span class="warn">(cai SEMPRE)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Parâmetro</th><th>Efeito</th><th>Uso</th></tr>
+            <tr><td><strong>Temperature</strong></td><td>Aleatoriedade/criatividade</td><td><strong>Baixa (≈0)</strong> = determinístico, focado (extração, precisão) · <strong>Alta (≈1)</strong> = criativo, variado</td></tr>
+            <tr><td><strong>Top-p</strong></td><td>Amostra entre os tokens mais prováveis cuja probabilidade acumulada atinge <code>p</code></td><td>Controle fino de variedade</td></tr>
+            <tr><td><strong>Top-k</strong></td><td>Considera apenas os <code>k</code> tokens mais prováveis a cada passo</td><td>Reduzir saídas estranhas</td></tr>
+            <tr><td><strong>Max tokens</strong></td><td>Limita o tamanho da resposta</td><td>Controlar custo e duração</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Mnemônico:</strong> precisa de <strong>precisão/determinismo</strong> → <strong>temperature baixa</strong> · quer <strong>criatividade</strong> → <strong>temperature alta</strong> · quer <strong>limitar tamanho</strong> → <strong>max tokens</strong>.
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🛒 Bedrock — serviço central</div>
+                <div class="desc">FMs via API + Knowledge Bases, Agentes, Guardrails, Model Evaluation, Prompt Management</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔁 Bedrock × SageMaker</div>
+                <div class="desc">Bedrock = FMs gerenciados prontos · SageMaker = treinar/gerenciar modelos próprios</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 9: D3 — RAG -->
+<div class="slide" data-title="D3 · RAG">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📚 RAG — Retrieval Augmented Generation <span class="warn">(o conceito que mais cai)</span></h2>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(11px, 0.95vw, 14px); text-align: center; line-height: 1.6;">
+            Pergunta → busca por similaridade (embeddings) → trechos relevantes<br>→ prompt = pergunta + contexto → FM gera resposta <strong>"grounded"</strong> com fonte
+        </div>
+        <h2 style="text-align: left; margin-top: 8px;">✔ Quando usar RAG (e não fine-tuning)</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">✅</span><div>Dados que <strong>mudam com frequência</strong> (catálogos, políticas, documentos internos)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Conteúdo proprietário que precisa de <strong>citação/fonte</strong></div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Quer <strong>atualidade</strong> e <strong>menos alucinação</strong> (grounding)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Sem custo de retreino — custo é de busca + tokens de contexto</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Implementação AWS:</strong> <strong>Amazon Bedrock Knowledge Bases</strong> + vector database: <strong>OpenSearch Service, Aurora, Neptune, RDS for PostgreSQL</strong>. O modelo <strong>NÃO é retreinado</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 10: D3 — PROMPT ENGINEERING -->
+<div class="slide" data-title="D3 · Prompt Engineering">
+    <div class="slide-content">
+        <h2 style="text-align: left;">✍️ Prompt Engineering — técnicas</h2>
+        <table class="comparison-table">
+            <tr><th>Técnica</th><th>Descrição</th></tr>
+            <tr><td><strong>Zero-shot</strong></td><td>Instrução única, sem exemplos</td></tr>
+            <tr><td><strong>One-shot</strong></td><td>Instrução + 1 exemplo</td></tr>
+            <tr><td><strong>Few-shot</strong></td><td>Instrução + alguns exemplos (melhora formato/tom)</td></tr>
+            <tr><td><strong>Chain-of-thought (CoT)</strong></td><td>Pede raciocínio passo a passo antes da resposta final</td></tr>
+            <tr><td><strong>Prompt template</strong></td><td>Prompt reutilizável com variáveis</td></tr>
+            <tr><td><strong>Negative prompt</strong></td><td>Instrui o que <strong>não</strong> fazer/excluir</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🚨 Riscos de segurança de prompt <span class="warn">(memorize)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Risco</th><th>O que é</th></tr>
+            <tr><td><strong>Exposição</strong></td><td>Vazamento de dados/prompts sensíveis</td></tr>
+            <tr><td><strong>Envenenamento</strong></td><td>Poisoning de dados de treino/contexto</td></tr>
+            <tr><td><strong>Sequestro (hijacking)</strong></td><td>Instruções injetadas desviam o modelo</td></tr>
+            <tr><td><strong>Jailbreak</strong></td><td>Contornar restrições de segurança</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Boas práticas: especificidade + concisão, experimentação, guardrails, <strong>prompt versioning</strong> com Bedrock Prompt Management.
+        </div>
+    </div>
+</div>
+
+<!-- 11: D3 — CUSTOMIZAÇÃO -->
+<div class="slide" data-title="D3 · Customização de FMs">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔧 Customização de Foundation Models</h2>
+        <table class="comparison-table">
+            <tr><th>Abordagem</th><th>O que muda no modelo</th><th>Custo</th><th>Quando usar</th></tr>
+            <tr><td><strong>Prompt engineering</strong></td><td>Nada</td><td>Baixo</td><td><strong>Sempre a 1ª tentativa</strong></td></tr>
+            <tr><td><strong>RAG</strong></td><td>Nada (contexto na consulta)</td><td>Médio</td><td>Conhecimento proprietário/atualizável, citação</td></tr>
+            <tr><td><strong>Fine-tuning</strong></td><td>Ajusta <strong>pesos</strong> com dados rotulados</td><td>Alto</td><td>Especialização de tom/formato/domínio</td></tr>
+            <tr><td><strong>Continuous pre-training</strong></td><td>Treina mais em texto não rotulado</td><td>Alto</td><td>Adaptação profunda (jurídico, médico)</td></tr>
+            <tr><td><strong>Distillation</strong></td><td>Modelo menor aprende do maior</td><td>Médio</td><td>Reduzir custo/latência mantendo qualidade</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Custo da customização (do mais barato ao mais caro):</strong> prompt → in-context learning → RAG → fine-tuning → pre-training. Escolha a solução mais barata que atinge o objetivo de negócio.
+        </div>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.95vw, 13px);">Dados para fine-tuning: curadoria, governança, rotulagem, representatividade, <strong>RLHF</strong> (feedback humano).</p>
+    </div>
+</div>
+
+<!-- 12: D3 — AVALIAÇÃO E AGENTES -->
+<div class="slide" data-title="D3 · Avaliação e Agentes">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📏 Avaliação de Foundation Models</h2>
+        <table class="comparison-table">
+            <tr><th>Método/Métrica</th><th>Função</th></tr>
+            <tr><td><strong>ROUGE</strong></td><td>Resumo — compara com referência</td></tr>
+            <tr><td><strong>BLEU</strong></td><td>Tradução — precisão de n-gramas</td></tr>
+            <tr><td><strong>BERTScore</strong></td><td>Similaridade semântica</td></tr>
+            <tr><td><strong>LLM-as-a-judge</strong></td><td>Um LLM avalia outro</td></tr>
+            <tr><td><strong>Amazon Bedrock Model Evaluation</strong></td><td>Avalia viés, robustez, toxidez, alucinação</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🤖 Agentes de IA</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🔗</span><div><strong>Bedrock Agents</strong> — conectam o FM a ferramentas/APIs, planejam e executam múltiplos passos</div></div>
+            <div class="topic-item"><span class="icon">🔗</span><div><strong>MCP</strong> (Model Context Protocol) — conecta agentes a sistemas externos e ferramentas</div></div>
+            <div class="topic-item"><span class="icon">🔗</span><div><strong>Bedrock AgentCore / Strands Agents</strong> — identidade e desenvolvimento de agentes (2026)</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Avaliação de aplicações:</strong> sucesso da tarefa (RAG/agentes), taxa de conclusão, satisfação do usuário, <strong>custo por interação</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 13: D4 — CARACTERÍSTICAS -->
+<div class="slide" data-title="D4 · Características da IA Responsável">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-responsavel">Domínio 4</span>
+            <span style="color: #81C784; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">14%</span>
+        </div>
+        <h2 style="text-align: left;">⚖️ Características da IA Responsável</h2>
+        <table class="comparison-table">
+            <tr><th>Característica</th><th>Descrição</th></tr>
+            <tr><td><strong>Bias (viés)</strong></td><td>Preconceito sistemático nos dados/modelo que prejudica grupos</td></tr>
+            <tr><td><strong>Fairness (equidade)</strong></td><td>Tratamento justo entre grupos demográficos</td></tr>
+            <tr><td><strong>Inclusivity</strong></td><td>Sistemas acessíveis e representativos</td></tr>
+            <tr><td><strong>Robustez</strong></td><td>Funciona bem diante de variações e adversários</td></tr>
+            <tr><td><strong>Safety</strong></td><td>Sem saídas prejudiciais/perigosas</td></tr>
+            <tr><td><strong>Veracity (veracidade)</strong></td><td>Saídas verdadeiras e confiáveis (mitigar alucinação)</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🚨 Riscos legais da GenAI</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">⚠️</span><div>Infração de <strong>propriedade intelectual</strong></div></div>
+            <div class="topic-item"><span class="icon">⚠️</span><div>Saídas enviesadas e imprecisas</div></div>
+            <div class="topic-item"><span class="icon">⚠️</span><div>Perda de confiança do cliente e risco ao usuário final</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Decisões que afetam pessoas → prefira <strong>modelos explicáveis</strong>, <strong>humano no loop</strong> e mecanismos de feedback do usuário.
+        </div>
+    </div>
+</div>
+
+<!-- 14: D4 — FERRAMENTAS -->
+<div class="slide" data-title="D4 · Ferramentas de IA Responsável">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🛠 Ferramentas — não confunda!</h2>
+        <table class="comparison-table">
+            <tr><th>Ferramenta</th><th>Função</th></tr>
+            <tr><td><strong>Amazon Bedrock Guardrails</strong></td><td>Filtra conteúdo <strong>tóxico/ofensivo</strong> e PII nas entradas/saídas do FM</td></tr>
+            <tr><td><strong>Amazon SageMaker Clarify</strong></td><td><strong>Detecta e mede viés</strong> em dados/modelos + explicabilidade (SHAP)</td></tr>
+            <tr><td><strong>SageMaker Model Monitor</strong></td><td>Monitora <strong>drift</strong> de dados/modelo em produção</td></tr>
+            <tr><td><strong>Amazon Augmented AI (A2I)</strong></td><td>Revisão <strong>humana</strong> de predições de baixa confiança</td></tr>
+            <tr><td><strong>SageMaker Model Cards</strong></td><td>Documentam o modelo: propósito, métricas, limitações</td></tr>
+            <tr><td><strong>Bedrock Model Evaluations</strong></td><td>Avalia viés, robustez, toxidez, alucinação</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Mnemônico:</strong> <strong>Guardrails</strong> = filtra conteúdo (Bedrock) · <strong>Clarify</strong> = mede viés (SageMaker) · <strong>Model Monitor</strong> = drift · <strong>A2I</strong> = humano no loop · <strong>Model Cards</strong> = documentação.
+        </div>
+    </div>
+</div>
+
+<!-- 15: D5 — SEGURANÇA -->
+<div class="slide" data-title="D5 · Segurança de IA">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-seguranca">Domínio 5</span>
+            <span style="color: #FF6B5E; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">14%</span>
+        </div>
+        <h2 style="text-align: left;">🤝 Responsabilidade Compartilhada <span class="warn">(pergunta clássica)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Item</th><th>AWS</th><th>Cliente</th></tr>
+            <tr><td>Segurança da nuvem (hardware, infra, rede física)</td><td class="check">✔</td><td class="cross">✘</td></tr>
+            <tr><td>Dados, prompts, acessos (IAM) e configuração</td><td class="cross">✘</td><td class="check">✔</td></tr>
+            <tr><td>Criptografia em repouso (KMS) e em trânsito (TLS)</td><td class="cross">✘</td><td class="check">✔</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🔐 Controles de segurança para IA</h2>
+        <table class="comparison-table">
+            <tr><th>Item</th><th>Função</th></tr>
+            <tr><td><strong>AWS KMS</strong></td><td>Criptografia de dados em repouso</td></tr>
+            <tr><td><strong>Amazon Macie</strong></td><td>Detecta <strong>dados sensíveis (PII)</strong> em S3</td></tr>
+            <tr><td><strong>AWS PrivateLink</strong></td><td>Acesso privado a serviços sem expor na internet</td></tr>
+            <tr><td><strong>Bedrock Guardrails</strong></td><td>Filtra entradas/saídas, bloqueia PII e conteúdo nocivo</td></tr>
+            <tr><td><strong>CloudTrail</strong></td><td>Registra interações com IA para auditoria</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Prompt injection:</strong> injeta instruções maliciosas no prompt → defesa: <strong>guardrails</strong>, validação de entrada, output filtering, <strong>menor privilégio (IAM)</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 16: D5 — GOVERNANÇA -->
+<div class="slide" data-title="D5 · Governança e Conformidade">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🏛 Governança e Conformidade</h2>
+        <table class="comparison-table">
+            <tr><th>Serviço</th><th>Função</th></tr>
+            <tr><td><strong>AWS Config</strong></td><td>Conformidade de <strong>configuração</strong> ao longo do tempo</td></tr>
+            <tr><td><strong>Amazon Inspector</strong></td><td>Varre <strong>vulnerabilidades</strong> em EC2/containers</td></tr>
+            <tr><td><strong>AWS Audit Manager</strong></td><td>Automação de auditoria (evidências e controles)</td></tr>
+            <tr><td><strong>AWS Artifact</strong></td><td>Relatórios de conformidade (SOC, ISO, PCI, HIPAA)</td></tr>
+            <tr><td><strong>AWS CloudTrail</strong></td><td>Registro de chamadas de API (quem fez o quê)</td></tr>
+            <tr><td><strong>AWS Trusted Advisor</strong></td><td>Recomendações de boas práticas</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🗂 Governança de dados</div>
+                <div class="desc">Ciclo de vida dos dados, logging, <strong>residência de dados</strong>, monitoramento, retenção, data lineage (proveniência)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🛡 Protocolos de governança</div>
+                <div class="desc">Políticas, cadência de revisão, <strong>Generative AI Security Scoping Matrix</strong>, transparência, treinamento da equipe</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 17: REVISÃO — SERVICOS -->
+<div class="slide" data-title="Revisão · Palavra-chave → Serviço">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-revisao">Revisão final</span>
+        </div>
+        <h2 style="text-align: left;">🔑 Palavra-chave → Serviço <span class="warn">(decore esta tabela)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Palavra-chave</th><th>Resposta</th></tr>
+            <tr><td>Acessar FMs / LLMs via API</td><td><strong>Amazon Bedrock</strong></td></tr>
+            <tr><td>Responder com base em documentos, sem retreinar</td><td><strong>RAG / Bedrock Knowledge Bases</strong></td></tr>
+            <tr><td>Especializar tom/formato/domínio</td><td><strong>Fine-tuning</strong></td></tr>
+            <tr><td>Filtrar conteúdo tóxico/PII</td><td><strong>Bedrock Guardrails</strong></td></tr>
+            <tr><td>Fala → texto</td><td><strong>Amazon Transcribe</strong></td></tr>
+            <tr><td>Texto → fala</td><td><strong>Amazon Polly</strong></td></tr>
+            <tr><td>Sentimentos/entidades/PII em texto</td><td><strong>Amazon Comprehend</strong></td></tr>
+            <tr><td>Imagens/vídeos/faces</td><td><strong>Amazon Rekognition</strong></td></tr>
+            <tr><td>Chatbot conversacional</td><td><strong>Amazon Lex</strong></td></tr>
+            <tr><td>Extrair texto de PDF/OCR</td><td><strong>Amazon Textract</strong></td></tr>
+            <tr><td>Busca empresarial semântica</td><td><strong>Amazon Kendra</strong></td></tr>
+            <tr><td>Recomendações personalizadas</td><td><strong>Amazon Personalize</strong></td></tr>
+            <tr><td>Revisão humana de predições</td><td><strong>Amazon A2I</strong></td></tr>
+            <tr><td>Detectar viés / explicabilidade</td><td><strong>SageMaker Clarify</strong></td></tr>
+            <tr><td>Monitorar drift em produção</td><td><strong>SageMaker Model Monitor</strong></td></tr>
+            <tr><td>BI respondendo em linguagem natural</td><td><strong>Amazon QuickSight Q</strong></td></tr>
+            <tr><td>Detectar dados sensíveis no S3</td><td><strong>Amazon Macie</strong></td></tr>
+            <tr><td>Criptografar dados de treino</td><td><strong>AWS KMS</strong></td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 18: REVISÃO — ERROS E ESTRATÉGIA -->
+<div class="slide" data-title="Revisão · Erros e Estratégia">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🚨 Erros Comuns <span class="warn">(não caia nesses)</span></h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">❌</span><div><strong>RAG × fine-tuning</strong> — RAG muda o contexto na consulta (não toca nos pesos); fine-tuning ajusta os pesos</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Transcribe × Polly</strong> — Transcribe = fala→texto; Polly = texto→fala</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Bedrock × SageMaker</strong> — Bedrock = FMs gerenciados; SageMaker = plataforma de ML</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Guardrails × Clarify</strong> — Guardrails filtra conteúdo; Clarify mede viés</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Achar que a mesma entrada sempre gera a mesma saída</strong> — LLMs são não determinísticos</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Bedrock treina seus dados?</strong> Não — por padrão os dados não são usados para treinar os FMs</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Confundir temperature</strong> — baixa = determinístico; alta = criativo</div></div>
+        </div>
+        <h2 style="text-align: left; margin-top: 8px;">🎯 Estratégia de Prova</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div><strong>Leia a última frase</strong> da questão primeiro</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div>Identifique a <strong>palavra-chave</strong> (custos, latência, privacy, compliance, atualização dos dados)</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div><strong>Cuidado com NEVER / ALWAYS / ONLY</strong> — raramente são a resposta certa</div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div>Em múltiplas respostas, marque somente o que a pergunta pede — <strong>sem crédito parcial</strong></div></div>
+            <div class="topic-item"><span class="icon">5️⃣</span><div><strong>Responda todas</strong> as questões — não respondida conta como incorreta</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 19: FINAL — CHECKLIST E RECURSOS -->
+<div class="slide" data-title="Checklist e Recursos">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">✅ Checklist antes de agendar + Recursos</h2>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">✅</span><div>Decore a <strong>hierarquia IA⊃ML⊃DL⊃GenAI</strong>, os <strong>parâmetros de inferência</strong> e os <strong>5 domínios</strong> (20/24/28/14/14)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Domine <strong>RAG × fine-tuning</strong> e a tabela <strong>palavra-chave → serviço</strong></div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Diferencie as ferramentas: Guardrails, Clarify, Model Monitor, A2I, Model Cards</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Saiba a <strong>responsabilidade compartilhada</strong> e os serviços de segurança (KMS, Macie, CloudTrail, Artifact, Config)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Conheça o <strong>formato da prova</strong>: 65 questões · 90 min · 700/1000 · US$ 100 · válida 3 anos</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Bata <strong>85%+ nos simulados</strong> antes de agendar</div></div>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📄 Página oficial</div>
+                <div class="desc">Exam guide PDF + sample questions</div>
+                <a class="link" href="https://aws.amazon.com/certification/certified-ai-practitioner/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🎓 AWS Skill Builder</div>
+                <div class="desc">Exam Prep Plan AIF-C01 (com versão PT-BR)</div>
+                <a class="link" href="https://skillbuilder.aws/category/exam-prep/ai-practitioner-AIF-C01" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🧪 Official Practice Questions</div>
+                <div class="desc">Set oficial de questões (BenchPrep)</div>
+                <a class="link" href="https://awscertificationpractice.benchprep.com/app/aws-certified-ai-practitioner-official-practice-question-set-aif-c01-v2" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📋 Simulado do repo</div>
+                <div class="desc">30 questões para treinar</div>
+                <a class="link" href="index.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Material completo</div>
+                <div class="desc">Guia de estudo com todos os detalhes</div>
+                <a class="link" href="material-de-estudo.md" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🧪 Laboratórios práticos</div>
+                <div class="desc">Scripts Python com boto3 (Bedrock, RAG, IA responsável)</div>
+                <a class="link" href="labs/README.md" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> de <span id="total">19</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+document.getElementById('total').textContent = total;
+
+const indexBar = document.getElementById('indexBar');
+slides.forEach((s, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'index-chip';
+    chip.textContent = (i + 1) + '. ' + s.dataset.title;
+    chip.addEventListener('click', () => { showSlide(i + 1); });
+    indexBar.appendChild(chip);
+});
+
+const chips = indexBar.querySelectorAll('.index-chip');
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    chips.forEach((c, i) => c.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+    if (indexBar.classList.contains('open')) {
+        chips[n - 1].scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.getElementById('indexToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    indexBar.classList.toggle('open');
+    document.getElementById('indexToggle').classList.toggle('active', indexBar.classList.contains('open'));
+});
+
+const fsBtn = document.getElementById('fsBtn');
+function updateFsBtn() {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+}
+fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+});
+document.addEventListener('fullscreenchange', updateFsBtn);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(total); }
+    if (e.key === 'Escape' && indexBar.classList.contains('open')) { indexBar.classList.remove('open'); document.getElementById('indexToggle').classList.remove('active'); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.topbar') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>

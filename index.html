@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jornada de Certificações — Dados & IA</title>
+<meta name="description" content="Portal da Jornada de Certificações em Dados & IA: trilhas, kits de prova completos, simulados, bancos de questões e comparativos para AWS, Azure, GCP, Databricks, Anthropic, NVIDIA e Copilot." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080b16;
+    --bg-2: #0c1122;
+    --surface: rgba(255, 255, 255, 0.035);
+    --surface-2: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #e9edf8;
+    --muted: #99a3bd;
+    --violet: #8b5cf6;
+    --blue: #3b82f6;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --grad: linear-gradient(120deg, #a78bfa 0%, #6366f1 38%, #38bdf8 72%, #22d3ee 100%);
+    --radius: 16px;
+    --font-display: "Sora", sans-serif;
+    --font-body: "IBM Plex Sans", sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: rgba(139, 92, 246, 0.4); color: #fff; }
+
+  /* ---- atmosphere background ---- */
+  .bg-scene {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(42rem 42rem at 12% -8%, rgba(124, 58, 237, 0.22), transparent 60%),
+      radial-gradient(50rem 50rem at 92% 6%, rgba(37, 99, 235, 0.2), transparent 62%),
+      radial-gradient(46rem 46rem at 50% 115%, rgba(34, 211, 238, 0.12), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  }
+
+  .bg-noise {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.05;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* ---- nav ---- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(8, 11, 22, 0.72);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+  .nav.scrolled { border-bottom-color: var(--border); background: rgba(8, 11, 22, 0.86); }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 0.01em;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--grad);
+    display: grid;
+    place-items: center;
+    font-size: 1.05rem;
+    color: #0a0e1a;
+    box-shadow: 0 0 22px rgba(99, 102, 241, 0.5);
+    flex-shrink: 0;
+  }
+  .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+  .nav-links a {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+  .nav-cta {
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .nav-cta:hover { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18); transform: translateY(-1px); }
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  /* ---- hero ---- */
+  .hero { padding: 96px 0 72px; position: relative; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    background: rgba(34, 211, 238, 0.06);
+    padding: 7px 14px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+  }
+  .hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: pulse 2.2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    max-width: 760px;
+  }
+  .hero h1 .grad {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p.sub {
+    margin-top: 22px;
+    max-width: 560px;
+    font-size: 1.08rem;
+    color: var(--muted);
+  }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+  }
+  .btn-primary {
+    background: var(--grad);
+    color: #0a0e1a;
+    box-shadow: 0 10px 34px rgba(99, 102, 241, 0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(99, 102, 241, 0.5); }
+  .btn-ghost {
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    background: var(--surface);
+  }
+  .btn-ghost:hover { border-color: var(--violet); background: var(--surface-2); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 44px;
+  }
+  .stat {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 9px 14px;
+    border-radius: 10px;
+  }
+  .stat b { color: var(--text); font-weight: 600; }
+
+  /* ---- sections ---- */
+  section { padding: 72px 0; }
+  .sec-head { max-width: 640px; margin-bottom: 40px; }
+  .sec-label {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: linear-gradient(120deg, var(--violet), var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+    letter-spacing: -0.015em;
+  }
+  .sec-desc { margin-top: 10px; color: var(--muted); font-size: 1rem; }
+
+  .grid { display: grid; gap: 18px; }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 980px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .hero { padding-top: 64px; }
+  }
+
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(24rem 12rem at 20% -10%, rgba(139, 92, 246, 0.16), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(139, 92, 246, 0.12);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .card h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.04rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+  }
+  .tag.violet { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.4); background: rgba(139, 92, 246, 0.12); }
+  .tag.blue { color: #93c5fd; border-color: rgba(96, 165, 250, 0.4); background: rgba(59, 130, 246, 0.12); }
+  .tag.cyan { color: #67e8f9; border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.12); }
+
+  .card-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .link:hover { border-color: var(--violet); background: rgba(139, 92, 246, 0.14); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12); }
+
+  /* ---- comece ---- */
+  .start-card { display: flex; flex-direction: column; min-height: 240px; }
+  .start-card .big-ico { font-size: 2rem; }
+  .start-card h3 { font-size: 1.25rem; }
+  .start-card .arrow {
+    font-family: var(--font-mono);
+    margin-top: auto;
+    font-size: 0.82rem;
+    color: var(--cyan);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .start-card:hover .arrow { gap: 11px; }
+  .arrow { transition: gap 0.25s; }
+
+  /* ---- kits ---- */
+  .kit-card { display: flex; flex-direction: column; }
+  .kit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .kit-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
+  .kit-files {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: auto;
+  }
+  @media (max-width: 420px) { .kit-files { grid-template-columns: repeat(2, 1fr); } }
+  .file {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    transition: all 0.2s;
+    font-size: 0.76rem;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .file small { font-size: 0.66rem; color: var(--muted); opacity: 0.75; font-family: var(--font-mono); }
+  a.file:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.08); color: var(--text); }
+  .file.soon { cursor: not-allowed; opacity: 0.45; }
+
+  /* ---- simulados ---- */
+  .sim-card { display: flex; align-items: center; gap: 18px; }
+  .sim-ico {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    background: var(--grad);
+    color: #0a0e1a;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+  }
+  .sim-card h3 { margin-bottom: 3px; }
+  .sim-card p { margin: 0; }
+  .sim-card .arrow { margin-left: auto; color: var(--cyan); font-size: 1.1rem; }
+
+  /* ---- comparativos ---- */
+  .comp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .comp-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .comp-item:hover { border-color: var(--blue); background: var(--surface-2); transform: translateY(-2px); }
+  .comp-item .c-ico { color: var(--blue); font-family: var(--font-mono); font-size: 0.8rem; }
+  .comp-item span:last-child { margin-left: auto; color: var(--muted); transition: color 0.2s, transform 0.2s; }
+  .comp-item:hover span:last-child { color: var(--cyan); transform: translateX(3px); }
+
+  /* ---- questoes ---- */
+  .q-card { display: flex; flex-direction: column; gap: 10px; }
+  .q-count { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); }
+
+  /* ---- panorama ---- */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    background: var(--surface);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  tbody td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.2s; }
+  tbody tr:hover { background: rgba(139, 92, 246, 0.06); }
+  td.custo { font-family: var(--font-mono); white-space: nowrap; color: var(--text); }
+  td.nota { color: var(--muted); font-size: 0.84rem; }
+  .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.gratis { color: var(--green); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); }
+  .pill.barato { color: var(--amber); background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); }
+  .pill.essencial { color: var(--rose); background: rgba(251, 113, 133, 0.12); border: 1px solid rgba(251, 113, 133, 0.35); }
+  .pill.nivel { color: var(--muted); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); }
+
+  /* ---- footer ---- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0 56px;
+    margin-top: 24px;
+  }
+  .footer-inner { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; }
+  .footer-note { font-size: 0.84rem; color: var(--muted); max-width: 560px; }
+  .footer-note b { color: var(--text); }
+  .footer-link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    padding: 9px 15px;
+    border-radius: 9px;
+    transition: all 0.2s;
+  }
+  .footer-link:hover { background: rgba(34, 211, 238, 0.1); transform: translateY(-1px); }
+
+  /* ---- reveal ---- */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .nav-links {
+      position: absolute;
+      top: 64px;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      background: rgba(8, 11, 22, 0.98);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px 16px;
+      display: none;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 12px 10px; }
+    .nav-toggle { display: block; }
+    .nav-cta { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-scene" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-noise" aria-hidden="true"></div>
+
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav" aria-label="Navegação principal">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Jornada de Certificações — início">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span>Certificações · <b>Dados &amp; IA</b></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#comece">Comece por aqui</a></li>
+      <li><a href="#trilhas">Trilhas</a></li>
+      <li><a href="#questoes">Questões</a></li>
+      <li><a href="#kits">Kits</a></li>
+      <li><a href="#simulados">Simulados</a></li>
+      <li><a href="#comparativos">Comparativos</a></li>
+      <li><a href="#recursos">Recursos</a></li>
+    </ul>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <a class="nav-cta" href="https://github.com/generalrodolfao/certificacoes" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="hero-badge"><span class="dot" aria-hidden="true"></span> Hub de estudos · squad Dados &amp; IA</span>
+    <h1>Jornada de Certificações — <span class="grad">Dados &amp; IA</span></h1>
+    <p class="sub">
+      Trilhas, kits de prova completos, simulados e bancos de questões para certificar em
+      <strong>AWS, Azure, GCP, Databricks, Anthropic, NVIDIA e Microsoft Copilot</strong> —
+      do zero ao profissional, com foco em IA generativa e agentes.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="#comece">Comece por aqui <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="#kits">Ver kits completos</a>
+    </div>
+    <div class="hero-stats" role="list">
+      <span class="stat" role="listitem"><b>10</b> trilhas</span>
+      <span class="stat" role="listitem"><b>8</b> kits de prova</span>
+      <span class="stat" role="listitem"><b>112</b> questões comentadas</span>
+      <span class="stat" role="listitem"><b>9</b> certs no panorama custo</span>
+      <span class="stat" role="listitem"><b>10+</b> comparativos Azure</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= COMECE POR AQUI ================= -->
+<section id="comece">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-label">01 · Comece por aqui</span>
+      <h2 class="sec-title">Primeira vez no repositório?</h2>
+      <p class="sec-desc">Duas portas de entrada: comece do zero ou vá direto para IA generativa e agentes.</p>
+    </div>
+    <div class="grid grid-2">
+      <a class="card start-card reveal" href="trilhas/trilha-iniciantes.md">
+        <span class="card-ico big-ico" aria-hidden="true">🚀</span>
+        <h3>Iniciantes &amp; migrantes</h3>
+        <p>Do zero absoluto: base gratuita de <strong>Python e SQL</strong>, primeira certificação abaixo de US$ 100 e cronograma de 6 meses para entrar no mercado de dados.</p>
+        <span class="arrow">Abrir trilha iniciantes <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card start-card reveal" href="trilhas/trilha-ia.md" style="transition-delay:0.08s;">
+        <span class="card-ico big-ico" aria-hidden="true">🤖</span>
+        <h3>Trilha específica de IA</h3>
+        <p>Só IA generativa e agentes: a melhor certificação de cada provedor por fase, com gratuitas e baratas em destaque. Onde o mercado mais cresce.</p>
+        <span class="arrow">Abrir trilha de IA <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRILHAS ================= -->
+<section id="trilhas">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-label">02 · Trilhas</span>
+      <h2 class="sec-title">Escolha sua trilha</h2>
+      <p class="sec-desc">Profundidade vence amplitude: escolha <strong>uma</strong> trilha e vá até o fim. Cada uma tem fases, esforço em horas, custo, recursos oficiais e badges de grátis/barato/essencial.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card reveal">
+        <span class="card-ico" aria-hidden="true">📍</span>
+        <h3>Estratégica</h3>
+        <p>Roadmap de 12 meses: decisão IA &gt; dados, como escolher a cloud, esforço, orçamento em R$ e retorno do investimento.</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-estrategica.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-estrategicas.md">Questões</a>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.05s;">
+        <span class="card-ico" aria-hidden="true">🚀</span>
+        <h3>Iniciantes</h3>
+        <p>Base obrigatória de Python e SQL gratuitos, portas de entrada &lt; US$ 100 e 1ª certificação em até 6 meses.</p>
+        <div class="card-links"><a class="link" href="trilhas/trilha-iniciantes.md">Trilha</a></div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.1s;">
+        <span class="card-ico" aria-hidden="true">🤖</span>
+        <h3>IA (multi-provedor)</h3>
+        <p>Só IA generativa e agentes, a melhor certificação de cada provedor por fase — sem amarrar a uma nuvem.</p>
+        <div class="card-links"><a class="link" href="trilhas/trilha-ia.md">Trilha</a></div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.15s;">
+        <span class="card-ico" aria-hidden="true">☁️</span>
+        <h3>AWS</h3>
+        <p>Cloud Practitioner → AI Practitioner → ML Engineer → GenAI Developer; braço de dados via Data Engineer.</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-aws.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-aws.md">Questões</a>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.2s;">
+        <span class="card-ico" aria-hidden="true">🔵</span>
+        <h3>Azure</h3>
+        <p>AZ-900 → AI-901 → AI-103 (Foundry); dados via Fabric (DP-700 / DP-600).</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-azure.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-azure.md">Questões</a>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.25s;">
+        <span class="card-ico" aria-hidden="true">🟩</span>
+        <h3>GCP (Google)</h3>
+        <p>Digital Leader → Professional ML Engineer (Vertex AI) / Data Engineer (BigQuery), com badges gratuitos.</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-gcp.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-gcp.md">Questões</a>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.3s;">
+        <span class="card-ico" aria-hidden="true">🟣</span>
+        <h3>Databricks</h3>
+        <p>Lakehouse Fundamentals → Data Engineer / GenAI Engineer — lakehouse + IA aplicada a dados proprietários.</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-databricks.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-databricks.md">Questões</a>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.35s;">
+        <span class="card-ico" aria-hidden="true">🧠</span>
+        <h3>Anthropic (Claude)</h3>
+        <p>Claude Certification Program: Academy gratuita → CCAO-F → CCDV-F → CCAR.</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-anthropic.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-anthropic.md">Questões</a>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.4s;">
+        <span class="card-ico" aria-hidden="true">🖥️</span>
+        <h3>Microsoft Copilot</h3>
+        <p>AB-900 → AB-620 (Copilot Studio) → AI-103 e caminho de agentes no ecossistema Microsoft.</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-copilot.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-copilot.md">Questões</a>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay:0.45s;">
+        <span class="card-ico" aria-hidden="true">🎮</span>
+        <h3>NVIDIA (GPU/LLM)</h3>
+        <p>DLI gratuito → NCA-GENL (GenAI &amp; LLM) → NCP Professional — a via mais barata em LLM técnico.</p>
+        <div class="card-links">
+          <a class="link" href="trilhas/trilha-nvidia.md">Trilha</a>
+          <a class="link" href="trilhas/questoes-nvidia.md">Questões</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUESTOES ================= -->
+<section id="questoes" style="padding-top: 24px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-label">03 · Questões</span>
+      <h2 class="sec-title">Bancos de questões comentadas</h2>
+      <p class="sec-desc">Cada banco tem 14 questões com resposta e explicação — 112 no total, cobrindo os principais domínios de cada trilha.</p>
+    </div>
+    <div class="grid grid-3">
+      <a class="card q-card reveal" href="trilhas/questoes-estrategicas.md"><h3>🎯 Estratégicas</h3><span class="q-count">14 questões · roadmap &amp; cloud</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.04s;" href="trilhas/questoes-aws.md"><h3>☁️ AWS</h3><span class="q-count">14 questões · Cloud &amp; AI Practitioner</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.08s;" href="trilhas/questoes-azure.md"><h3>🔵 Azure</h3><span class="q-count">14 questões · Fundamentos &amp; Foundry</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.12s;" href="trilhas/questoes-gcp.md"><h3>🟩 GCP</h3><span class="q-count">14 questões · Vertex AI &amp; BigQuery</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.16s;" href="trilhas/questoes-databricks.md"><h3>🟣 Databricks</h3><span class="q-count">14 questões · Lakehouse &amp; GenAI</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.2s;" href="trilhas/questoes-anthropic.md"><h3>🧠 Anthropic</h3><span class="q-count">14 questões · Claude &amp; agentes</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.24s;" href="trilhas/questoes-copilot.md"><h3>🖥️ Copilot</h3><span class="q-count">14 questões · Copilot Studio &amp; agentes</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.28s;" href="trilhas/questoes-nvidia.md"><h3>🎮 NVIDIA</h3><span class="q-count">14 questões · GPU, LLM &amp; RAG</span></a>
+      <a class="card q-card reveal" style="transition-delay:0.32s;" href="trilhas/simulado.html"><h3>🎯 Simulado geral</h3><span class="q-count">40 questões · 4 domínios · aprov. ≥ 70%</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KITS ================= -->
+<section id="kits">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-label">04 · Kits de prova completos</span>
+      <h2 class="sec-title">Prepare a prova específica</h2>
+      <p class="sec-desc">Cada kit segue o mesmo padrão: <strong>material de estudo, cola rápida, plano de estudos, laboratórios práticos, simulado e slides</strong>. Links em destaque indicam os arquivos que existem.</p>
+    </div>
+    <div class="grid grid-2">
+
+      <article class="card kit-card reveal">
+        <div class="kit-top">
+          <div><h3>AWS Cloud Practitioner</h3><span class="tag violet">CLF-C02</span></div>
+          <span class="tag">Fundamental</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 100</span>
+          <span class="tag">Simulado: 40 questões</span>
+        </div>
+        <p>Fundamentos de nuvem AWS: infraestrutura, faturamento, segurança e responsabilidade compartilhada.</p>
+        <div class="kit-files">
+          <a class="file" href="aws-cp/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="aws-cp/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <a class="file" href="aws-cp/plano-de-estudos.md">🗓️ Plano<small>plano-de-estudos.md</small></a>
+          <a class="file" href="aws-cp/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="aws-cp/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="aws-cp/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+      <article class="card kit-card reveal" style="transition-delay:0.05s;">
+        <div class="kit-top">
+          <div><h3>Azure AI Fundamentals</h3><span class="tag violet">AI-901</span></div>
+          <span class="tag">Iniciante</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 99</span>
+          <span class="tag">Simulado: AI-901</span>
+        </div>
+        <p>Fundamentos de IA do Azure: serviços cognitivos, Microsoft Foundry, LLMs e visão computacional. Certificação que nunca expira.</p>
+        <div class="kit-files">
+          <a class="file" href="az901/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="az901/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <span class="file soon" title="Plano de estudos ainda não disponível para este kit">🗓️ Plano<small>em breve</small></span>
+          <a class="file" href="az901/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="az901/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="az901/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+      <article class="card kit-card reveal" style="transition-delay:0.1s;">
+        <div class="kit-top">
+          <div><h3>Azure AI Engineer</h3><span class="tag violet">AI-102 / AI-103</span></div>
+          <span class="tag">Intermediário</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 165 (AI-103)</span>
+          <span class="tag">Legado → AI-103 / AI-300</span>
+        </div>
+        <p>AI-102 foi aposentada; o conteúdo é a base para <strong>AI-103</strong> (apps + agentes no Foundry) e AI-300 (MLOps).</p>
+        <div class="kit-files">
+          <a class="file" href="az102/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="az102/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <a class="file" href="az102/plano-de-estudos.md">🗓️ Plano<small>plano-de-estudos.md</small></a>
+          <a class="file" href="az102/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="az102/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="az102/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+      <article class="card kit-card reveal" style="transition-delay:0.15s;">
+        <div class="kit-top">
+          <div><h3>AWS AI Practitioner</h3><span class="tag violet">AIF-C01</span></div>
+          <span class="tag">Iniciante</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 100</span>
+          <span class="tag">A cert de IA mais pedida</span>
+        </div>
+        <p>Fundamentos de IA na AWS: modelos da Bedrock, RAG, agentes, custos e IA responsável.</p>
+        <div class="kit-files">
+          <a class="file" href="aif-c01/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="aif-c01/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <a class="file" href="aif-c01/plano-de-estudos.md">🗓️ Plano<small>plano-de-estudos.md</small></a>
+          <a class="file" href="aif-c01/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="aif-c01/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="aif-c01/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+      <article class="card kit-card reveal" style="transition-delay:0.2s;">
+        <div class="kit-top">
+          <div><h3>NVIDIA GenAI &amp; LLM Associate</h3><span class="tag violet">NCA-GENL</span></div>
+          <span class="tag">Intermediário</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 125</span>
+          <span class="tag">A mais barata em LLM técnico</span>
+        </div>
+        <p>LLMs, GPUs, transformers, RAG e prompt engineering — avaliação com 50–60 questões na Certiverse.</p>
+        <div class="kit-files">
+          <a class="file" href="nvidia-nca-genl/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="nvidia-nca-genl/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <a class="file" href="nvidia-nca-genl/plano-de-estudos.md">🗓️ Plano<small>plano-de-estudos.md</small></a>
+          <a class="file" href="nvidia-nca-genl/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="nvidia-nca-genl/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="nvidia-nca-genl/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+      <article class="card kit-card reveal" style="transition-delay:0.25s;">
+        <div class="kit-top">
+          <div><h3>Databricks Data Engineer Associate</h3><span class="tag violet">DEA</span></div>
+          <span class="tag">Intermediário</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 200</span>
+          <span class="tag">Lakehouse &amp; Delta</span>
+        </div>
+        <p>Delta Lake, medallion, Auto Loader, Unity Catalog e qualidade de dados com DLT.</p>
+        <div class="kit-files">
+          <a class="file" href="databricks-dea/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="databricks-dea/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <a class="file" href="databricks-dea/plano-de-estudos.md">🗓️ Plano<small>plano-de-estudos.md</small></a>
+          <a class="file" href="databricks-dea/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="databricks-dea/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="databricks-dea/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+      <article class="card kit-card reveal" style="transition-delay:0.3s;">
+        <div class="kit-top">
+          <div><h3>Google Cloud Generative AI Leader</h3><span class="tag violet">GenAI Leader</span></div>
+          <span class="tag">Iniciante</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 99</span>
+          <span class="tag">A mais rápida (10–20h)</span>
+        </div>
+        <p>Estratégia e governança de IA generativa no Google Cloud, em português — sem código.</p>
+        <div class="kit-files">
+          <a class="file" href="google-genai-leader/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="google-genai-leader/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <a class="file" href="google-genai-leader/plano-de-estudos.md">🗓️ Plano<small>plano-de-estudos.md</small></a>
+          <a class="file" href="google-genai-leader/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="google-genai-leader/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="google-genai-leader/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+      <article class="card kit-card reveal" style="transition-delay:0.35s;">
+        <div class="kit-top">
+          <div><h3>Claude Certified Associate</h3><span class="tag violet">CCAO-F</span></div>
+          <span class="tag">Iniciante</span>
+        </div>
+        <div class="kit-meta">
+          <span class="tag cyan">US$ 99</span>
+          <span class="tag">Academy → CCAO-F</span>
+        </div>
+        <p>Claude na prática: prompt engineering, uso de agentes e MCP, casos de uso e IA responsável — 60 questões, aprovação 72%.</p>
+        <div class="kit-files">
+          <a class="file" href="anthropic-ccao-f/material-de-estudo.md">📘 Material<small>material-de-estudo.md</small></a>
+          <a class="file" href="anthropic-ccao-f/quickref.md">⚡ Quickref<small>quickref.md</small></a>
+          <a class="file" href="anthropic-ccao-f/plano-de-estudos.md">🗓️ Plano<small>plano-de-estudos.md</small></a>
+          <a class="file" href="anthropic-ccao-f/labs/">🧪 Labs<small>labs/</small></a>
+          <a class="file" href="anthropic-ccao-f/index.html">🎯 Simulado<small>index.html</small></a>
+          <a class="file" href="anthropic-ccao-f/estudo.html">📊 Slides<small>estudo.html</small></a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULADOS ================= -->
+<section id="simulados" style="padding-top: 24px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-label">05 · Simulados</span>
+      <h2 class="sec-title">Teste seus conhecimentos</h2>
+      <p class="sec-desc">Simulados interativos com nota por domínio e explicação de cada resposta. Aprovação ≥ 70%.</p>
+    </div>
+    <div class="grid grid-2">
+      <a class="card sim-card reveal" href="trilhas/simulado.html">
+        <span class="sim-ico" aria-hidden="true">🎯</span>
+        <div><h3>Simulado geral</h3><p>40 questões · estratégia, AWS, Azure, GCP · nota por domínio + gráfico de radar</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.05s;" href="aws-cp/index.html">
+        <span class="sim-ico" aria-hidden="true">☁️</span>
+        <div><h3>AWS Cloud Practitioner</h3><p>40 questões · CLF-C02</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.1s;" href="az901/index.html">
+        <span class="sim-ico" aria-hidden="true">🔵</span>
+        <div><h3>Azure AI Fundamentals</h3><p>Simulado AI-901</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.15s;" href="az102/index.html">
+        <span class="sim-ico" aria-hidden="true">🔵</span>
+        <div><h3>Azure AI Engineer</h3><p>Simulado AI-102 (base para AI-103)</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.2s;" href="aif-c01/index.html">
+        <span class="sim-ico" aria-hidden="true">☁️</span>
+        <div><h3>AWS AI Practitioner</h3><p>30 questões · AIF-C01</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.25s;" href="nvidia-nca-genl/index.html">
+        <span class="sim-ico" aria-hidden="true">🎮</span>
+        <div><h3>NVIDIA NCA-GENL</h3><p>30 questões · GenAI &amp; LLM</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.3s;" href="databricks-dea/index.html">
+        <span class="sim-ico" aria-hidden="true">🟣</span>
+        <div><h3>Databricks DEA</h3><p>30 questões · Data Engineer Associate</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.35s;" href="google-genai-leader/index.html">
+        <span class="sim-ico" aria-hidden="true">🟩</span>
+        <div><h3>Google GenAI Leader</h3><p>25 questões · Generative AI Leader</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="card sim-card reveal" style="transition-delay:0.4s;" href="anthropic-ccao-f/index.html">
+        <span class="sim-ico" aria-hidden="true">🧠</span>
+        <div><h3>Anthropic CCAO-F</h3><p>25 questões · Claude Certified Associate</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARATIVOS ================= -->
+<section id="comparativos" style="padding-top: 24px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-label">06 · Comparativos</span>
+      <h2 class="sec-title">Microsoft Foundry vs. o resto do mundo</h2>
+      <p class="sec-desc">Comparativos diretos do Azure AI Foundry com concorrentes, gerados pelo kit AI-901.</p>
+    </div>
+    <div class="comp-list reveal">
+      <a class="comp-item" href="az901/comparativos/resumo.md"><span class="c-ico">◆</span> Resumo geral <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-bedrock.md"><span class="c-ico">☁️</span> Foundry vs. Bedrock <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-openai.md"><span class="c-ico">🟢</span> Foundry vs. OpenAI <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-langchain.md"><span class="c-ico">🧩</span> Foundry vs. LangChain <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-openrouter.md"><span class="c-ico">🔀</span> Foundry vs. OpenRouter <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-copilotstudio.md"><span class="c-ico">🖥️</span> Foundry vs. Copilot Studio <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-claude.md"><span class="c-ico">🧠</span> Foundry vs. Claude <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-openclaw.md"><span class="c-ico">🐙</span> Foundry vs. OpenClaw <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-crewai.md"><span class="c-ico">🤝</span> Foundry vs. CrewAI <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/comparativos/foundry-vs-hermes.md"><span class="c-ico">⚡</span> Foundry vs. Hermes <span aria-hidden="true">→</span></a>
+      <a class="comp-item" href="az901/copilot-vs-fabric-vs-foundry.md"><span class="c-ico">🖥️</span> Copilot vs. Fabric vs. Foundry <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANORAMA / RECURSOS ================= -->
+<section id="recursos" style="padding-top: 24px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-label">07 · Recursos</span>
+      <h2 class="sec-title">Panorama gratuito · barato · essencial</h2>
+      <p class="sec-desc">Priorize com o orçamento em mente: <span class="pill gratis">🟢 Grátis</span> <span class="pill barato">🟡 &lt; US$ 100</span> <span class="pill essencial">🔴 Essencial p/ mercado</span></p>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Panorama de certificações com custo, nível e nota</caption>
+        <thead>
+          <tr>
+            <th scope="col">Certificação</th>
+            <th scope="col">Custo</th>
+            <th scope="col">Nível</th>
+            <th scope="col">Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Google AI Essentials + badges</strong> <small style="color:var(--muted)">(GenAI / AI Agent Fundamentals)</small></td>
+            <td class="custo"><span class="pill gratis">Grátis</span></td>
+            <td><span class="pill nivel">Iniciante</span></td>
+            <td class="nota">Vocabulário de IA, badge no LinkedIn</td>
+          </tr>
+          <tr>
+            <td><strong>NVIDIA DLI</strong></td>
+            <td class="custo"><span class="pill gratis">Grátis</span></td>
+            <td><span class="pill nivel">Iniciante</span></td>
+            <td class="nota">Cursos oficiais de LLM/GPU com certificado</td>
+          </tr>
+          <tr>
+            <td><strong>Anthropic Academy</strong></td>
+            <td class="custo"><span class="pill gratis">Grátis</span></td>
+            <td><span class="pill nivel">Iniciante</span></td>
+            <td class="nota">~20 cursos de Claude (prompt, agentes, MCP)</td>
+          </tr>
+          <tr>
+            <td><strong>Microsoft AI-901</strong></td>
+            <td class="custo"><span class="pill barato">US$ 99</span></td>
+            <td><span class="pill nivel">Iniciante</span></td>
+            <td class="nota">Fundamentos de IA, <strong>nunca expira</strong> · kit completo aqui</td>
+          </tr>
+          <tr>
+            <td><strong>Google Generative AI Leader</strong></td>
+            <td class="custo"><span class="pill barato">US$ 99</span></td>
+            <td><span class="pill nivel">Iniciante</span></td>
+            <td class="nota">A mais rápida (10–20h), em PT-BR · kit completo aqui</td>
+          </tr>
+          <tr>
+            <td><strong>Anthropic CCAO-F</strong></td>
+            <td class="custo"><span class="pill barato">US$ 99</span></td>
+            <td><span class="pill nivel">Iniciante</span></td>
+            <td class="nota">Claude aplicado, 60 questões, 72% p/ aprovar · kit completo aqui</td>
+          </tr>
+          <tr>
+            <td><strong>AWS AI Practitioner (AIF-C01)</strong></td>
+            <td class="custo"><span class="pill essencial">US$ 100</span></td>
+            <td><span class="pill nivel">Iniciante</span></td>
+            <td class="nota">A cert de IA mais pedida no mercado · kit completo aqui</td>
+          </tr>
+          <tr>
+            <td><strong>NVIDIA GenAI &amp; LLM Associate (NCA-GENL)</strong></td>
+            <td class="custo"><span class="pill essencial">US$ 125</span></td>
+            <td><span class="pill nivel">Intermediário</span></td>
+            <td class="nota">A mais barata em LLM técnico · kit completo aqui</td>
+          </tr>
+          <tr>
+            <td><strong>Microsoft AI-103</strong></td>
+            <td class="custo"><span class="pill essencial">US$ 165</span></td>
+            <td><span class="pill nivel">Intermediário</span></td>
+            <td class="nota">Apps + agentes (demanda 2026) · base no kit AI-102</td>
+          </tr>
+          <tr>
+            <td><strong>Databricks GenAI Engineer (GAIA)</strong></td>
+            <td class="custo"><span class="pill essencial">US$ 200</span></td>
+            <td><span class="pill nivel">Intermediário</span></td>
+            <td class="nota">RAG + dados proprietários · base no kit DEA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap footer-inner">
+    <p class="footer-note">
+      <b>⚠️ Atualização:</b> o mercado de certificações muda rápido. Antes de agendar qualquer prova,
+      confirme o status do exame na página oficial do provedor (AWS, Microsoft Learn, Google Cloud,
+      Databricks Academy, Anthropic, NVIDIA). Conteúdo gerado pelo squad de agentes <b>certs-data-ai</b>
+      (Opensquad) para apoio de estudos — não é material oficial dos provedores.
+    </p>
+    <a class="footer-link" href="https://github.com/generalrodolfao/certificacoes" target="_blank" rel="noopener noreferrer">Repositório no GitHub ↗</a>
+  </div>
+</footer>
+
+<script>
+  var nav = document.getElementById("nav");
+  var toggle = document.getElementById("navToggle");
+  var links = document.getElementById("navLinks");
+
+  function onScroll() {
+    nav.classList.toggle("scrolled", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  toggle.addEventListener("click", function () {
+    var open = links.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+  });
+
+  links.addEventListener("click", function (e) {
+    if (e.target.tagName === "A") {
+      links.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+</script>
+</body>
+</html>

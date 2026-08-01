@@ -1,0 +1,25 @@
+Quantas provas proctoradas a Anthropic tem em julho/2026?	Quatro: CCAO-F, CCDV-F, CCAR-F e CCAR-P.
+Qual é a prova para perfis não-técnicos do programa Claude?	CCAO-F (Claude Certified Associate, Foundations; US$ 99; 60 questões; 120 min).
+Qual certificação vale para engenheiros que usam a API do Claude?	CCDV-F (Claude Certified Developer, Foundations; US$ 125; 53 questões; 120 min).
+Qual foi a primeira credencial do programa (lançada em mar/2026)?	CCAR-F (Claude Certified Architect, Foundations).
+Qual é o custo e formato da CCAR-P?	US$ 175; 63 questões; 120 min; nota 720/1000.
+Qual é a nota de aprovação das provas Anthropic?	720/1000 (escala de 100 a 1.000).
+Qual a validade das certificações Anthropic e como renovar?	12 meses; renovação no prazo é gratuita e sem proctor (assessment no Partner Academy).
+O que é preciso para agendar uma prova?	Membership no Claude Partner Network (adesão gratuita); não se agenda com e-mail pessoal.
+Qual modelo Claude é o mais barato e rápido?	Claude Haiku 4.5 (US$ 1/US$ 5 por milhão de tokens).
+Qual modelo Claude é o mais capaz para raciocínio complexo?	Claude Opus 5 (US$ 5/US$ 25 por milhão de tokens).
+Qual modelo equilibra velocidade e inteligência para a maioria dos casos?	Claude Sonnet 5 (US$ 3/US$ 15 por milhão de tokens).
+Qual a janela de contexto das gerações atuais de Claude?	1M de tokens (Opus 5, Sonnet 5 e versões 4.6+); Sonnet 4.5 e Haiku 4.5 seguem em 200k.
+Qual prática a Anthropic recomenda para prompts confiáveis?	System prompt claro + tags XML para separar instrução, contexto e formato de saída.
+Como funciona o loop de tool use na Messages API?	Modelo responde tool_use → o aplicativo executa a função → devolve tool_result → o modelo gera a resposta final.
+O que é o Claude Agent SDK?	A infraestrutura de agentes da Anthropic (memória, permissões, subagentes) que também move o Claude Code.
+Quando usar RAG com Claude?	Para responder com base em documentos próprios atualizados, citando fontes, sem retreinar o modelo.
+O que é o Model Context Protocol (MCP)?	Um padrão aberto que define como modelos de IA se conectam a ferramentas e dados externos (servidores MCP).
+O que são os AI Safety Levels (ASL)?	Padrões de segurança e deploy da Anthropic proporcionais à capacidade do modelo (Responsible Scaling Policy).
+Qual foi o primeiro modelo lançado sob o ASL-3?	Claude Opus 4 (mai/2025), com Constitutional Classifiers e controles de pesos.
+Em quais nuvens o Claude está disponível?	Amazon Bedrock, Google Vertex AI e Microsoft Foundry.
+A certificação Anthropic substitui certificação de nuvem?	Não; complementa, cobrindo a camada modelo/API/tool use/MCP/agentes que as certs de nuvem arranham.
+Qual o custo total das 4 provas Anthropic sem desconto?	US$ 524 (com desconto de parceiro, ~US$ 262).
+O que aconteceu com provas emitidas antes de 30/06/2026?	Validade antiga de 6 meses estendida automaticamente para 12 meses.
+Qual material gratuito cobre ~90% do conteúdo das provas?	Os cursos da Anthropic Academy (certificados de conclusão, não proctorados).
+Qual certificação exige vínculo com organização parceira?	Todas as 4 provas do Claude Certification Program (via Claude Partner Network).

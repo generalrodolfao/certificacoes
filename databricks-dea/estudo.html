@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos Databricks DEA — Revisão (mai/2026)</title>
+    <style>
+        :root {
+            --color-primary: #FF3621;
+            --color-secondary: #44B9D6;
+            --color-accent: #FF8A5C;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-warn: #FFC107;
+            --color-danger: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #FF3621, #FF8A5C);
+            --primitive-gradient-accent: linear-gradient(135deg, #44B9D6, #6C5CE7);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(18px, 2.5vw, 30px); }
+        .slide-title { font-size: clamp(24px, 3.8vw, 46px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-plataforma { background: rgba(221,160,221,0.2); color: #DDA0DD; }
+        .pill-ingestao { background: rgba(77,182,172,0.2); color: #4DB6AC; }
+        .pill-transformacao { background: rgba(100,181,246,0.2); color: #64B5F6; }
+        .pill-jobs { background: rgba(255,179,71,0.2); color: #FFB347; }
+        .pill-cicd { background: rgba(129,199,132,0.2); color: #81C784; }
+        .pill-troubleshooting { background: rgba(255,138,128,0.2); color: #FF8A80; }
+        .pill-governanca { background: rgba(206,147,216,0.2); color: #CE93D8; }
+        .pill-revisao { background: rgba(255,193,7,0.2); color: var(--color-warn); }
+
+        .tip-box { background: rgba(255,54,33,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .topbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(92vw, 980px); }
+        .topbar-row { display: flex; align-items: center; gap: 8px; }
+        .topbar-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-muted); padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 11px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .topbar-btn:hover { background: rgba(255,255,255,0.15); color: var(--color-text); }
+        .topbar-btn.active { background: rgba(255,54,33,0.2); color: var(--color-primary); border-color: var(--color-primary); }
+        .index-bar { display: none; flex-wrap: wrap; gap: 4px; justify-content: center; background: rgba(11,14,20,0.92); border: 1px solid var(--color-border); border-radius: 12px; padding: 8px 10px; max-height: 46vh; overflow-y: auto; }
+        .index-bar.open { display: flex; }
+        .index-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-muted); font-size: 10px; padding: 3px 8px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .index-chip:hover { border-color: var(--color-primary); color: var(--color-text); }
+        .index-chip.active { background: rgba(255,54,33,0.2); color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 0.9vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.92em; }
+        .check { color: var(--color-correct); }
+        .cross { color: var(--color-danger); }
+        .warn { color: var(--color-warn); }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="topbar">
+    <div class="topbar-row">
+        <button class="topbar-btn" id="indexToggle">📑 Índice</button>
+        <button class="topbar-btn" id="fsBtn">⛶ Tela cheia</button>
+    </div>
+    <div class="index-bar" id="indexBar"></div>
+</div>
+
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active" data-title="Capa">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">📊</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Databricks Certified Data Engineer Associate</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">DEA · exam guide 04/05/2026 · Revisão completa</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">20 slides · 7 domínios · squad Dados &amp; IA</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <span class="badge-pill pill-plataforma">Plataforma 6%</span>
+            <span class="badge-pill pill-ingestao">Ingestão 21%</span>
+            <span class="badge-pill pill-transformacao">Transformação 22%</span>
+            <span class="badge-pill pill-jobs">Jobs 16%</span>
+            <span class="badge-pill pill-cicd">CI/CD 10%</span>
+            <span class="badge-pill pill-troubleshooting">Troubleshooting 10%</span>
+            <span class="badge-pill pill-governanca">Governança 15%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide" data-title="Panorama do Exame">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama da Prova DEA</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Questões / Tempo</div>
+                <div class="stat-number">45 · 90min</div>
+                <div class="desc">45 questões pontuadas (~2 min cada) + itens de teste não pontuados</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">💰</div>
+                <div class="title">Custo</div>
+                <div class="stat-number">US$ 200</div>
+                <div class="desc">+ impostos · validade 2 anos · recertificar na versão vigente · retake 14 dias</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">🌎</div>
+                <div class="title">Idioma</div>
+                <div class="stat-number">PT-BR</div>
+                <div class="desc">Inglês, Japonês, Português (BR), Coreano · online ou test center</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra de ouro:</strong> leia o <strong>requisito não funcional</strong> (latência, volume, frequência, governança, custo) e elimine quem resolve o problema errado. Nota de corte <strong>não publicada</strong> (~70% estimativa da comunidade).
+        </div>
+    </div>
+</div>
+
+<!-- 3: OS 7 DOMÍNIOS -->
+<div class="slide" data-title="Os 7 Domínios e Pesos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗂 Os 7 Domínios da Prova (mai/2026)</h2>
+        <table class="comparison-table">
+            <tr><th>Domínio</th><th>Peso</th><th>O que cai</th></tr>
+            <tr><td><strong>1. Databricks Intelligence Platform</strong></td><td><span class="warn">6%</span></td><td>Lakehouse, Delta Lake, Unity Catalog, compute e custo</td></tr>
+            <tr><td><strong>2. Data Ingestion and Loading</strong></td><td><span class="warn">21%</span></td><td>Auto Loader, COPY INTO, Lakeflow Connect, JDBC/ODBC</td></tr>
+            <tr><td><strong>3. Data Transformation and Modeling</strong></td><td><span class="warn">22%</span></td><td>PySpark/SQL, Medallion, Delta DML, pipelines declarativos, qualidade</td></tr>
+            <tr><td><strong>4. Working with Lakeflow Jobs</strong></td><td><span class="warn">16%</span></td><td>Tarefas/DAG, control flow, triggers time × data-driven</td></tr>
+            <tr><td><strong>5. Implementing CI/CD</strong></td><td><span class="warn">10%</span></td><td>Git Folders, Declarative Automation Bundles, Databricks CLI</td></tr>
+            <tr><td><strong>6. Troubleshooting, Monitoring and Optimization</strong></td><td><span class="warn">10%</span></td><td>Spark UI, skew/shuffle/spill, run history, Liquid Clustering</td></tr>
+            <tr><td><strong>7. Governance and Security</strong></td><td><span class="warn">15%</span></td><td>Managed × external, GRANT/REVOKE/DENY, masking, row filters, ABAC</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Estratégia de peso:</strong> Ingestão (21%) + Transformação (22%) + Jobs (16%) = <strong>59%</strong>. Nomes 2026: <strong>Lakeflow Jobs</strong>, <strong>Lakeflow Spark Declarative Pipelines</strong> (ex-DLT), <strong>Declarative Automation Bundles</strong> (ex-DABs), <strong>Git Folders</strong> (ex-Repos).
+        </div>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Código: SQL quando possível, senão Python (PySpark). Questões de cenário desde mai/2026.</p>
+    </div>
+</div>
+
+<!-- 4: D1 — PLATAFORMA -->
+<div class="slide" data-title="D1 · Plataforma e Lakehouse">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-plataforma">Domínio 1</span>
+            <span style="color: #DDA0DD; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">6%</span>
+        </div>
+        <h2 style="text-align: left;">🧠 Data Intelligence Platform — arquitetura</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🏗</span><div><strong>Lakehouse</strong> = data lake (armazenamento barato em cloud object storage) + data warehouse (SQL, governança, performance) — uma única cópia de dados</div></div>
+            <div class="topic-item"><span class="icon">🔺</span><div><strong>Delta Lake</strong> = camada transacional sobre o storage: <strong>ACID, time travel, schema evolution</strong>, MERGE/OPTIMIZE/VACUUM</div></div>
+            <div class="topic-item"><span class="icon">🛡</span><div><strong>Unity Catalog</strong> = governança centralizada (catalog.schema.table, GRANT, lineage, masking, row filters)</div></div>
+            <div class="topic-item"><span class="icon">⚡</span><div><strong>Lakeflow</strong> = orquestração/CI (Jobs, Connect, Spark Declarative Pipelines, Automation Bundles)</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡 Delta Lake memoriza:</strong> <code>VERSION AS OF</code>/<code>TIMESTAMP AS OF</code> (time travel) · <code>RESTORE</code> (voltar versão) · <code>MERGE</code> (UPSERT/CDC) · <code>OPTIMIZE ... ZORDER BY</code> (data skipping) · <code>VACUUM</code> ⚠️ destrói time travel além do retention · <strong>Liquid Clustering</strong> = sucessor automático do Z-Order.
+        </div>
+    </div>
+</div>
+
+<!-- 5: D1 — COMPUTE -->
+<div class="slide" data-title="D1 · Compute e Custos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🖥 Computação — qual usar (cai em cenário)</h2>
+        <table class="comparison-table">
+            <tr><th>Tipo</th><th>Quando usar</th></tr>
+            <tr><td><strong>All-purpose cluster</strong></td><td>Notebooks interativos, exploração, desenvolvimento</td></tr>
+            <tr><td><strong>Job cluster</strong></td><td>Execução automática de jobs (inicia/finaliza por execução)</td></tr>
+            <tr><td><strong>SQL Warehouse (Databricks SQL)</strong></td><td>Consultas SQL/BI de baixa latência com Photon</td></tr>
+            <tr><td><strong>Serverless × Classic</strong></td><td>Serverless = startup rápido, paga por uso; Classic = controle total</td></tr>
+            <tr><td><strong>Photon</strong></td><td>Motor vetorizado C++ — acelera SQL; nem sempre ajuda (UDFs pesadas)</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Consultas SQL de BI com baixa latência" → <strong>SQL Warehouse</strong>. "Job agendado" → <strong>job cluster</strong>. "Desenvolvimento interativo" → <strong>all-purpose</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 6: D2 — PADRÕES DE INGESTÃO -->
+<div class="slide" data-title="D2 · Padrões de Ingestão">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-ingestao">Domínio 2</span>
+            <span style="color: #4DB6AC; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">21%</span>
+        </div>
+        <h2 style="text-align: left;">📥 Padrões de Ingestão</h2>
+        <table class="comparison-table">
+            <tr><th>Padrão</th><th>Descrição</th><th>Quando usar</th></tr>
+            <tr><td><strong>Batch</strong></td><td>Processa volumes em janelas fixas</td><td>SLAs de horas, dados em lote</td></tr>
+            <tr><td><strong>Streaming</strong></td><td>Processa continuamente (micro-batches)</td><td>Baixa latência, chegada contínua</td></tr>
+            <tr><td><strong>Incremental</strong></td><td>Processa só o que é novo</td><td>Padrão-ouro (economia de custo)</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🧩 Escolha da ferramenta</h2>
+        <table class="comparison-table">
+            <tr><th>Situação</th><th>Ferramenta</th></tr>
+            <tr><td>Arquivos novos contínuos + schema evolui</td><td><strong>Auto Loader</strong> (cloudFiles)</td></tr>
+            <tr><td>Lote idempotente via SQL (S3/ADLS/GCS)</td><td><strong>COPY INTO</strong></td></tr>
+            <tr><td>Fonte SaaS/corporativa (Salesforce, SQL Server)</td><td><strong>Lakeflow Connect</strong></td></tr>
+            <tr><td>Fonte customizada / JSON aninhado</td><td>JDBC/ODBC, REST, <strong>Auto Loader</strong></td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 7: D2 — AUTO LOADER -->
+<div class="slide" data-title="D2 · Auto Loader">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🚗 Auto Loader — detalhes que caem</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div>Fonte <code>cloudFiles</code> sobre cloud object storage; detecta novos arquivos via <strong>directory listing</strong> ou <strong>file notification</strong></div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div>Requer <strong>checkpoint</strong> (<code>checkpointLocation</code>) e <code>cloudFiles.schemaLocation</code></div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div><strong>Inferência e evolução de schema</strong> automáticas — ideal para JSON/semiestruturado</div></div>
+        </div>
+        <h2 style="text-align: left; margin-top: 8px;">🔁 schemaEvolutionMode</h2>
+        <table class="comparison-table">
+            <tr><th>Modo</th><th>Comportamento</th></tr>
+            <tr><td><code>addNewColumns</code> (padrão batch)</td><td>Adiciona colunas novas sem falhar</td></tr>
+            <tr><td><code>rescue</code></td><td>Registros com <strong>tipo incompatível</strong> → coluna <code>_rescued_data</code></td></tr>
+            <tr><td><code>failOnNewColumns</code></td><td>Falha quando aparece coluna nova</td></tr>
+            <tr><td><code>none</code></td><td>Ignora colunas novas</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Cenário clássico:</strong> "arquivo com tipo incompatível quebrou o job, quero preservar para inspeção" → <strong>rescue</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 8: D2 — COPY INTO -->
+<div class="slide" data-title="D2 · COPY INTO e decisão">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📄 COPY INTO — lote idempotente</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Comando <strong>SQL</strong> que carrega arquivos de S3/ADLS/GCS em tabela Delta governada por Unity Catalog. <strong>Idempotente:</strong> o tracking interno de arquivos evita duplicação ao re-executar.</p>
+        <table class="comparison-table">
+            <tr><th></th><th>Auto Loader</th><th>COPY INTO</th></tr>
+            <tr><td><strong>Modelo</strong></td><td>Incremental/contínuo (pode streaming)</td><td>Lote idempotente</td></tr>
+            <tr><td><strong>Detecção</strong></td><td>Automática</td><td>Você dispara</td></tr>
+            <tr><td><strong>Schema</strong></td><td>Inferência + evolução</td><td><code>mergeSchema</code>/FORMAT_OPTIONS</td></tr>
+            <tr><td><strong>Uso</strong></td><td>Arquivos chegando sempre</td><td>Backfill / carga grande</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🔌 Lakeflow Connect</div>
+                <div class="desc">Conectores <strong>managed</strong> e <strong>standard</strong> para fontes empresariais (SaaS/bancos) → tabelas UC</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔗 Outros métodos</div>
+                <div class="desc">JDBC/ODBC/REST em notebooks (orquestrado por Lakeflow Jobs) · Databricks Connect (dev local ↔ cluster)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 9: D2 — RESUMO INGESTÃO -->
+<div class="slide" data-title="D2 · Decisão rápida de ingestão">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🧭 Palavra-chave → Ferramenta de Ingestão</h2>
+        <table class="comparison-table">
+            <tr><th>Enunciado</th><th>Resposta</th></tr>
+            <tr><td>Arquivos novos chegam continuamente, schema evolui, baixa latência</td><td><strong>Auto Loader</strong></td></tr>
+            <tr><td>Carga em lote de volume grande, idempotente, via SQL</td><td><strong>COPY INTO</strong></td></tr>
+            <tr><td>Fonte corporativa/SaaS (Salesforce, SQL Server, Workday)</td><td><strong>Lakeflow Connect</strong></td></tr>
+            <tr><td>Semiestruturado (JSON aninhado) em arquivos</td><td><strong>Auto Loader</strong></td></tr>
+            <tr><td>Fonte externa/customizada</td><td>JDBC/ODBC, REST, partner connector</td></tr>
+            <tr><td>Destino em qualquer caso</td><td>Tabela governada por <strong>Unity Catalog</strong></td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Nunca escolha:</strong> Lakeflow Connect para arquivos em cloud storage, nem COPY INTO para streaming contínuo.
+        </div>
+    </div>
+</div>
+
+<!-- 10: D3 — MEDALLION -->
+<div class="slide" data-title="D3 · Medallion">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-transformacao">Domínio 3</span>
+            <span style="color: #64B5F6; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">22%</span>
+        </div>
+        <h2 style="text-align: left;">🥉🥈🥇 Medallion — bronze → silver → gold</h2>
+        <table class="comparison-table">
+            <tr><th>Camada</th><th>Conteúdo</th><th>Operações típicas</th></tr>
+            <tr><td><strong>Bronze</strong></td><td>Bruto, fiel à origem, append-only</td><td>Ingestão (Auto Loader/COPY INTO)</td></tr>
+            <tr><td><strong>Silver</strong></td><td>Limpo, deduplicado, padronizado</td><td><code>dropDuplicates</code>, casts, tratamento de nulos</td></tr>
+            <tr><td><strong>Gold</strong></td><td>Agregado, pronto p/ BI</td><td><code>groupBy + agg</code>, MATERIALIZED VIEW</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Bronze = <strong>BRUTO</strong> · Silver = <strong>LIMPO</strong> · Gold = <strong>AGREGADO</strong>. "Dado bruto como recebido" → bronze; "limpo e deduplicado" → silver; "agregado para BI" → gold.
+        </div>
+    </div>
+</div>
+
+<!-- 11: D3 — PYSPARK -->
+<div class="slide" data-title="D3 · PySpark na prática">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🐍 PySpark — leitura de código cai SEMPRE</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🔁</span><div><strong>Deduplicação:</strong> <code>df.dropDuplicates(['order_id'])</code> (por chave) · <code>drop_duplicates()</code> (linha inteira)</div></div>
+            <div class="topic-item"><span class="icon">🔗</span><div><strong>Joins:</strong> dimensão pequena → <strong>broadcast join</strong> (evita shuffle); tabelas grandes → sort-merge</div></div>
+            <div class="topic-item"><span class="icon">📊</span><div><strong>Agregação:</strong> <code>groupBy(...).agg(sum, count, avg)</code> ou <code>GROUP BY</code> no SQL</div></div>
+            <div class="topic-item"><span class="icon">🧹</span><div><strong>Limpeza:</strong> <code>withColumn</code> + <code>.cast()</code> para padronizar tipos; <code>filter</code>/<code>where</code> para nulos</div></div>
+            <div class="topic-item"><span class="icon">⚙️</span><div><strong>Tuning:</strong> <code>spark.sql.shuffle.partitions</code>, broadcast hints, particionamento</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡</strong> Código vem em <strong>SQL quando possível, senão PySpark</strong> — pratique leitura rápida da DataFrame API.
+        </div>
+    </div>
+</div>
+
+<!-- 12: D3 — DELTA DML -->
+<div class="slide" data-title="D3 · Delta Lake DML">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗄 Delta Lake — comandos-chave <span class="warn">(memorize)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Operação</th><th>Comando</th></tr>
+            <tr><td>Time travel (versão)</td><td><code>SELECT ... FROM t VERSION AS OF 5</code></td></tr>
+            <tr><td>Time travel (data)</td><td><code>SELECT ... FROM t FOR TIMESTAMP AS OF '2026-05-04'</code></td></tr>
+            <tr><td>Restaurar versão</td><td><code>RESTORE TABLE t TO VERSION AS OF 5</code></td></tr>
+            <tr><td>UPSERT / CDC</td><td><code>MERGE INTO ... USING ... WHEN MATCHED/NOT MATCHED</code></td></tr>
+            <tr><td>Otimizar arquivos</td><td><code>OPTIMIZE t ZORDER BY (col)</code> · <strong>Liquid Clustering</strong> (automático)</td></tr>
+            <tr><td>Apagar arquivos velhos</td><td><code>VACUUM t RETAIN 100 HOURS</code> ⚠️ destrói time travel além do retention</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Atualizar existente + inserir novo sem duplicar" → <strong>MERGE</strong>. "Recuperar estado de N versões atrás" → <strong>RESTORE ... VERSION AS OF</strong>. "Ler só uma consulta histórica" → <strong>VERSION AS OF</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 13: D3 — PIPELINE DECLARATIVO -->
+<div class="slide" data-title="D3 · Pipelines declarativos e qualidade">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔧 Lakeflow Spark Declarative Pipelines (ex-DLT)</h2>
+        <table class="comparison-table">
+            <tr><th>Objeto</th><th>Comportamento</th></tr>
+            <tr><td><strong>STREAMING TABLE</strong></td><td>Incremental (streaming) — <code>CREATE OR REFRESH STREAMING TABLE</code></td></tr>
+            <tr><td><strong>MATERIALIZED VIEW</strong></td><td>Lote / full refresh (gold) — <code>CREATE OR REFRESH MATERIALIZED VIEW</code></td></tr>
+            <tr><td><strong>VIEW</strong></td><td>Transformação sem materializar</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">✅ Expectativas de qualidade</h2>
+        <table class="comparison-table">
+            <tr><th>Ação ao violar</th><th>Comportamento</th></tr>
+            <tr><td>(padrão, sem cláusula)</td><td><strong>WARN</strong> — registra no event log e mantém a linha</td></tr>
+            <tr><td><code>ON VIOLATION DROP ROW</code></td><td>Remove a linha que violou</td></tr>
+            <tr><td><code>ON VIOLATION FAIL UPDATE</code></td><td>Falha o pipeline/update</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 CDC nativo:</strong> <code>APPLY CHANGES INTO</code>. Padrão de violação é <strong>warn</strong>, não falha.
+        </div>
+    </div>
+</div>
+
+<!-- 14: D4 — LAKEFLOW JOBS -->
+<div class="slide" data-title="D4 · Lakeflow Jobs — tarefas e DAG">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-jobs">Domínio 4</span>
+            <span style="color: #FFB347; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">16%</span>
+        </div>
+        <h2 style="text-align: left;">🔀 Lakeflow Jobs (ex-Workflows) — orquestração</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🧩</span><div><strong>Tipos de tarefa:</strong> notebook, SQL query, <strong>pipeline task</strong> (Spark Declarative Pipeline), dashboard, dbt…</div></div>
+            <div class="topic-item"><span class="icon">🕸</span><div><strong>DAG task graph:</strong> B depende de A; C depende de B — dependências declaradas, não manuais</div></div>
+            <div class="topic-item"><span class="icon">🔁</span><div><strong>Control flow:</strong> <strong>retries</strong> (re-tentar com backoff) + <strong>tarefas condicionais</strong> (branching/looping) para pular etapas</div></div>
+            <div class="topic-item"><span class="icon">📦</span><div><strong>Parâmetros</strong> entre tarefas e para notebooks/SQL</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡</strong> "Pular etapa se condição não atendida (sem falhar)" → <strong>tarefa condicional</strong>, não retry.
+        </div>
+    </div>
+</div>
+
+<!-- 15: D4 — TRIGGERS -->
+<div class="slide" data-title="D4 · Triggers time × data-driven">
+    <div class="slide-content">
+        <h2 style="text-align: left;">⏰ Triggers do Lakeflow Jobs <span class="warn">(cai MUITO)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Trigger</th><th>Tipo</th><th>Dispara quando</th></tr>
+            <tr><td><strong>Scheduled</strong></td><td>time-based</td><td>Horário recorrente (ex.: todo dia às 06:00)</td></tr>
+            <tr><td><strong>File arrival</strong></td><td>data-driven</td><td>Novo arquivo chega no local monitorado</td></tr>
+            <tr><td><strong>Table update</strong></td><td>data-driven</td><td>Tabela/visualização é atualizada</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra de cenário:</strong> dados chegam em horário <strong>irregular/desconhecido</strong> → <strong>data-driven</strong> (evita job vazio). Janela fixa de processamento (BI) → <strong>time-based</strong>. "Job às 06:00 mas dados só às 09:00" → <strong>data-driven</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 16: D5 — CI/CD -->
+<div class="slide" data-title="D5 · CI/CD">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-cicd">Domínio 5</span>
+            <span style="color: #81C784; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">10%</span>
+        </div>
+        <h2 style="text-align: left;">🚀 CI/CD — Git Folders, Bundles, CLI</h2>
+        <table class="comparison-table">
+            <tr><th>Ferramenta</th><th>Função</th></tr>
+            <tr><td><strong>Databricks Git Folders</strong> (ex-Repos)</td><td>Versiona notebooks/SQL; branches, commits, PRs no workspace</td></tr>
+            <tr><td><strong>Declarative Automation Bundles</strong> (ex-DABs)</td><td>Empacota/promove jobs + pipelines entre <strong>dev/test/prod</strong>; variáveis e overrides por target</td></tr>
+            <tr><td><strong>Databricks CLI</strong></td><td><code>databricks bundle validate / deploy / run</code> em CI automatizado</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Promover código de dev para prod de forma declarativa" → <strong>Automation Bundle</strong>. "Versionar notebooks com PR" → <strong>Git Folders</strong>. "Deploy scriptável em pipeline" → <strong>Databricks CLI</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 17: D6 — TROUBLESHOOTING -->
+<div class="slide" data-title="D6 · Troubleshooting e Otimização">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-troubleshooting">Domínio 6</span>
+            <span style="color: #FF8A80; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">10%</span>
+        </div>
+        <h2 style="text-align: left;">🔍 Spark UI + monitoramento</h2>
+        <table class="comparison-table">
+            <tr><th>Sintoma</th><th>Causa</th><th>Mitigação</th></tr>
+            <tr><td>Tarefas muito desiguais num estágio</td><td><strong>Data skew</strong></td><td>Re-particionamento, chave de salting</td></tr>
+            <tr><td>Muito dado entre executors</td><td><strong>Shuffle</strong> excessivo</td><td>Broadcast join, menos stages</td></tr>
+            <tr><td>Dado gravado em disco no shuffle</td><td><strong>Disk spilling</strong></td><td>Mais memória/partições</td></tr>
+            <tr><td>OutOfMemoryError</td><td>Skew/spill/particionamento</td><td>Diagnosticar no Spark UI primeiro</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📈 Run history</div>
+                <div class="desc">Compara execução atual × <strong>baseline histórico</strong> — detecta regressão de performance</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🧠 Otimização moderna</div>
+                <div class="desc"><strong>Liquid Clustering</strong> (incremental/automático) + <strong>predictive optimization</strong> — sucessores do Z-Order manual</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 18: D7 — GOVERNANÇA MANAGED EXTERNAL -->
+<div class="slide" data-title="D7 · Managed × External e Grants">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-governanca">Domínio 7</span>
+            <span style="color: #CE93D8; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">15%</span>
+        </div>
+        <h2 style="text-align: left;">🛡 Unity Catalog — managed × external</h2>
+        <table class="comparison-table">
+            <tr><th></th><th>Managed</th><th>External</th></tr>
+            <tr><td><strong>Dados</strong></td><td>Storage gerenciado pelo UC</td><td>Seu caminho/cloud storage</td></tr>
+            <tr><td><strong>Ciclo de vida</strong></td><td>Unity Catalog</td><td>Você</td></tr>
+            <tr><td><strong>DROP TABLE</strong></td><td><span class="danger">Apaga os arquivos</span></td><td>Não apaga (só metadata)</td></tr>
+        </table>
+        <h2 style="text-align: left; margin-top: 8px;">🔑 Acesso (ABAC)</h2>
+        <p style="text-align: left; font-size: clamp(11px, 1vw, 14px);"><code>GRANT SELECT ON TABLE main.default.orders TO analysts;</code> · <code>REVOKE</code> remove · <code>DENY</code> nega explicitamente · <strong>menor privilégio</strong> sempre.</p>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "DROP apaga os arquivos" → <strong>managed</strong>. "DROP mantém os arquivos" → <strong>external</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 19: D7 — ABAC MASKING ROW FILTERS -->
+<div class="slide" data-title="D7 · Segurança fina e interoperabilidade">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🎭 Segurança fina (nível de linha/coluna)</h2>
+        <table class="comparison-table">
+            <tr><th>Recurso</th><th>O que faz</th></tr>
+            <tr><td><strong>Column masking</strong></td><td>Mascaramento <strong>dinâmico</strong> por coluna na consulta (ex.: CPF)</td></tr>
+            <tr><td><strong>Row filters</strong></td><td>Filtra <strong>linhas</strong> visíveis por usuário (row-level security)</td></tr>
+            <tr><td><strong>Lineage</strong></td><td>Rastreia origem e transformações de ponta a ponta</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🔗 Delta Sharing</div>
+                <div class="desc">Compartilhamento <strong>seguro e aberto</strong> de dados entre organizações, sem cópia (protocolo aberto)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🌐 Lakehouse Federation</div>
+                <div class="desc">Consulta <strong>federada</strong> a fontes externas (SQL Server, Postgres) sem mover dados</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> No guia de mai/2026, o foco da governança é o <strong>controle de acesso UC</strong> (managed × external, GRANT, masking, row filters, ABAC) — Sharing/Federation são contexto com prioridade menor.
+        </div>
+    </div>
+</div>
+
+<!-- 20: FINAL — CHECKLIST -->
+<div class="slide" data-title="Checklist e Recursos">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">✅ Checklist antes de agendar + Recursos</h2>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">✅</span><div>Exam Guide <strong>04/05/2026</strong> relido por domínio</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Nomenclatura <strong>Lakeflow</strong> dominada (Jobs, Spark Declarative Pipelines, Automation Bundles, Git Folders, Connect)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Diferencia <strong>Auto Loader × COPY INTO × Lakeflow Connect</strong></div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Fluxo <strong>bronze→silver→gold</strong> + STREAMING TABLE × MATERIALIZED VIEW</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Triggers <strong>scheduled (time) × file arrival/table update (data-driven)</strong></div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Delta: <strong>MERGE, VERSION AS OF, RESTORE, OPTIMIZE/ZORDER, VACUUM</strong> (⚠️ retention)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Spark UI: <strong>skew, shuffle, spill, OOM</strong> + run history</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>UC: <strong>managed × external, GRANT/REVOKE/DENY, masking, row filters, ABAC</strong></div></div>
+            <div class="topic-item"><span class="icon">✅</span><div><strong>≥ 80%</strong> em 2+ simulados (<code>index.html</code>) antes de agendar</div></div>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📄 Página oficial</div>
+                <div class="desc">Exam guide mai/2026 + AI Prep Guide</div>
+                <a class="link" href="https://www.databricks.com/learn/certification/data-engineer-associate" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🎓 Databricks Academy</div>
+                <div class="desc">Cursos self-paced oficiais + Free Edition</div>
+                <a class="link" href="https://www.databricks.com/learn/training/login" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📋 Simulado do repo</div>
+                <div class="desc">30 questões para treinar</div>
+                <a class="link" href="index.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Material completo</div>
+                <div class="desc">Guia de estudo com todos os detalhes</div>
+                <a class="link" href="material-de-estudo.md" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> de <span id="total">20</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+document.getElementById('total').textContent = total;
+
+const indexBar = document.getElementById('indexBar');
+slides.forEach((s, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'index-chip';
+    chip.textContent = (i + 1) + '. ' + s.dataset.title;
+    chip.addEventListener('click', () => { showSlide(i + 1); });
+    indexBar.appendChild(chip);
+});
+
+const chips = indexBar.querySelectorAll('.index-chip');
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    chips.forEach((c, i) => c.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+    if (indexBar.classList.contains('open')) {
+        chips[n - 1].scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.getElementById('indexToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    indexBar.classList.toggle('open');
+    document.getElementById('indexToggle').classList.toggle('active', indexBar.classList.contains('open'));
+});
+
+const fsBtn = document.getElementById('fsBtn');
+function updateFsBtn() {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+}
+fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+});
+document.addEventListener('fullscreenchange', updateFsBtn);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(total); }
+    if (e.key === 'Escape' && indexBar.classList.contains('open')) { indexBar.classList.remove('open'); document.getElementById('indexToggle').classList.remove('active'); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.topbar') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>

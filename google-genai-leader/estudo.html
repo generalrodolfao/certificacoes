@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos Google Cloud Generative AI Leader</title>
+    <style>
+        :root {
+            --color-primary: #4285F4;
+            --color-secondary: #34A853;
+            --color-accent: #FBBC05;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-warn: #FFC107;
+            --color-danger: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #4285F4, #34A853);
+            --primitive-gradient-accent: linear-gradient(135deg, #FBBC05, #EA4335);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(18px, 2.5vw, 30px); }
+        .slide-title { font-size: clamp(26px, 4vw, 48px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-fundamentos { background: rgba(66,133,244,0.2); color: #8AB4F8; }
+        .pill-ofertas { background: rgba(52,168,83,0.2); color: #7BC99C; }
+        .pill-tecnicas { background: rgba(251,188,5,0.2); color: #FCCF5F; }
+        .pill-estrategia { background: rgba(234,67,53,0.2); color: #F28B82; }
+        .pill-revisao { background: rgba(255,193,7,0.2); color: var(--color-warn); }
+
+        .tip-box { background: rgba(66,133,244,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .topbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(92vw, 980px); }
+        .topbar-row { display: flex; align-items: center; gap: 8px; }
+        .topbar-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-muted); padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 11px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .topbar-btn:hover { background: rgba(255,255,255,0.15); color: var(--color-text); }
+        .topbar-btn.active { background: rgba(66,133,244,0.2); color: var(--color-primary); border-color: var(--color-primary); }
+        .index-bar { display: none; flex-wrap: wrap; gap: 4px; justify-content: center; background: rgba(11,14,20,0.92); border: 1px solid var(--color-border); border-radius: 12px; padding: 8px 10px; max-height: 46vh; overflow-y: auto; }
+        .index-bar.open { display: flex; }
+        .index-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-muted); font-size: 10px; padding: 3px 8px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .index-chip:hover { border-color: var(--color-primary); color: var(--color-text); }
+        .index-chip.active { background: rgba(66,133,244,0.2); color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 0.9vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.92em; }
+        .check { color: var(--color-correct); }
+        .cross { color: var(--color-danger); }
+        .warn { color: var(--color-warn); }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="topbar">
+    <div class="topbar-row">
+        <button class="topbar-btn" id="indexToggle">📑 Índice</button>
+        <button class="topbar-btn" id="fsBtn">⛶ Tela cheia</button>
+    </div>
+    <div class="index-bar" id="indexBar"></div>
+</div>
+
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active" data-title="Capa">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">🤖</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Google Cloud Generative AI Leader</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">Google Cloud Certified · Revisão completa para a prova</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">18 slides · 4 domínios · por Gabriel GCP (Dados &amp; IA)</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <span class="badge-pill pill-fundamentos">Fundamentos 30%</span>
+            <span class="badge-pill pill-ofertas">Ofertas Google 35%</span>
+            <span class="badge-pill pill-tecnicas">Técnicas 20%</span>
+            <span class="badge-pill pill-estrategia">Estratégia 15%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide" data-title="Panorama do Exame">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama da Prova</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Nota de corte</div>
+                <div class="stat-number">~70%</div>
+                <div class="desc">Não divulgada oficialmente (convenção da comunidade) · Nível Foundational, sem código e sem pré-requisito</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">⏱</div>
+                <div class="title">Duração</div>
+                <div class="stat-number">90 min</div>
+                <div class="desc">50–60 questões de múltipla escolha (1 ou mais respostas)</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">🌎</div>
+                <div class="title">Idioma</div>
+                <div class="stat-number">PT-BR</div>
+                <div class="desc">Disponível em português do Brasil (também EN, JA, ES-Latam) · Entrega Pearson VUE</div>
+            </div>
+        </div>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.25s;">
+                <div style="font-size: 22px;">💵</div>
+                <div class="title">Custo</div>
+                <div class="stat-number">US$ 99</div>
+                <div class="desc">Treino oficial GRÁTIS no Cloud Skills Boost (~7–8h)</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.3s;">
+                <div style="font-size: 22px;">🗓</div>
+                <div class="title">Validade</div>
+                <div class="stat-number">3 anos</div>
+                <div class="desc">Renovação via renewal exam</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.35s;">
+                <div style="font-size: 22px;">📖</div>
+                <div class="title">Esforço</div>
+                <div class="stat-number">10–20h</div>
+                <div class="desc">Prova de estratégia/negócio — não tem código, infra ou treinamento de modelo</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra de ouro:</strong> identifique a <strong>palavra-chave</strong> do enunciado (alucinação, dados próprios, custo, consistência, atendimento, responsável) e escolha a opção mais <strong>gerenciada, responsável e cost-effective</strong> — estilo "Google-like".
+        </div>
+    </div>
+</div>
+
+<!-- 3: OS 4 DOMÍNIOS -->
+<div class="slide" data-title="Os 4 Domínios e Pesos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗂 Os 4 Domínios da Prova</h2>
+        <table class="comparison-table">
+            <tr><th>Domínio</th><th>Peso</th><th>O que cai</th></tr>
+            <tr><td><strong>1. Fundamentos de IA Generativa</strong></td><td><span class="warn">30%</span></td><td>LLM × foundation model, tokens/contexto, temperature, alucinação, embeddings, zero/few-shot, chain-of-thought, multimodal</td></tr>
+            <tr><td><strong>2. Ofertas de GenAI do Google Cloud</strong></td><td><span class="warn">35%</span></td><td>Model Garden, Agent Studio, Agent Search, Conversational Agents, Agent Assist, RAG Engine, Vector Search, AutoML, modelos Gemini, Agent Platform</td></tr>
+            <tr><td><strong>3. Técnicas para Melhorar a Saída dos Modelos</strong></td><td><span class="warn">20%</span></td><td>Prompt engineering, grounding, RAG, fine-tuning, knowledge cutoff, temperature/parâmetros</td></tr>
+            <tr><td><strong>4. Estratégias de Negócio para Soluções GenAI</strong></td><td><span class="warn">15%</span></td><td>Ciclo de adoção, ROI/custo, responsible AI (7 princípios + SAIF), governança</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Estratégia de peso:</strong> Fundamentos (30%) + Ofertas (35%) somam <strong>65% da prova</strong>. Domine os nomes dos produtos e a hierarquia de conceitos antes de tudo.
+        </div>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Tipos de questão: múltipla escolha (1 resposta), múltiplas respostas (marque 2) e cenários de negócio.</p>
+    </div>
+</div>
+
+<!-- 4: D1 — HIERARQUIA -->
+<div class="slide" data-title="D1 · Hierarquia de Conceitos">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-fundamentos">Domínio 1</span>
+            <span style="color: #8AB4F8; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">30%</span>
+        </div>
+        <h2 style="text-align: left;">🧬 Hierarquia: IA → ML → DL → GenAI → Foundation Models</h2>
+        <table class="comparison-table">
+            <tr><th>Nível</th><th>O que faz</th></tr>
+            <tr><td><strong>IA</strong></td><td>Campo geral — máquinas simulando inteligência</td></tr>
+            <tr><td><strong>ML</strong></td><td>Algoritmos que aprendem padrões dos dados</td></tr>
+            <tr><td><strong>Deep Learning</strong></td><td>Redes neurais em camadas (dados complexos)</td></tr>
+            <tr><td><strong>GenAI</strong></td><td>Gera conteúdo novo (texto, imagem, áudio, vídeo, código)</td></tr>
+            <tr><td><strong>Foundation Models</strong></td><td>Modelos gigantes pré-treinados, base para várias tarefas</td></tr>
+        </table>
+        <div class="topic-list" style="margin-top: 6px;">
+            <div class="topic-item"><span class="icon">✅</span><div><strong>LLM é SUBSET de foundation model</strong> — LLM = especializado em texto (Gemini, Gemma). Foundation model também cobre imagem/vídeo/áudio.</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>ML discriminativo <strong>classifica</strong>; GenAI <strong>gera</strong>. Modelos multimodais combinam vários tipos de dados.</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡 Mnemônico:</strong> de cima para baixo, IA contém ML, que contém DL, que contém GenAI — e os foundation models (como Gemini) são a base pré-treinada de tudo.
+        </div>
+    </div>
+</div>
+
+<!-- 5: D1 — 5 CAMADAS -->
+<div class="slide" data-title="D1 · As 5 Camadas do Cenário GenAI">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🏗 As 5 Camadas do Cenário GenAI</h2>
+        <table class="comparison-table">
+            <tr><th>Camada</th><th>Exemplos no Google</th></tr>
+            <tr><td><strong>1. Applications</strong></td><td>Gemini app, NotebookLM, Gemini for Workspace</td></tr>
+            <tr><td><strong>2. Agents</strong></td><td>Agentes de conversa e automação (Chat, LangChain)</td></tr>
+            <tr><td><strong>3. Platforms</strong></td><td>Gemini Enterprise Agent Platform (ex-Vertex AI), Model Garden</td></tr>
+            <tr><td><strong>4. Models</strong></td><td>Gemini, Gemma, Imagen, Veo</td></tr>
+            <tr><td><strong>5. Infrastructure</strong></td><td>TPU, GPU, data centers</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Ordem (de cima para baixo):</strong> Applications → Agents → Platforms → Models → Infrastructure. Memorize — cai direto na prova.
+        </div>
+    </div>
+</div>
+
+<!-- 6: D1 — CONCEITOS -->
+<div class="slide" data-title="D1 · Conceitos-Chave">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📦 Conceitos-Chave (decore)</h2>
+        <table class="comparison-table">
+            <tr><th>Termo</th><th>O que é</th></tr>
+            <tr><td><strong>Token</strong></td><td>Unidade de texto; custo e contexto medidos em tokens</td></tr>
+            <tr><td><strong>Context window</strong></td><td>Limite de entrada por chamada (Gemini 1.5/2.5: <strong>1M tokens</strong>)</td></tr>
+            <tr><td><strong>Temperature</strong></td><td>Baixa = <strong>consistente/factual</strong> · Alta = <strong>criativo/variado</strong></td></tr>
+            <tr><td><strong>Embedding</strong></td><td>Vetor de significado → busca semântica / RAG</td></tr>
+            <tr><td><strong>Alucinação</strong></td><td>Saída falsa e confiante → mitigar com <strong>grounding/RAG</strong></td></tr>
+            <tr><td><strong>Knowledge cutoff</strong></td><td>Modelo não sabe eventos recentes → <strong>grounding</strong></td></tr>
+            <tr><td><strong>Zero/Few-shot</strong></td><td>Sem exemplos / com exemplos no prompt</td></tr>
+            <tr><td><strong>Chain-of-thought</strong></td><td>"Pense passo a passo" → melhora raciocínio</td></tr>
+            <tr><td><strong>Prompt tuning</strong></td><td>Ajusta "soft prompts" — mais barato que fine-tuning</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 7: D2 — JOB DOS PRODUTOS -->
+<div class="slide" data-title="D2 · Job dos Produtos">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-ofertas">Domínio 2</span>
+            <span style="color: #7BC99C; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">35%</span>
+        </div>
+        <h2 style="text-align: left;">🧰 "Job" dos Produtos Google <span class="warn">(o que mais reprova)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Cenário</th><th>Produto</th></tr>
+            <tr><td>IA pronta p/ escrever/resumir/pesquisar</td><td><strong>Gemini app / Advanced</strong></td></tr>
+            <tr><td>IA dentro de Gmail, Docs, Meet</td><td><strong>Gemini for Workspace</strong></td></tr>
+            <tr><td>IA grounded nos SEUS documentos</td><td><strong>NotebookLM</strong></td></tr>
+            <tr><td>Escolher/testar/implantar modelos</td><td><strong>Model Garden</strong></td></tr>
+            <tr><td>Playground de prompts</td><td><strong>Agent Studio</strong> (ex-Vertex AI Studio)</td></tr>
+            <tr><td>Busca empresarial grounded</td><td><strong>Agent Search</strong> (ex-Vertex AI Search)</td></tr>
+            <tr><td>Chatbot de conversa sem código</td><td><strong>Conversational Agents</strong></td></tr>
+            <tr><td>Copiloto do agente humano (call center)</td><td><strong>Agent Assist</strong></td></tr>
+            <tr><td>Conectar dados privados + embeddings</td><td><strong>RAG Engine + Vector Search</strong></td></tr>
+            <tr><td>Treinar sem código</td><td><strong>AutoML</strong></td></tr>
+        </table>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px); margin-top: 4px;">⚠️ Próxima tabela continua: plataforma, modelos e mídia.</p>
+    </div>
+</div>
+
+<!-- 8: D2 — PLATAFORMA -->
+<div class="slide" data-title="D2 · Plataforma Unificada">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🛠 Plataforma Unificada (ex-Vertex AI)</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">⚠️ <strong>Next '26:</strong> Vertex AI foi renomeado para <strong>Gemini Enterprise Agent Platform</strong> ("Agent Platform"). O "job" é o mesmo, o nome mudou.</p>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🧠 Model Garden</div>
+                <div class="desc">Hub de foundation models (Google + parceiros + open-source) para descobrir, testar e implantar</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🎨 Agent Studio</div>
+                <div class="desc">Playground de prompts/teste de modelos (ex-Vertex AI Studio)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔗 RAG Engine</div>
+                <div class="desc">Conecta dados privados/empresariais ao LLM para respostas grounded</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🔍 Vector Search</div>
+                <div class="desc">Busca por embeddings — base do RAG e da busca semântica</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🤖 Agent Builder</div>
+                <div class="desc">Constrói agentes de conversa com ferramentas (ex-Dialogflow CX)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🏭 AutoML</div>
+                <div class="desc">Treina modelos customizados SEM código com dados rotulados</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 9: D2 — MODELOS GEMINI -->
+<div class="slide" data-title="D2 · Modelos Gemini">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🚀 Modelos Gemini — como escolher</h2>
+        <table class="comparison-table">
+            <tr><th>Modelo</th><th>Perfil</th><th>Use quando</th></tr>
+            <tr><td><strong>1.5 Flash</strong></td><td>Rápido/barato, 1M ctx</td><td>Largura de escala, custo baixo</td></tr>
+            <tr><td><strong>1.5 Pro</strong></td><td>Equilíbrio qualidade/custo</td><td>Tarefas gerais</td></tr>
+            <tr><td><strong>2.0 Flash</strong></td><td>Nativo p/ ferramentas/agentes</td><td>Agentes, function calling, tempo real</td></tr>
+            <tr><td><strong>2.5 Pro</strong></td><td>Raciocínio profundo ("thinking")</td><td>Código, matemática, análise complexa</td></tr>
+            <tr><td><strong>2.5 Flash</strong></td><td>Rápido com thinking opcional</td><td>Custo baixo + qualidade, agentes</td></tr>
+            <tr><td><strong>3.x (2026)</strong></td><td>Sucessores, via Model Garden</td><td>Modelos mais recentes (Agent Platform)</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Lógica:</strong> tarefa simples/volume alto → <strong>Flash</strong> · raciocínio complexo → <strong>Pro 2.5</strong> · agentes/tools → <strong>Flash 2.x</strong>. Custo e latência importam — o "maior modelo" nem sempre é a resposta.
+        </div>
+    </div>
+</div>
+
+<!-- 10: D2 — PRODUTIVIDADE E MÍDIA -->
+<div class="slide" data-title="D2 · Produtividade e Mídia">
+    <div class="slide-content">
+        <h2 style="text-align: left;">⚡ Produtividade, Mídia e Outros</h2>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card">
+                <div class="title">🗂 Gemini for Workspace</div>
+                <div class="desc">IA em Gmail, Docs, Sheets, Meet — escrever, resumir, transcrever</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📚 NotebookLM</div>
+                <div class="desc">IA ancorada nos SEUS documentos, com citações (grounded)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🖼 Imagen</div>
+                <div class="desc">Geração de IMAGEM a partir de texto (na plataforma)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🎬 Veo</div>
+                <div class="desc">Geração de VÍDEO a partir de descrições</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🦙 Gemma</div>
+                <div class="desc">Modelos abertos (open-source) para customização</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🗣 Speech/Translation</div>
+                <div class="desc">Speech-to-Text, Text-to-Speech e Translation AI</div>
+            </div>
+            <div class="module-card">
+                <div class="title">💬 Conversational Insights</div>
+                <div class="desc">Insights e sentimentos das conversas atendidas</div>
+            </div>
+            <div class="module-card">
+                <div class="title">📊 BigQuery</div>
+                <div class="desc">Analytics/dados que alimentam e avaliam as soluções de IA</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 11: D3 — RAG x GROUNDING x FT -->
+<div class="slide" data-title="D3 · RAG×Grounding×Fine-tuning">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-tecnicas">Domínio 3</span>
+            <span style="color: #FCCF5F; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">20%</span>
+        </div>
+        <h2 style="text-align: left;">🔧 As 4 "ferramentas de correção" <span class="warn">(NÃO confunda)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Ferramenta</th><th>Quando usar</th><th>Mexe nos pesos?</th></tr>
+            <tr><td><strong>Prompt engineering</strong></td><td>Sempre; primeiro passo</td><td class="cross">✘</td></tr>
+            <tr><td><strong>Grounding</strong></td><td>Precisão, fatos recentes, menos alucinação</td><td class="cross">✘</td></tr>
+            <tr><td><strong>RAG</strong></td><td>Conversar com corpus próprio (docs, manuais)</td><td class="cross">✘</td></tr>
+            <tr><td><strong>Fine-tuning</strong></td><td>Adaptar TOM/ESTILO/FORMATO do negócio</td><td class="check">✔</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra:</strong> "responder sobre meus documentos" → <strong>RAG/grounding</strong> (NUNCA fine-tuning). "tom/estilo do negócio" → prompt, depois <strong>fine-tuning</strong>. "consistência" → temperature baixa.
+        </div>
+    </div>
+</div>
+
+<!-- 12: D3 — TEMPERATURE E TÉCNICAS -->
+<div class="slide" data-title="D3 · Parâmetros e Técnicas de Prompt">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🎛 Parâmetros e Técnicas de Prompt</h2>
+        <table class="comparison-table">
+            <tr><th>Configuração</th><th>Efeito</th></tr>
+            <tr><td><strong>Temperature baixa (→0)</strong></td><td><span class="check">✔</span> Consistente, factual, determinístico</td></tr>
+            <tr><td><strong>Temperature alta (→1)</strong></td><td><span class="check">✔</span> Criativo, variado, diversidade</td></tr>
+            <tr><td><strong>Zero-shot</strong></td><td>Sem exemplos — instrução direta</td></tr>
+            <tr><td><strong>Few-shot</strong></td><td>Exemplos no prompt — orienta formato/estilo</td></tr>
+            <tr><td><strong>Chain-of-thought</strong></td><td>"Pense passo a passo" — melhora raciocínio/matemática</td></tr>
+            <tr><td><strong>Grounding</strong></td><td>Ancora em fontes confiáveis (dados, Google Search) — reduz alucinação e resolve knowledge cutoff</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Caso combinado: assistente regulatório → <strong>temperature baixa + grounding nas regras oficiais</strong> (consistência + fidelidade).
+        </div>
+    </div>
+</div>
+
+<!-- 13: D3 — PALAVRA-CHAVE -->
+<div class="slide" data-title="D3 · Palavra-chave → Resposta">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔑 Palavra-chave → Resposta</h2>
+        <table class="comparison-table">
+            <tr><th>Enunciado fala de…</th><th>Resposta</th></tr>
+            <tr><td>Alucinação / documentos internos</td><td><strong>Grounding / RAG</strong></td></tr>
+            <tr><td>Dados próprios (PDFs, manuais, base)</td><td><strong>RAG / Agent Search / NotebookLM</strong></td></tr>
+            <tr><td>Tom/estilo do negócio</td><td><strong>Prompt → Fine-tuning</strong></td></tr>
+            <tr><td>Fatos recentes</td><td><strong>Grounding</strong></td></tr>
+            <tr><td>Consistência / factual</td><td><strong>Temperature baixa</strong></td></tr>
+            <tr><td>Criatividade</td><td><strong>Temperature alta</strong></td></tr>
+            <tr><td>Chatbot sem código</td><td><strong>Conversational Agents</strong></td></tr>
+            <tr><td>Produtividade do agente humano</td><td><strong>Agent Assist</strong></td></tr>
+            <tr><td>Busca empresarial grounded</td><td><strong>Agent Search</strong></td></tr>
+            <tr><td>Escolher modelo</td><td><strong>Model Garden</strong></td></tr>
+            <tr><td>Treinar sem programar</td><td><strong>AutoML</strong></td></tr>
+            <tr><td>Imagens / vídeos</td><td><strong>Imagen / Veo</strong></td></tr>
+            <tr><td>Open-source</td><td><strong>Gemma</strong></td></tr>
+            <tr><td>IA em Gmail/Docs</td><td><strong>Gemini for Workspace</strong></td></tr>
+            <tr><td>Segurança da IA</td><td><strong>SAIF / plataforma</strong></td></tr>
+            <tr><td>Dados sensíveis</td><td><strong>Privacidade / controle de acesso</strong></td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 14: D4 — CICLO E ROI -->
+<div class="slide" data-title="D4 · Ciclo de Adoção e ROI">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-estrategia">Domínio 4</span>
+            <span style="color: #F28B82; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">15%</span>
+        </div>
+        <h2 style="text-align: left;">📈 Ciclo de Adoção e ROI</h2>
+        <div class="tip-box">
+            <strong>🔁 Ciclo:</strong> <strong>Problema</strong> de negócio → <strong>Métricas</strong> de sucesso → <strong>Abordagem</strong> (da mais simples/barata à mais cara) → <strong>Governança</strong> desde o início → <strong>Piloto</strong>/avaliação → <strong>Escala</strong> com monitoramento.
+        </div>
+        <table class="comparison-table" style="margin-top: 6px;">
+            <tr><th>Decisão estratégica</th><th>Resposta Google-like</th></tr>
+            <tr><td>Primeiro passo antes de investir</td><td>Definir o problema e as métricas (não comprar modelo primeiro)</td></tr>
+            <tr><td>Alto volume, orçamento apertado</td><td>Modelos <strong>Flash</strong> + grounding + cache — o modelo suficiente para a tarefa</td></tr>
+            <tr><td>ROI</td><td>Benefício ÷ custo total (tokens, avaliação humana, governança, infra, manutenção)</td></tr>
+            <tr><td>Mudança organizacional</td><td>Treinar pessoas, patrocinador executivo, métricas claras</td></tr>
+            <tr><td>Nunca faça</td><td>Pular responsible AI "para ir rápido"</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- 15: D4 — RESPONSIBLE AI -->
+<div class="slide" data-title="D4 · Responsible AI — 7 Princípios">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🛡 Responsible AI — Os 7 Princípios da Google</h2>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card"><div class="title">1️⃣ Socialmente benéfica</div><div class="desc">IA para beneficiar pessoas e sociedade</div></div>
+            <div class="module-card"><div class="title">2️⃣ Sem viés injusto</div><div class="desc">Evitar criar/acentuar discriminação (fairness)</div></div>
+            <div class="module-card"><div class="title">3️⃣ Segura</div><div class="desc">Construída e testada para segurança</div></div>
+            <div class="module-card"><div class="title">4️⃣ Responsável</div><div class="desc">Pessoas respondem pelas consequências</div></div>
+            <div class="module-card"><div class="title">5️⃣ Privacidade por design</div><div class="desc">Privacidade incorporada desde o início</div></div>
+            <div class="module-card"><div class="title">6️⃣ Excelência científica</div><div class="desc">Alta qualidade técnica e científica</div></div>
+            <div class="module-card"><div class="title">7️⃣ Usos alinhados</div><div class="desc">Restrições de uso para não causar dano</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Associação clássica:</strong> triagem com disparidade entre grupos → <strong>viés/fairness</strong> · dados de saúde → <strong>privacidade</strong> · respostas falsas → <strong>grounding/avaliação</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 16: D4 — SAIF -->
+<div class="slide" data-title="D4 · SAIF e Riscos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔐 SAIF — Google Secure AI Framework (6 princípios)</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div><strong>Expandir fundamentos fortes de segurança</strong> — proteger base, dados e ambiente</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div><strong>Estender detecção e resposta</strong> — monitorar a IA em produção</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div><strong>Automatizar defesas</strong> — red team e respostas automáticas</div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div><strong>Harmonizar controles de plataforma</strong> — segurança consistente entre serviços</div></div>
+            <div class="topic-item"><span class="icon">5️⃣</span><div><strong>Adaptar controles aos riscos da IA</strong> — injeção de prompt, vazamento, saídas nocivas</div></div>
+            <div class="topic-item"><span class="icon">6️⃣</span><div><strong>Contextualizar riscos para o negócio</strong> — avaliar impacto setorial (ex.: RH, saúde, finanças)</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Riscos típicos de GenAI:</strong> viés · alucinação · <strong>injeção de prompt</strong> · privacidade/PII · usos nocivos · soberania de dados. "Reduzir tokens" NÃO é risco de segurança.
+        </div>
+    </div>
+</div>
+
+<!-- 17: REVISÃO FINAL -->
+<div class="slide" data-title="Estratégia de Prova e Erros Comuns">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🎯 Estratégia de Prova + Erros Comuns</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div><strong>RAG × fine-tuning</strong> — RAG injeta contexto; fine-tuning treina. Dados próprios → RAG.</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div><strong>LLM = foundation model?</strong> ✗ — LLM é subset (só texto).</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div><strong>Nomes dos produtos</strong> — Model Garden ≠ Agent Studio ≠ Agent Search ≠ Conversational Agents.</div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div><strong>Temperature invertida</strong> — baixa = consistente; alta = criativo.</div></div>
+            <div class="topic-item"><span class="icon">5️⃣</span><div><strong>Ignorar responsible AI</strong> — cai em TODOS os domínios.</div></div>
+            <div class="topic-item"><span class="icon">6️⃣</span><div><strong>Modelo maior "sempre"</strong> — custo/latência importam (Flash vs Pro).</div></div>
+            <div class="topic-item"><span class="icon">7️⃣</span><div><strong>Esquecer knowledge cutoff</strong> — grounding resolve.</div></div>
+            <div class="topic-item"><span class="icon">8️⃣</span><div><strong>Subestimar D2 (35%)</strong> — decore os nomes (inclusive o rename Next '26).</div></div>
+            <div class="topic-item"><span class="icon">9️⃣</span><div><strong>Não treinar com as sample questions oficiais</strong> — faça TODAS.</div></div>
+            <div class="topic-item"><span class="icon">🔟</span><div><strong>Achar que exige código</strong> — é prova de decisão de negócio.</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Técnica:</strong> leia a última frase → identifique o problema → elimine o que resolve problema errado → cuidado com absolutos (NEVER/ALWAYS) e "treinar do zero" → &lt;2 min por questão → revise as em branco.
+        </div>
+    </div>
+</div>
+
+<!-- 18: RECURSOS -->
+<div class="slide" data-title="Recursos e Links Oficiais">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔗 Recursos e Links Oficiais</h2>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card">
+                <div class="title">🎓 Learning Path oficial (GRÁTIS)</div>
+                <div class="desc">Cloud Skills Boost · ~7–8h de treino oficial</div>
+                <a class="link" href="https://www.cloudskillsboost.google/paths/1951" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📝 Sample Questions oficiais</div>
+                <div class="desc">Questões de exemplo da própria Google</div>
+                <a class="link" href="https://forms.gle/soztS7Q74AXBncATA" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📄 Exam Guide (PDF)</div>
+                <div class="desc">Fonte da verdade dos tópicos cobrados</div>
+                <a class="link" href="https://services.google.com/fh/files/misc/generative_ai_leader_exam_guide_english.pdf" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Study Guide (PDF)</div>
+                <div class="desc">Guia de estudo oficial da Google</div>
+                <a class="link" href="https://services.google.com/fh/files/misc/generative_ai_leader_study_guide_english.pdf" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🌐 Página oficial do exame</div>
+                <div class="desc">Informações oficiais e agendamento</div>
+                <a class="link" href="https://cloud.google.com/learn/certification/generative-ai-leader" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🧪 Simulado do repo</div>
+                <div class="desc">25 questões para treinar</div>
+                <a class="link" href="index.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Material completo</div>
+                <div class="desc">Guia de estudo com todos os detalhes</div>
+                <a class="link" href="material-de-estudo.md" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🗂 Cola sheet</div>
+                <div class="desc">Quick reference para revisão rápida</div>
+                <a class="link" href="quickref.md" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> de <span id="total">18</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+document.getElementById('total').textContent = total;
+
+const indexBar = document.getElementById('indexBar');
+slides.forEach((s, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'index-chip';
+    chip.textContent = (i + 1) + '. ' + s.dataset.title;
+    chip.addEventListener('click', () => { showSlide(i + 1); });
+    indexBar.appendChild(chip);
+});
+
+const chips = indexBar.querySelectorAll('.index-chip');
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    chips.forEach((c, i) => c.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+    if (indexBar.classList.contains('open')) {
+        chips[n - 1].scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.getElementById('indexToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    indexBar.classList.toggle('open');
+    document.getElementById('indexToggle').classList.toggle('active', indexBar.classList.contains('open'));
+});
+
+const fsBtn = document.getElementById('fsBtn');
+function updateFsBtn() {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+}
+fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+});
+document.addEventListener('fullscreenchange', updateFsBtn);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(total); }
+    if (e.key === 'Escape' && indexBar.classList.contains('open')) { indexBar.classList.remove('open'); document.getElementById('indexToggle').classList.remove('active'); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.topbar') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+Quais são os níveis de certificação do Google Cloud?	Foundational, Associate e Professional (14 certificações ativas em 2026).
+Quanto custam as provas GCP por nível?	US$ 99 (fundamentais), US$ 125 (associate) e US$ 200 (professional).
+Por quantos anos valem as certificações Google e como renovar?	3 anos; renovação por renewal exam gratuito dentro da janela de elegibilidade.
+Qual é a regra de ouro das provas Professional do Google?	Escolher a solução mais serverless, managed e cost-effective.
+Qual é o data warehouse serverless do GCP para consultas SQL analíticas?	BigQuery.
+Qual ferramenta cria dashboards interativos sem código conectados ao BigQuery?	Looker Studio.
+Qual ferramenta gerencia transformações SQL versionadas, testadas e agendadas?	Dataform (SQLX, declarativo e serverless).
+Qual é a certificação de IA mais rápida do mercado?	Generative AI Leader (10-20 h, US$ 99, sem codificação, em PT-BR).
+Qual par de serviços processa streaming com janelamento e tolerância a picos?	Pub/Sub (ingestão) + Dataflow (Apache Beam) com janelamento.
+Qual serviço roda containers serverless com escala a zero?	Cloud Run (cobra apenas durante as requisições).
+Como reduzir custo e tempo de consulta em tabelas analíticas grandes no BigQuery?	Particionar por data e clusterizar pela coluna de filtro frequente (ex.: cliente).
+Qual recurso detecta drift e skew de modelos em produção?	Vertex AI Model Monitoring.
+O que compõe o CI/CD de ML no GCP?	Vertex AI Pipelines (Kubeflow) + Model Registry + Endpoints gerenciados.
+Qual role IAM concede apenas leitura de objetos do Cloud Storage?	roles/storage.objectViewer (menor privilégio para leitura).
+Qual plataforma do Google constrói e orquestra agentes com ferramentas e APIs?	Gemini Enterprise Agent Platform (destaque do Cloud Next '26).
+O que o RAG (grounding) resolve em aplicações GenAI?	Respostas ancoradas em documentos próprios, com fonte, sem retreinar o modelo.
+Quando usar few-shot em vez de fine-tuning?	Para ajustar estilo/tom rapidamente com poucos exemplos, sem custo de treinamento.
+Qual é a certificação Associate de dados do GCP?	Data Practitioner (preparar/ingerir, analisar, orquestrar e gerenciar dados; US$ 125; 2 h).
+O que cobre o Professional ML Engineer?	Vertex AI de ponta a ponta, MLOps e GenAI/agentes (reformulado em jun/2026).
+Qual certificação GCP é a mais técnica e respeitada em ML?	Professional Machine Learning Engineer (PMLE; US$ 200; 2 h).
+O que é BigQuery ML?	Criar e executar modelos de ML diretamente com SQL (CREATE MODEL).
+Qual é a porta de entrada Foundational de nuvem do GCP?	Cloud Digital Leader (CDL; US$ 99; 90 min; 15-25 h).
+Qual certificação GCP é orientada à operação prática com gcloud?	Associate Cloud Engineer (ACE; US$ 125; 2 h; 60-100 h).
+Como as provas Professional do GCP são entregues?	Pearson VUE (online proctorado ou centro de testes), com cenários longos (case-based).
+Qual é o modelo de despesa que a nuvem adota?	OPEX (gastos operacionais por uso), com escala elástica e sem dimensionamento para picos.

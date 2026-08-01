@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado AWS AI Practitioner (AIF-C01) — 30 Questões</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #FF9900;
+            --color-secondary: #44B9D6;
+            --color-accent: #B58FFF;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-wrong: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #FF9900, #B58FFF);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: var(--typography-font-body);
+            overflow: hidden;
+        }
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+            }
+        }
+        .slide {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 48px 56px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s;
+            background: var(--color-background);
+            overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content {
+            width: 100%;
+            max-width: 960px;
+            max-height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+        }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(20px, 3vw, 36px); }
+        .slide-title {
+            font-size: clamp(32px, 5vw, 64px);
+            background: var(--primitive-gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+        .slide-sub {
+            font-size: clamp(16px, 2vw, 24px);
+            color: var(--color-muted);
+        }
+        .question-number {
+            display: inline-block;
+            background: var(--primitive-gradient-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            -webkit-text-fill-color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .question-text {
+            font-size: clamp(16px, 2vw, 24px);
+            font-weight: 600;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            margin-top: 4px;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: clamp(14px, 1.4vw, 18px);
+            line-height: 1.3;
+        }
+        .option:hover { border-color: var(--color-primary); background: #1E2A45; }
+        .option.selected { border-color: var(--color-primary); background: #1E2A45; }
+        .option .letter {
+            flex-shrink: 0;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .option.selected .letter { background: var(--color-primary); }
+        .option.correct { border-color: var(--color-correct); background: rgba(76,175,80,0.12); }
+        .option.correct .letter { background: var(--color-correct); }
+        .option.wrong { border-color: var(--color-wrong); background: rgba(244,67,54,0.12); }
+        .option.wrong .letter { background: var(--color-wrong); }
+        .feedback {
+            margin-top: 8px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: clamp(13px, 1.2vw, 16px);
+            text-align: left;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.correct { background: rgba(76,175,80,0.15); border-left: 4px solid var(--color-correct); }
+        .feedback.wrong { background: rgba(244,67,54,0.15); border-left: 4px solid var(--color-wrong); }
+        .feedback .explain { display: block; margin-top: 6px; color: var(--color-muted); font-size: 0.92em; }
+        .check-btn {
+            align-self: flex-start;
+            padding: 10px 24px;
+            background: var(--color-primary);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .check-btn:hover { background: #FFB347; color: #0B0E14; }
+        .check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .domain-tag {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .domain-fundamentos { background: rgba(181,143,255,0.2); color: #C7A8FF; }
+        .domain-genai { background: rgba(68,185,214,0.2); color: #5CC6E8; }
+        .domain-aplicacoes { background: rgba(255,153,0,0.2); color: #FFB347; }
+        .domain-responsavel { background: rgba(76,175,80,0.2); color: #81C784; }
+        .domain-seguranca { background: rgba(244,67,54,0.2); color: #FF6B5E; }
+
+        .tag-difficulty {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .diff-easy { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .diff-med { background: rgba(255,193,7,0.2); color: #FFC107; }
+        .diff-hard { background: rgba(244,67,54,0.2); color: var(--color-wrong); }
+        .multi-hint {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(68,185,214,0.2);
+            color: var(--color-secondary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .stat-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number { font-size: clamp(28px, 4vw, 52px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: var(--color-muted); font-size: clamp(11px, 1vw, 14px); margin-top: 4px; }
+        .score-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--color-card);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+            background: var(--primitive-gradient-primary);
+        }
+
+        .question-review {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+        .question-review .qr-q { font-weight: 600; margin-bottom: 6px; }
+        .question-review .qr-a { color: var(--color-muted); margin-top: 4px; }
+        .question-review .qr-e { color: #C9D2E8; font-size: 12.5px; margin-top: 6px; line-height: 1.4; }
+        .question-review .qr-status { font-weight: 700; }
+        .qr-status.correct { color: var(--color-correct); }
+        .qr-status.wrong { color: var(--color-wrong); }
+        .qr-answer { color: var(--color-primary); font-weight: 700; }
+
+        .chart-container {
+            width: min(80%, 500px);
+            height: clamp(180px, 30vh, 280px);
+            margin: 0 auto;
+        }
+
+        .tag-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: var(--color-primary);
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+        .nav-controls {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 14px; min-width: 120px; text-align: center; }
+
+        .gabarito-btn {
+            padding: 10px 24px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .gabarito-btn:hover { border-color: var(--color-primary); background: rgba(255,153,0,0.15); }
+        .gabarito-box {
+            width: 100%;
+            max-height: 340px;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .gabarito-box.show { display: flex; }
+
+        @media (max-width: 768px) {
+            .slide { padding: 28px 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .slide { padding: 20px 14px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .option { padding: 10px 14px; }
+        }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- ========================= SLIDE 1: CAPA ========================= -->
+<div class="slide active">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(40px, 8vw, 80px); margin-bottom: 8px;">🧠</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Simulado AWS AI Practitioner</h1>
+        <p style="font-size: clamp(18px, 2.5vw, 28px); color: var(--color-secondary); animation-delay: 0.2s;">AWS Certified AI Practitioner — AIF-C01</p>
+        <p style="color: var(--color-muted); font-size: clamp(14px, 1.6vw, 20px); animation-delay: 0.3s;">30 questões · 5 domínios · Aprovação ≥ 70%</p>
+        <div style="margin-top: 16px; animation-delay: 0.4s;">
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA/ML (6)</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI (7)</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de FM (9)</span>
+            <span class="domain-tag domain-responsavel">IA Responsável (4)</span>
+            <span class="domain-tag domain-seguranca">Segurança e Governança (4)</span>
+        </div>
+        <p style="color: var(--color-muted); font-size: 14px; margin-top: 24px; animation-delay: 0.5s;">Use ← → ou clique para navegar · Selecione a alternativa e clique em "Verificar"</p>
+    </div>
+</div>
+
+<!-- ========================= SLIDE 2: INSTRUÇÕES ========================= -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📋 Instruções</h2>
+        <div style="text-align: left; font-size: clamp(14px, 1.4vw, 18px); display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+            <p>✅ <strong>30 questões</strong> no estilo da prova AIF-C01, com a mesma distribuição de pesos da certificação real</p>
+            <p>✅ <strong>5 domínios:</strong> Fundamentos de IA/ML (6) · Fundamentos de GenAI (7) · Aplicações de Foundation Models (9) · IA Responsável (4) · Segurança e Governança (4)</p>
+            <p>✅ Questões com <strong>"Marque as 2 opções"</strong> exigem selecionar duas alternativas — como na prova real</p>
+            <p>✅ Clique na(s) alternativa(s) e depois em <strong>"Verificar"</strong> para ver a explicação</p>
+            <p>✅ Use as setas do teclado ← → ou as setas da navegação</p>
+            <p>✅ Ao final, veja seu <strong>desempenho por domínio</strong> com gráfico radar, revisão e gabarito completo</p>
+            <p style="color: var(--color-muted);">⏱ Nota de corte da prova real: <strong>700/1000</strong> (70%) · Duração oficial: 90 min (65 questões) · Tempo sugerido para o simulado: 35-40 min</p>
+        </div>
+    </div>
+</div>
+
+<!-- ============ DOMÍNIO 1: FUNDAMENTOS DE IA E ML (Q1-Q6) ============ -->
+
+<!-- Q1 -->
+<div class="slide" data-q="1" data-answer="C" data-explain="A hierarquia correta é: IA (campo amplo) ⊃ ML ⊃ Deep Learning ⊃ GenAI. GenAI é uma categoria do deep learning que gera conteúdo novo. Agentic AI é IA que age de forma autônoma, não o guarda-chuva geral.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 1</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA e ML</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual das opções descreve corretamente a hierarquia entre os conceitos de IA, Machine Learning (ML), Deep Learning (DL) e IA Generativa (GenAI)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> GenAI ⊃ Deep Learning ⊃ ML ⊃ IA</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> IA e ML são o mesmo conceito; Deep Learning é um tipo de GenAI</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> IA ⊃ ML ⊃ Deep Learning ⊃ GenAI</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> ML ⊃ IA ⊃ GenAI ⊃ Deep Learning</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q2 -->
+<div class="slide" data-q="2" data-answer="B" data-explain="Aprendizado supervisionado usa dados rotulados (entrada→saída conhecida), como classificação e regressão. Não supervisionado descobre padrões sem rótulos (clustering). Reinforcement learning aprende por recompensas.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 2</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA e ML</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa tem um dataset histórico com e-mails já classificados como "spam" ou "não spam" e quer treinar um modelo que aprenda a classificar novos e-mails. Qual tipo de aprendizado de máquina se aplica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Não supervisionado</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Supervisionado (classificação)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Reinforcement learning</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Deep learning sem rótulos</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q3 -->
+<div class="slide" data-q="3" data-answer="A" data-explain="Inferência em tempo real exige resposta imediata (baixa latência, online, síncrona). Batch processa lotes de dados sem exigir resposta imediata (agendada).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 3</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA e ML</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um chatbot de atendimento precisa classificar a intenção do usuário e devolver uma resposta em milissegundos, enquanto a conversa está acontecendo. Qual tipo de inferência é o mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Inferência em tempo real (online)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Inferência em batch (lote)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Inferência assíncrona agendada para a noite</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Não é possível usar ML em chatbots</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q4 -->
+<div class="slide" data-q="4" data-answer="B" data-explain="Precision mede, das predições positivas do modelo, quantas eram realmente positivas — ideal quando falsos positivos são caros. Recall mede o quanto do que era positivo o modelo capturou (falsos negativos).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 4</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA e ML</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um modelo de detecção de fraude bloqueia transações suspeitas. Como bloquear uma transação legítima (falso positivo) gera atrito e prejuízo ao cliente, a equipe quer minimizar falsos positivos. Qual métrica deve priorizar?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Recall</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Precision</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Latência de treino</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Número de features</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q5 -->
+<div class="slide" data-q="5" data-answer="C" data-explain="Para predição determinística sobre dados estruturados/tabulares, com exigência de explicabilidade e restrição regulatória, o ML tradicional (SageMaker) é mais adequado que um FM. FM é melhor para geração de conteúdo e linguagem natural.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 5</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA e ML</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Um banco precisa prever o risco de inadimplência usando dados tabulares de clientes. A regulamentação exige explicabilidade do modelo e predição determinística. Qual abordagem é a mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Foundation Model multimodal via Amazon Bedrock</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Prompt engineering em um LLM</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> ML tradicional (ex.: SageMaker) sobre os dados tabulares</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Um modelo de difusão para gerar dados sintéticos</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q6 -->
+<div class="slide" data-q="6" data-answer="A,D" data-multi="true" data-explain="MLOps inclui monitoramento de modelo em produção e retreino (processos repetíveis, escala). Métricas de negócio como ROI avaliam o valor. Treinar do zero para tarefas simples e escrever regras manuais em vez de ML vão contra as boas práticas.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 6</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA e ML</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções que representam práticas corretas dentro do ciclo de vida de ML (MLOps) na AWS.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Monitorar o modelo em produção para detectar degradação/drift e programar retreino</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Implantar e nunca mais revisar o modelo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Treinar o modelo do zero sempre que os dados mudarem levemente</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Avaliar o modelo também por métricas de negócio, como ROI e custo por usuário</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ============ DOMÍNIO 2: FUNDAMENTOS DE GENAI (Q7-Q13) ============ -->
+
+<!-- Q7 -->
+<div class="slide" data-q="7" data-answer="B" data-explain="Token é a unidade mínima de texto processada por um LLM (palavra, parte de palavra ou caractere). O custo de inferência é cobrado por tokens de entrada + tokens de saída.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 7</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Em LLMs, o que é um "token" e como ele afeta o custo de uso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> É a quantidade de parâmetros do modelo; custo é fixo por chamada</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> É a unidade mínima de texto processada; o custo depende dos tokens de entrada e saída</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> É o cache de prompts; só há custo ao gerar imagens</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> É o número de camadas da rede neural; maior = mais barato</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q8 -->
+<div class="slide" data-q="8" data-answer="A" data-explain="Alucinação é a geração de conteúdo plausível mas factualmente incorreto/inventado — a limitação mais clássica de LLMs. Não determinismo é outro problema, mas é a saída variar entre chamadas.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 8</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um assistente de IA respondeu a uma pergunta sobre um evento histórico com um relato detalhado, mas os nomes e datas estavam inventados. Qual limitação da GenAI é responsável por isso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Alucinação (hallucination)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Não determinismo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Overfitting dos dados de treino</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Latência de rede</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q9 -->
+<div class="slide" data-q="9" data-answer="A,D" data-multi="true" data-explain="LLMs não são determinísticos (mesma entrada pode gerar saídas diferentes) e têm interpretabilidade limitada (difícil explicar o porquê). Imprecisão e alucinação também são limitações. Não existe 'memória permanente' ou 'entendimento real' — essas são capacidades, não garantias.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 9</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções que representam limitações reais dos modelos de IA generativa.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Não determinismo: a mesma entrada pode produzir saídas diferentes entre chamadas</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Interpretabilidade total: o modelo sempre explica exatamente por que respondeu</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Precisão garantida em fatos, números e citações</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Interpretabilidade limitada: difícil explicar o raciocínio por trás da resposta</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q10 -->
+<div class="slide" data-q="10" data-answer="B" data-explain="Embedding é um vetor numérico que representa o significado/semântica de um texto, permitindo busca por similaridade em bancos vetoriais (vector databases).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 10</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">O que é um "embedding" no contexto de IA generativa?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Um filtro que remove conteúdo tóxico do prompt</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Um vetor numérico que representa o significado semântico de um texto</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A janela de contexto máxima do modelo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O número de parâmetros treináveis do modelo</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q11 -->
+<div class="slide" data-q="11" data-answer="A" data-explain="Temperature controla a aleatoriedade: valores baixos (ex.: 0) tornam a saída mais determinística e focada (ideal para extração/precisão); valores altos (ex.: 1) tornam a saída mais criativa e variada.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 11</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma aplicação precisa extrair dados estruturados de textos com o mínimo de variação possível nas respostas. Como deve ser configurado o parâmetro temperature?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Baixo (próximo de 0) — saída mais determinística e focada</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Alto (próximo de 1) — saída mais criativa</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Temperature não afeta o determinismo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Configurar top-k em vez de temperature</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q12 -->
+<div class="slide" data-q="12" data-answer="C" data-explain="Context window é a quantidade máxima de tokens que o modelo considera em uma entrada. Excedê-la requer truncar, resumir ou usar técnicas de contexto (ex.: RAG com trechos relevantes).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 12</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa quer enviar ao modelo um manual de 500 páginas inteiro para que ele responda perguntas. O que limita essa abordagem?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> O número de camadas do transformer</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> O tipo de embedding usado</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A janela de contexto (context window) máxima de tokens do modelo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> A velocidade da rede (a largura de banda sempre resolve)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q13 -->
+<div class="slide" data-q="13" data-answer="B" data-explain="Modelo multimodal processa mais de um tipo de entrada (texto, imagem, áudio, vídeo). Modelo de difusão gera imagens; LLM processa texto; um modelo de embedding gera vetores.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 13</span>
+            <span class="domain-tag domain-genai">Fundamentos de GenAI</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual característica de um foundation model permite processar, em uma mesma tarefa, texto, imagem e áudio como entrada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Ser um modelo de difusão</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Ser multimodal</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Ter alta temperatura configurada</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Ter sido treinado com RLHF</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ============ DOMÍNIO 3: APLICAÇÕES DE FOUNDATION MODELS (Q14-Q22) ============ -->
+
+<!-- Q14 -->
+<div class="slide" data-q="14" data-answer="B" data-explain="RAG (Retrieval Augmented Generation) combina o FM com recuperação de dados externos: o sistema busca os trechos relevantes (embeddings em vector database) e injeta no prompt. O modelo NÃO é retreinado. A implementação AWS é Amazon Bedrock Knowledge Bases.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 14</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma empresa tem milhares de PDFs com políticas internas e quer que um chatbot responda perguntas com base nesses documentos, citando a fonte, sem retreinar o modelo. Qual abordagem atende ao requisito?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fine-tuning do FM usando os PDFs como dados rotulados</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> RAG com Amazon Bedrock Knowledge Bases + vector database</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Treinar um modelo novo com Amazon SageMaker</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Aumentar a temperature para respostas mais detalhadas</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q15 -->
+<div class="slide" data-q="15" data-answer="B" data-explain="Quando os dados mudam com frequência (catálogos, preços, estoque, políticas), RAG é a escolha certa: o contexto é recuperado na hora da consulta, sem custo de retreino. Fine-tuning memorizaria um catálogo que fica desatualizado.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 15</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">O catálogo de produtos de um e-commerce muda diariamente (preços e estoque). O assistente de IA precisa refletir os dados atuais sempre que o cliente pergunta. Qual abordagem é a mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fine-tuning para memorizar o catálogo</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> RAG, porque os dados mudam com frequência e não há custo de retreino</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Retreinar o modelo inteiro todas as noites</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Continuous pre-training com dados não rotulados</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q16 -->
+<div class="slide" data-q="16" data-answer="B" data-explain="Few-shot: instrução + alguns exemplos de saída desejada no prompt, para guiar formato e tom sem alterar o modelo. Zero-shot é instrução única sem exemplos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 16</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma pessoa inclui no prompt a instrução seguida de 3 exemplos de respostas no formato desejado, para melhorar a aderência do modelo ao tom e ao formato. Qual técnica de prompt engineering ela está usando?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Zero-shot</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Few-shot</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Negative prompt</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Distillation</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q17 -->
+<div class="slide" data-q="17" data-answer="B" data-explain="Chain-of-thought (CoT) pede que o modelo raciocine passo a passo antes da resposta final, o que reduz erros em tarefas de raciocínio e matemática. Few-shot fornece exemplos; temperature controla aleatoriedade.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 17</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Para reduzir erros em problemas de raciocínio, um analista instrui o modelo a explicar o passo a passo do raciocínio antes de apresentar a resposta final. Qual técnica de prompt engineering é essa?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Few-shot</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Chain-of-thought (CoT)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Negative prompt</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Prompt caching</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q18 -->
+<div class="slide" data-q="18" data-answer="C" data-explain="Amazon Bedrock Guardrails filtra conteúdo tóxico/ofensivo e bloqueia PII nas entradas e saídas do FM, aplicando políticas de segurança. Clarify mede viés; Macie detecta dados sensíveis em S3; Config monitora conformidade.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 18</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um chatbot corporativo está devolvendo conteúdo ofensivo e expondo PII dos usuários nas respostas. A equipe quer bloquear essas saídas na origem, aplicando políticas configuráveis. Qual ferramenta da AWS atende?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Amazon SageMaker Clarify</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Amazon Macie</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon Bedrock Guardrails</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AWS Config</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q19 -->
+<div class="slide" data-q="19" data-answer="B" data-explain="Amazon Bedrock é o serviço gerenciado de foundation models: você escolhe um FM pronto (Claude, Nova, Llama, etc.) e chama via API, sem gerenciar infraestrutura. SageMaker é para treinar/gerenciar modelos próprios.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 19</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma startup precisa usar um LLM pronto (foundation model) via API o mais rápido possível, sem provisionar servidores nem gerenciar infraestrutura. Qual serviço é o mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Amazon SageMaker para treinar um modelo do zero</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Amazon Bedrock</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon EC2 com GPUs próprias</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AWS Lambda para hospedar o LLM</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q20 -->
+<div class="slide" data-q="20" data-answer="C" data-explain="Fine-tuning ajusta os pesos do modelo com dados rotulados da tarefa — ideal para especializar tom, formato e domínio (ex.: e-mails no tom da marca). RAG adiciona contexto mas não muda o comportamento/tom do modelo.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 20</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa quer que o FM escreva e-mails sempre no tom da marca, em um formato padronizado, mesmo em prompts sem exemplos. Existem dados rotulados com os e-mails desejados. Qual abordagem é a mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> RAG com base de conhecimento</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Apenas aumentar o top-k</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Fine-tuning com os dados rotulados</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Reduzir a janela de contexto</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q21 -->
+<div class="slide" data-q="21" data-answer="B" data-explain="Para busca semântica, os embeddings são armazenados e pesquisados por similaridade em um vector database. No escopo da prova: Amazon OpenSearch Service, Aurora, Neptune e RDS for PostgreSQL. S3 não faz busca por similaridade.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 21</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma aplicação de RAG gera embeddings dos documentos da empresa e precisa armazená-los para busca por similaridade semântica na hora da consulta. Qual opção de armazenamento atende?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Amazon S3 (bucket padrão)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Amazon OpenSearch Service (vector search)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> AWS Lambda</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Amazon CloudFront</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q22 -->
+<div class="slide" data-q="22" data-answer="A,C" data-multi="true" data-explain="RAG injeta contexto recuperado (embeddings → trechos relevantes) no prompt na hora da consulta e reduz alucinação ao fundamentar respostas em fontes. Ele NÃO ajusta pesos e não exige retreino.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 22</span>
+            <span class="domain-tag domain-aplicacoes">Aplicações de Foundation Models</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções que descrevem corretamente o funcionamento do RAG (Retrieval Augmented Generation) na AWS.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Recupera trechos relevantes e os injeta como contexto no prompt na hora da consulta</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Ajusta os pesos do modelo para memorizar os documentos</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Reduz alucinação ao fundamentar as respostas em fontes recuperadas</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Exige treinar um novo modelo a cada atualização dos documentos</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ============ DOMÍNIO 4: DIRETRIZES PARA IA RESPONSÁVEL (Q23-Q26) ============ -->
+
+<!-- Q23 -->
+<div class="slide" data-q="23" data-answer="B" data-explain="Amazon SageMaker Clarify detecta e mede viés em dados e modelos e oferece explicabilidade (SHAP). Model Monitor monitora drift em produção; Guardrails filtra conteúdo; A2I faz revisão humana.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 23</span>
+            <span class="domain-tag domain-responsavel">IA Responsável</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual ferramenta da AWS detecta e mede viés em datasets e modelos de ML, além de fornecer explicabilidade (ex.: atributos SHAP)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Amazon SageMaker Model Monitor</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Amazon SageMaker Clarify</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon Bedrock Guardrails</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Amazon Augmented AI (A2I)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q24 -->
+<div class="slide" data-q="24" data-answer="A" data-explain="Amazon Augmented AI (A2I) cria fluxos de revisão humana (human-in-the-loop) para predições de baixa confiança — ideal para decisões de alto risco. Rekognition analisa imagens; Comprehend processa texto.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 24</span>
+            <span class="domain-tag domain-responsavel">IA Responsável</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma seguradora usa um modelo para aprovar sinistros, mas exige que predições com baixa confiança sejam revisadas por um humano antes da decisão final. Qual serviço implementa esse fluxo?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Amazon Augmented AI (A2I)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Amazon Rekognition</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon SageMaker Clarify</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Amazon Comprehend</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q25 -->
+<div class="slide" data-q="25" data-answer="A,C" data-multi="true" data-explain="Fairness é o tratamento justo entre grupos demográficos e Veracity é a busca por saídas verdadeiras/confiáveis (mitigação de alucinação) — ambas características da IA responsável. Ignorar viés e maximizar tokens são anti-práticas.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 25</span>
+            <span class="domain-tag domain-responsavel">IA Responsável</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções que são características da IA responsável conforme definido pela AWS.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fairness — tratamento justo e sem viés injusto entre grupos demográficos</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Maximizar a quantidade de tokens gerados por chamada</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Veracity — saídas verdadeiras e confiáveis, mitigando alucinação</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Ignorar o viés presente nos dados históricos de treino</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q26 -->
+<div class="slide" data-q="26" data-answer="B" data-explain="SageMaker Clarify detecta/mede o viés; o passo seguinte é corrigir a origem: rever dados de treino, rotulagem e representatividade. Guardrails filtra conteúdo, não mede viés; temperatura não corrige viés.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 26</span>
+            <span class="domain-tag domain-responsavel">IA Responsável</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Um modelo de triagem de currículos rejeita desproporcionalmente candidatos de um grupo, por causa de viés nos dados históricos. Qual é a ação mais adequada para mitigar o problema?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Aplicar Amazon Bedrock Guardrails no modelo para corrigir o viés</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Usar SageMaker Clarify para detectar/medir o viés e revisar dados e rotulagem</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Aumentar a temperature para variar as decisões</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Migrar o modelo para Amazon Personalize</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ============ DOMÍNIO 5: SEGURANÇA, CONFORMIDADE E GOVERNANÇA (Q27-Q30) ============ -->
+
+<!-- Q27 -->
+<div class="slide" data-q="27" data-answer="A" data-explain="Amazon Macie usa ML para detectar e alertar sobre dados sensíveis (PII) em buckets S3. KMS gerencia chaves de criptografia; Inspector varre vulnerabilidades; Config monitora configurações.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 27</span>
+            <span class="domain-tag domain-seguranca">Segurança e Governança</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma empresa precisa descobrir automaticamente se há dados sensíveis (ex.: PII) em buckets S3 que serão usados como dataset de treino. Qual serviço detecta isso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Amazon Macie</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> AWS KMS</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon Inspector</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AWS Config</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q28 -->
+<div class="slide" data-q="28" data-answer="B" data-explain="No modelo de responsabilidade compartilhada, a AWS protege a segurança DA nuvem (infra). O cliente é responsável pela segurança NA nuvem: dados, prompts, acesso e permissões (IAM) das soluções de IA.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 28</span>
+            <span class="domain-tag domain-seguranca">Segurança e Governança</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Em uma solução de IA que usa Amazon Bedrock, quem é responsável por proteger os prompts, os dados do cliente e as permissões de acesso (IAM) aplicadas aos modelos?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> A AWS</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> O cliente</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> O fornecedor do foundation model</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O comitê de governança da AWS</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q29 -->
+<div class="slide" data-q="29" data-answer="A" data-explain="AWS CloudTrail registra chamadas de API (quem, o quê, quando), essencial para trilha de auditoria. Artifact fornece relatórios de conformidade; Inspector varre vulnerabilidades; Trusted Advisor dá recomendações.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 29</span>
+            <span class="domain-tag domain-seguranca">Segurança e Governança</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Para fins de auditoria, uma empresa precisa registrar quem chamou quais APIs de IA (ex.: invocação de modelos no Bedrock) e quando. Qual serviço fornece essa trilha?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> AWS CloudTrail</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> AWS Artifact</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Amazon Inspector</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AWS Trusted Advisor</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q30 -->
+<div class="slide" data-q="30" data-answer="B,C" data-multi="true" data-explain="Segurança na nuvem para IA: aplicar menor privilégio com IAM e criptografar dados em repouso com KMS. Enviar dados sensíveis desnecessariamente e desativar guardrails são anti-práticas de segurança.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 30</span>
+            <span class="domain-tag domain-seguranca">Segurança e Governança</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções que são boas práticas de segurança ao usar foundation models na AWS.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Enviar dados sensíveis do cliente ao modelo mesmo sem necessidade, para melhorar as respostas</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Aplicar o princípio do menor privilégio com AWS IAM (roles e policies)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Criptografar dados em repouso com AWS KMS e proteger o trânsito com TLS</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Desativar guardrails para permitir respostas mais criativas</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= RESULTADOS ========================= -->
+<div class="slide" id="results-slide">
+    <div class="slide-content" style="gap: 10px; overflow-y: auto; max-height: 100%; padding: 10px 0;">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📊 Resultado Final</h2>
+
+        <div class="stats-grid" id="resultsStats"></div>
+
+        <div style="width: 100%; margin-top: 4px;">
+            <p style="color: var(--color-muted); font-size: 13px; margin-bottom: 4px;">Pontuação geral (aprovação ≥ 70%)</p>
+            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+        </div>
+
+        <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span id="scoreText" style="font-weight: 700; font-size: clamp(18px, 2.5vw, 28px);"></span>
+                <span id="statusText" style="font-weight: 600;"></span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+
+        <div style="width: 100%; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <button class="gabarito-btn no-nav" onclick="toggleGabarito()">📝 Mostrar Gabarito Final</button>
+        </div>
+        <div class="gabarito-box" id="gabaritoBox"></div>
+
+        <div id="reviewList" style="width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 4px;"></div>
+    </div>
+</div>
+
+</div><!-- /.slide-deck -->
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">33</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+const answers = {};
+const selections = {};
+const feedbacks = {};
+
+document.querySelectorAll('.slide[data-q]').forEach(s => {
+    const q = s.dataset.q;
+    answers[q] = s.dataset.answer;
+});
+
+function selectOption(el) {
+    const slide = el.closest('.slide');
+    const multi = slide.dataset.multi === 'true';
+    const container = slide.querySelector('.options');
+
+    if (multi) {
+        el.classList.toggle('selected');
+    } else {
+        container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+    const selected = slide.querySelectorAll('.option.selected');
+    slide.querySelector('.check-btn').disabled = selected.length === 0;
+}
+
+function checkAnswer(btn) {
+    const slide = btn.closest('.slide');
+    const q = slide.dataset.q;
+    const multi = slide.dataset.multi === 'true';
+    const selected = slide.querySelectorAll('.option.selected');
+    if (!selected.length) return;
+
+    const correctSet = answers[q].split(',').map(l => l.trim()).sort();
+    const chosenSet = Array.from(selected).map(o => o.dataset.opt).sort();
+    const correct = correctSet.join(', ');
+    const chosen = chosenSet.join(', ');
+    const feedback = slide.querySelector('.feedback');
+    const options = slide.querySelectorAll('.option');
+    const explain = slide.dataset.explain || '';
+
+    options.forEach(o => {
+        o.style.cursor = 'default';
+        o.onclick = null;
+    });
+
+    const ok = chosen === correctSet.join(',');
+    correctSet.forEach(l => {
+        options.forEach(o => { if (o.dataset.opt === l) o.classList.add('correct'); });
+    });
+    if (!ok) {
+        selected.forEach(o => {
+            if (!correctSet.includes(o.dataset.opt)) o.classList.add('wrong');
+        });
+    }
+
+    if (ok) {
+        feedback.className = 'feedback show correct';
+        feedback.innerHTML = '<strong>✅ Correto!</strong><span class="explain">' + explain + '</span>';
+        selections[q] = true;
+    } else {
+        feedback.className = 'feedback show wrong';
+        feedback.innerHTML = '<strong>❌ Incorreto. Resposta(s) correta(s): ' + correct + '.</strong><span class="explain">' + explain + '</span>';
+        selections[q] = false;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '✓ Verificado';
+    feedbacks[q] = true;
+}
+
+function nextSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx < slides.length - 1) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx + 1].classList.add('active');
+        updateCounter(currentIdx + 2);
+        if (slides[currentIdx + 1].id === 'results-slide') buildResults();
+    }
+}
+
+function prevSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx > 0) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx - 1].classList.add('active');
+        updateCounter(currentIdx);
+    }
+}
+
+function updateCounter(n) {
+    const slides = document.querySelectorAll('.slide');
+    const active = slides[n - 1];
+    const qNum = active ? active.dataset.q : null;
+    document.getElementById('current').textContent = qNum ? ('Questão ' + qNum + ' de 30') : n;
+    const total = slides.length;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.option') && !e.target.closest('.check-btn') && !e.target.closest('.no-nav')) nextSlide();
+});
+
+function toggleGabarito() {
+    const box = document.getElementById('gabaritoBox');
+    box.classList.toggle('show');
+    if (box.classList.contains('show') && !box.dataset.built) {
+        buildGabarito();
+        box.dataset.built = '1';
+    }
+}
+
+function buildGabarito() {
+    const domRanges = {
+        'Fundamentos de IA/ML': [1, 6],
+        'Fundamentos de GenAI': [7, 13],
+        'Aplicações de FM': [14, 22],
+        'IA Responsável': [23, 26],
+        'Segurança e Governança': [27, 30]
+    };
+    const qToDom = {};
+    Object.entries(domRanges).forEach(([name, r]) => {
+        for (let q = r[0]; q <= r[1]; q++) qToDom[q] = name;
+    });
+
+    let html = '<p style="color: var(--color-muted); font-size: 13px; text-align: left;">Gabarito completo — resposta correta e explicação de cada questão:</p>';
+    [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30].forEach(q => {
+        const slide = document.querySelector('.slide[data-q="' + q + '"]');
+        if (!slide) return;
+        const ans = slide.dataset.answer;
+        const exp = slide.dataset.explain || '';
+        html += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} (${qToDom[q]}): <span class="qr-answer">Resposta: ${ans}</span></div>
+                <div class="qr-e">${exp}</div>
+            </div>
+        `;
+    });
+    document.getElementById('gabaritoBox').innerHTML = html;
+}
+
+function buildResults() {
+    const allQ = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30];
+    const total = Object.keys(selections).length;
+    const correct = Object.values(selections).filter(v => v === true).length;
+    const wrong = total - correct;
+    const unanswered = allQ.length - total;
+    const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+    const passed = pct >= 70;
+
+    document.getElementById('resultsStats').innerHTML = `
+        <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">Respondidas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #4CAF50; background: none; color: #4CAF50;">${correct}</div><div class="stat-label">Corretas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #F44336; background: none; color: #F44336;">${wrong}</div><div class="stat-label">Incorretas</div></div>
+        <div class="stat-card"><div class="stat-number">${pct}%</div><div class="stat-label">Aproveitamento</div></div>
+    `;
+
+    document.getElementById('scoreFill').style.width = pct + '%';
+    document.getElementById('scoreText').innerHTML = passed ? '🎉 Aprovado!' : '📚 Precisa estudar mais';
+    document.getElementById('statusText').innerHTML = passed
+        ? '<span style="color: #4CAF50;">✓ Acima de 70% — pronto para a AIF-C01!</span>'
+        : '<span style="color: #F44336;">✗ Abaixo de 70% — revise os domínios com desempenho baixo (nota de corte real: 700/1000)</span>';
+
+    const domRanges = {
+        'Fundamentos de IA/ML': [1, 6],
+        'Fundamentos de GenAI': [7, 13],
+        'Aplicações de FM': [14, 22],
+        'IA Responsável': [23, 26],
+        'Segurança e Governança': [27, 30]
+    };
+    const qToDom = {};
+    Object.entries(domRanges).forEach(([name, r]) => {
+        for (let q = r[0]; q <= r[1]; q++) qToDom[q] = name;
+    });
+
+    function domStats(list) {
+        const corretas = list.filter(q => selections[q] === true).length;
+        const totalDom = list.filter(q => selections[q] !== undefined).length;
+        return totalDom > 0 ? Math.round(corretas / totalDom * 100) : 0;
+    }
+
+    if (window.resultChart) window.resultChart.destroy();
+    window.resultChart = new Chart(document.getElementById('resultChart'), {
+        type: 'radar',
+        data: {
+            labels: Object.keys(domRanges),
+            datasets: [{
+                label: 'Aproveitamento (%)',
+                data: Object.entries(domRanges).map(([name, r]) => domStats([...Array(r[1] - r[0] + 1).keys()].map(i => i + r[0]))),
+                backgroundColor: 'rgba(255,153,0,0.15)',
+                borderColor: '#FF9900',
+                borderWidth: 2,
+                pointBackgroundColor: ['#C7A8FF', '#5CC6E8', '#FFB347', '#81C784', '#FF6B5E'],
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    ticks: { color: '#8B95B0', backdropColor: 'transparent' },
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    pointLabels: { color: '#E8EAF0', font: { size: 11 } }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    let reviewHtml = '';
+    allQ.forEach(q => {
+        if (selections[q] === undefined) return;
+        const status = selections[q] ? '✅' : '❌';
+        const statusClass = selections[q] ? 'correct' : 'wrong';
+        const ans = answers[q];
+        const exp = document.querySelector('.slide[data-q="' + q + '"]').dataset.explain || '';
+        reviewHtml += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} (${qToDom[q]}): <span class="qr-status ${statusClass}">${status} ${selections[q] ? 'Correta' : 'Incorreta'}</span></div>
+                <div class="qr-a">Resposta correta: <span class="qr-answer">${ans}</span></div>
+                <div class="qr-e">${exp}</div>
+            </div>
+        `;
+    });
+    document.getElementById('reviewList').innerHTML = reviewHtml;
+}
+
+// Initialize
+let totalSlides = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = totalSlides;
+document.getElementById('progressBar').style.width = (1 / totalSlides * 100) + '%';
+</script>
+</body>
+</html>

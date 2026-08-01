@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Google Cloud Generative AI Leader — 25 Questões</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #4285F4;
+            --color-secondary: #34A853;
+            --color-accent: #FBBC05;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-wrong: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #4285F4, #34A853);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: var(--typography-font-body);
+            overflow: hidden;
+        }
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+            }
+        }
+        .slide {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 48px 56px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s;
+            background: var(--color-background);
+            overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content {
+            width: 100%;
+            max-width: 960px;
+            max-height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+        }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(20px, 3vw, 36px); }
+        .slide-title {
+            font-size: clamp(32px, 5vw, 64px);
+            background: var(--primitive-gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+        .slide-sub {
+            font-size: clamp(16px, 2vw, 24px);
+            color: var(--color-muted);
+        }
+        .question-number {
+            display: inline-block;
+            background: var(--primitive-gradient-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            -webkit-text-fill-color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .question-text {
+            font-size: clamp(16px, 2vw, 24px);
+            font-weight: 600;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            margin-top: 4px;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: clamp(14px, 1.4vw, 18px);
+            line-height: 1.3;
+        }
+        .option:hover { border-color: var(--color-primary); background: #17243B; }
+        .option.selected { border-color: var(--color-primary); background: #17243B; }
+        .option .letter {
+            flex-shrink: 0;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .option.selected .letter { background: var(--color-primary); }
+        .option.correct { border-color: var(--color-correct); background: rgba(76,175,80,0.12); }
+        .option.correct .letter { background: var(--color-correct); }
+        .option.wrong { border-color: var(--color-wrong); background: rgba(244,67,54,0.12); }
+        .option.wrong .letter { background: var(--color-wrong); }
+        .feedback {
+            margin-top: 8px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: clamp(13px, 1.2vw, 16px);
+            text-align: left;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.correct { background: rgba(76,175,80,0.15); border-left: 4px solid var(--color-correct); }
+        .feedback.wrong { background: rgba(244,67,54,0.15); border-left: 4px solid var(--color-wrong); }
+        .feedback .explain { display: block; margin-top: 6px; color: var(--color-muted); font-size: 0.92em; }
+        .check-btn {
+            align-self: flex-start;
+            padding: 10px 24px;
+            background: var(--color-primary);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .check-btn:hover { background: #669DF6; color: #0B0E14; }
+        .check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .domain-tag {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .domain-fundamentos { background: rgba(66,133,244,0.2); color: #8AB4F8; }
+        .domain-ofertas { background: rgba(52,168,83,0.2); color: #7BC99C; }
+        .domain-tecnicas { background: rgba(251,188,5,0.2); color: #FCCF5F; }
+        .domain-estrategia { background: rgba(234,67,53,0.2); color: #F28B82; }
+
+        .tag-difficulty {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .diff-easy { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .diff-med { background: rgba(255,193,7,0.2); color: #FFC107; }
+        .diff-hard { background: rgba(244,67,54,0.2); color: var(--color-wrong); }
+        .multi-hint {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(251,188,5,0.2);
+            color: var(--color-accent);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .stat-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number { font-size: clamp(28px, 4vw, 52px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: var(--color-muted); font-size: clamp(11px, 1vw, 14px); margin-top: 4px; }
+        .score-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--color-card);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+            background: var(--primitive-gradient-primary);
+        }
+
+        .question-review {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+        .question-review .qr-q { font-weight: 600; margin-bottom: 6px; }
+        .question-review .qr-a { color: var(--color-muted); margin-top: 4px; }
+        .question-review .qr-e { color: #C9D2E8; font-size: 12.5px; margin-top: 6px; line-height: 1.4; }
+        .question-review .qr-status { font-weight: 700; }
+        .qr-status.correct { color: var(--color-correct); }
+        .qr-status.wrong { color: var(--color-wrong); }
+        .qr-answer { color: var(--color-primary); font-weight: 700; }
+
+        .chart-container {
+            width: min(80%, 500px);
+            height: clamp(180px, 30vh, 280px);
+            margin: 0 auto;
+        }
+
+        .tag-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: var(--color-primary);
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+        .nav-controls {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 14px; min-width: 120px; text-align: center; }
+
+        .gabarito-btn {
+            padding: 10px 24px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .gabarito-btn:hover { border-color: var(--color-primary); background: rgba(66,133,244,0.15); }
+        .gabarito-box {
+            width: 100%;
+            max-height: 340px;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .gabarito-box.show { display: flex; }
+
+        @media (max-width: 768px) {
+            .slide { padding: 28px 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .slide { padding: 20px 14px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .option { padding: 10px 14px; }
+        }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- ========================= SLIDE 1: CAPA ========================= -->
+<div class="slide active">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(40px, 8vw, 80px); margin-bottom: 8px;">🤖</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Simulado Google Cloud Generative AI Leader</h1>
+        <p style="font-size: clamp(18px, 2.5vw, 28px); color: var(--color-secondary); animation-delay: 0.2s;">Google Cloud Certified — Generative AI Leader</p>
+        <p style="color: var(--color-muted); font-size: clamp(14px, 1.6vw, 20px); animation-delay: 0.3s;">25 questões · 4 domínios · Aprovação ≥ 70%</p>
+        <div style="margin-top: 16px; animation-delay: 0.4s;">
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa (7)</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud (9)</span>
+            <span class="domain-tag domain-tecnicas">Técnicas para Melhorar a Saída (5)</span>
+            <span class="domain-tag domain-estrategia">Estratégia de Negócio (4)</span>
+        </div>
+        <p style="color: var(--color-muted); font-size: 14px; margin-top: 24px; animation-delay: 0.5s;">Use ← → ou clique para navegar · Selecione a alternativa e clique em "Verificar"</p>
+    </div>
+</div>
+
+<!-- ========================= SLIDE 2: INSTRUÇÕES ========================= -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📋 Instruções</h2>
+        <div style="text-align: left; font-size: clamp(14px, 1.4vw, 18px); display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+            <p>✅ <strong>25 questões</strong> no estilo da prova Generative AI Leader, com pesos próximos aos da certificação real</p>
+            <p>✅ <strong>4 domínios:</strong> Fundamentos de IA Generativa (~30%) · Ofertas do Google Cloud (~35%) · Técnicas para Melhorar a Saída (~20%) · Estratégia de Negócio (~15%)</p>
+            <p>✅ Questões com <strong>"Marque as 2 opções"</strong> exigem selecionar duas alternativas — como na prova real</p>
+            <p>✅ Clique na(s) alternativa(s) e depois em <strong>"Verificar"</strong> para ver a explicação</p>
+            <p>✅ Use as setas do teclado ← → ou as setas da navegação</p>
+            <p>✅ Ao final, veja seu <strong>desempenho por domínio</strong> com gráfico radar, revisão e gabarito completo</p>
+            <p style="color: var(--color-muted);">⏱ Prova real: 90 min · 50–60 questões · nota de corte não divulgada (convenção ~70%) · US$ 99 · sem código · tempo sugerido para o simulado: 25–35 min</p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 1: FUNDAMENTOS DE IA GENERATIVA (Q1-Q7) ========================= -->
+
+<!-- Q1 -->
+<div class="slide" data-q="1" data-answer="A" data-explain="LLM é um SUBSET de foundation model (especializado em texto). Foundation models também cobrem imagem, vídeo e áudio — o LLM é apenas a categoria de texto.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 1</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual afirmação descreve corretamente a relação entre Large Language Models (LLMs) e foundation models?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> LLMs são um subconjunto de foundation models especializado em texto</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Foundation models são um subconjunto de LLMs</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> LLMs e foundation models são exatamente a mesma coisa</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> LLMs só processam imagens e vídeos</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q2 -->
+<div class="slide" data-q="2" data-answer="B" data-explain="Temperature BAIXA (próxima de 0) torna a saída mais consistente, factual e determinística — ideal para FAQ e dados regulados.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 2</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma equipe quer respostas consistentes e factuais para um FAQ de suporte. Qual ajuste de parâmetro é o mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Aumentar a temperature para 1.0</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Reduzir a temperature (ex.: 0) para saída determinística</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Aumentar a janela de contexto ao máximo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Reduzir os tokens máximos de saída para 10</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q3 -->
+<div class="slide" data-q="3" data-answer="A" data-explain="Alucinação é a geração de conteúdo falso, plausível e confiante. É mitigada com grounding/RAG em fontes confiáveis.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 3</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um modelo de IA está gerando informações falsas, porém escritas de forma confiante e aparentemente plausível. Qual é o nome desse comportamento?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Alucinação</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Grounding</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Knowledge cutoff</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Embedding</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q4 -->
+<div class="slide" data-q="4" data-answer="A" data-explain="A janela de contexto (context window) é o limite de entrada por chamada; modelos Gemini 1.5/2.5 suportam até ~1M tokens. Tokens afetam custo e são menores que palavras.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 4</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Sobre tokens e janela de contexto, qual afirmação é VERDADEIRA?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> A janela de contexto limita a entrada do modelo por chamada; modelos Gemini 1.5/2.5 chegam a ~1M tokens</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Tokens são palavras inteiras e não afetam o custo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A janela de contexto se aplica apenas às saídas geradas</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Reduzir a temperature aumenta a janela de contexto</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q5 -->
+<div class="slide" data-q="5" data-answer="C" data-explain="Few-shot prompting: fornecer exemplos no prompt antes do pedido real para orientar o formato e o estilo. Zero-shot não usa exemplos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 5</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma equipe coloca 2 exemplos de resposta no prompt, antes do pedido real, para o modelo seguir o formato esperado. Qual técnica é essa?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Zero-shot prompting</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Chain-of-thought</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Few-shot prompting</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Fine-tuning</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q6 -->
+<div class="slide" data-q="6" data-answer="B" data-explain="Embeddings convertem texto em vetores numéricos que capturam o significado — base da busca semântica e do RAG (ex.: Vector Search).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 6</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual tecnologia converte texto em vetores numéricos que capturam o significado das palavras, permitindo a busca semântica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Speech-to-Text</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Embeddings</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> RLHF (aprendizado por reforço)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> AutoML</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q7 -->
+<div class="slide" data-q="7" data-answer="A,B" data-multi="true" data-explain="Modelos multimodais como o Gemini processam texto, imagem, áudio e vídeo em uma única entrada — e podem ser usados em agentes com ferramentas.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 7</span>
+            <span class="domain-tag domain-fundamentos">Fundamentos de IA Generativa</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções que descrevem corretamente capacidades de modelos multimodais como o Gemini.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Processam texto, imagem, áudio e vídeo em uma mesma entrada</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> São foundation models capazes de combinar múltiplos tipos de dados</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Trabalham exclusivamente com texto puro</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Não podem ser usados em agentes com ferramentas</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 2: OFERTAS DO GOOGLE CLOUD (Q8-Q16) ========================= -->
+
+<!-- Q8 -->
+<div class="slide" data-q="8" data-answer="C" data-explain="Model Garden é o hub de foundation models do Google (Gemini, Gemma) e de parceiros (Llama, etc.) para descobrir, testar e implantar modelos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 8</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma equipe de P&D quer descobrir, testar e comparar foundation models do Google e open-source (ex.: Gemma, Llama) antes de decidir. Onde ela faria isso no Google Cloud?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Agent Studio (ex-Vertex AI Studio)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> BigQuery</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Model Garden</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Agent Assist</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q9 -->
+<div class="slide" data-q="9" data-answer="B" data-explain="Conversational Agents (ex-Dialogflow) cria chatbots de conversa sem código, com grounding nas fontes e políticas da própria empresa.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 9</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa quer um chatbot de atendimento que responda com base nas políticas e no FAQ da própria empresa, sem escrever código. Qual produto é o mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Agent Search (ex-Vertex AI Search)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Conversational Agents</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Vector Search</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Speech-to-Text</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q10 -->
+<div class="slide" data-q="10" data-answer="A" data-explain="Agent Assist (ex-CCAI) apoia o agente HUMANO em tempo real durante conversas: sugestões de resposta, resumos e próximos passos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 10</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma operadora quer um copiloto que ajude o agente humano de telemarketing em tempo real durante a ligação, sugerindo respostas e resumindo a conversa. Qual produto?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Agent Assist (ex-CCAI)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> NotebookLM</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Gemini for Workspace</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Model Garden</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q11 -->
+<div class="slide" data-q="11" data-answer="B" data-explain="NotebookLM ancora a IA nos SEUS documentos: analista carrega PDFs/Docs e o modelo responde, resume e cita a fonte.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 11</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um analista quer fazer perguntas e gerar resumos a partir dos próprios documentos do projeto, com citações das fontes. Qual produto Google atende a esse caso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Gemini for Workspace</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> NotebookLM</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Conversational Insights</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Agent Platform AutoML</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q12 -->
+<div class="slide" data-q="12" data-answer="D" data-explain="Gemini for Workspace traz IA de produtividade (escrever, resumir, transcrever) para Gmail, Docs, Sheets e Meet dos funcionários.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 12</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma empresa quer IA de produtividade integrada ao Gmail, Docs e Meet para os funcionários. Qual oferta atende a esse requisito?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> NotebookLM</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Agent Assist</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Model Garden</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Gemini for Workspace</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q13 -->
+<div class="slide" data-q="13" data-answer="B" data-explain="Agent Search (ex-Vertex AI Search) oferece busca empresarial grounded: o modelo responde com base em documentos internos, com citações.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 13</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa quer uma busca empresarial que responda perguntas a partir de documentos internos, com respostas grounded. Qual produto Google é o indicado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Conversational Agents</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Agent Search (ex-Vertex AI Search)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Translation AI</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Imagen</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q14 -->
+<div class="slide" data-q="14" data-answer="A" data-explain="RAG Engine conecta dados privados ao LLM e Vector Search faz a busca por embeddings — a dupla padrão para RAG na plataforma.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 14</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Uma equipe quer que o modelo responda sobre o corpus próprio via RAG, com índice vetorial e camada de embeddings. Quais componentes da plataforma (ex-Vertex AI) atendem?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> RAG Engine + Vector Search</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Imagen + Veo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Agent Assist + Conversational Insights</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> BigQuery + Looker</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q15 -->
+<div class="slide" data-q="15" data-answer="C" data-explain="A plataforma unificada (Vertex AI renomeada para Gemini Enterprise Agent Platform no Next '26) permite construir/implantar agentes, usar RAG Engine, Vector Search e AutoML com dados empresariais.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 15</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Qual é o papel da plataforma unificada de GenAI e agentes do Google Cloud (renomeada de Vertex AI para Gemini Enterprise Agent Platform no Next '26)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Substituir completamente o aplicativo Gemini</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fornecer somente modelos proprietários da Google</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Construir e implantar agentes com RAG Engine, Vector Search e AutoML, integrados a dados empresariais</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Rodar exclusivamente em data centers on-premises</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q16 -->
+<div class="slide" data-q="16" data-answer="B" data-explain="AutoML (na plataforma) treina modelos customizados SEM código, aproveitando os dados rotulados da empresa.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 16</span>
+            <span class="domain-tag domain-ofertas">Ofertas do Google Cloud</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">O time de dados quer TREINAR um modelo de classificação customizado para o domínio da empresa SEM escrever código. Qual recurso é o mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Model Garden</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> AutoML (na plataforma Agent Platform)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Agent Studio (ex-Vertex AI Studio)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> NotebookLM</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 3: TÉCNICAS PARA MELHORAR A SAÍDA (Q17-Q21) ========================= -->
+
+<!-- Q17 -->
+<div class="slide" data-q="17" data-answer="A" data-explain="RAG/grounding injeta contexto do corpus no prompt SEM re-treinar. Fine-tuning mexe nos pesos e é mais caro — não é a técnica para 'responder sobre meus documentos'.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 17</span>
+            <span class="domain-tag domain-tecnicas">Técnicas para Melhorar a Saída</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Uma varejista quer que o modelo responda perguntas sobre os próprios manuais de produto, com citações. Qual é a melhor abordagem?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> RAG/grounding com a base de documentos (ex.: RAG Engine ou Agent Search)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fine-tuning do modelo com os manuais</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Aumentar a janela de contexto para caber todos os manuais</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Aumentar a temperature para gerar mais respostas</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q18 -->
+<div class="slide" data-q="18" data-answer="B" data-explain="Chain-of-thought ('pense passo a passo') expõe o raciocínio intermediário e melhora a acurácia em tarefas de raciocínio/matemática.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 18</span>
+            <span class="domain-tag domain-tecnicas">Técnicas para Melhorar a Saída</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um problema de raciocínio lógico falha porque o modelo responde direto o resultado. Qual adição ao prompt costuma melhorar a assertividade?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Reduzir a temperature</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Pedir para pensar passo a passo (chain-of-thought)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Reduzir os tokens de saída</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar zero-shot sem instruções</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q19 -->
+<div class="slide" data-q="19" data-answer="C" data-explain="O modelo tem conhecimento limitado no treino (knowledge cutoff). Grounding com fontes atuais (Google Search, site oficial) resolve eventos recentes.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 19</span>
+            <span class="domain-tag domain-tecnicas">Técnicas para Melhorar a Saída</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">O modelo não conhece um produto lançado esta semana. Qual é a causa provável e a correção mais adequada, respectivamente?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Viés do modelo / fine-tuning</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Alucinação / aumentar a temperature</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Knowledge cutoff / grounding com fontes atuais</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Context window / redução de tokens</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q20 -->
+<div class="slide" data-q="20" data-answer="A,B" data-multi="true" data-explain="Temperature baixa = consistência/determinismo. Grounding nas regras oficiais = fidelidade aos fatos. As duas práticas juntas reduzem invenções e variabilidade.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 20</span>
+            <span class="domain-tag domain-tecnicas">Técnicas para Melhorar a Saída</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Um assistente regulatório precisa de respostas consistentes e sem invenções. Marque as 2 práticas que ajudam a alcançar isso.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Usar temperature baixa</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Grounding nas regras e normas oficiais</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Aumentar a temperature para 1.0</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Remover as fontes de dados do contexto</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q21 -->
+<div class="slide" data-q="21" data-answer="B" data-explain="Quando prompts não bastam para o TOM/ESTILO/FORMATO específico, fine-tuning é a técnica adequada — mexe nos pesos para o domínio do negócio.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 21</span>
+            <span class="domain-tag domain-tecnicas">Técnicas para Melhorar a Saída</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Um banco quer que o modelo adote o tom e o formato exatos dos relatórios internos — e o prompt engineering já não alcançou o resultado. Qual técnica é a mais indicada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> RAG com os relatórios</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fine-tuning do modelo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Grounding em fontes externas</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Aumentar a temperature</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO 4: ESTRATÉGIA DE NEGÓCIO (Q22-Q25) ========================= -->
+
+<!-- Q22 -->
+<div class="slide" data-q="22" data-answer="B" data-explain="Antes de tecnologia, defina o PROBLEMA de negócio e as MÉTRICAS de sucesso. É o passo 1 do ciclo: problema → métricas → abordagem → governança → piloto → escala.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 22</span>
+            <span class="domain-tag domain-estrategia">Estratégia de Negócio</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Antes de investir em uma solução de GenAI, qual é o primeiro passo alinhado à estratégia recomendada pela Google?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Comprar o modelo maior disponível no mercado</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Definir o problema de negócio e as métricas de sucesso</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Migrar toda a infraestrutura para a nuvem primeiro</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Contratar uma agência de marketing</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q23 -->
+<div class="slide" data-q="23" data-answer="C" data-explain="A estratégia cost-effective: escolher o modelo suficiente para a tarefa (Flash), usar grounding para reduzir erros e cache para reduzir custo/tokens.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 23</span>
+            <span class="domain-tag domain-estrategia">Estratégia de Negócio</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">O CFO quer reduzir custo com um alto volume de chamadas de IA. Qual decisão está mais alinhada à estratégia do Google?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Sempre usar o Gemini 2.5 Pro em todas as chamadas</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Construir um data center próprio de GPUs</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Usar modelos Flash + grounding + cache, escolhendo o modelo suficiente para cada tarefa</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Abolir a avaliação humana de qualidade para economizar</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q24 -->
+<div class="slide" data-q="24" data-answer="A" data-explain="Dados sensíveis (jurídico/saúde) exigem privacidade por design, controle de acesso e governança DESDE o início — princípio central do Responsible AI.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 24</span>
+            <span class="domain-tag domain-estrategia">Estratégia de Negócio</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um sistema jurídico terá dados altamente sensíveis de clientes. Qual deve ser a prioridade número um da estratégia?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Privacidade, controle de acesso e governança dos dados desde o início</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Lançar rápido e corrigir depois</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Maximizar a criatividade do modelo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Compartilhar os dados com um fornecedor externo para acelerar</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q25 -->
+<div class="slide" data-q="25" data-answer="A,C" data-multi="true" data-explain="Os 6 princípios do SAIF: expandir fundamentos fortes de segurança, estender detecção/resposta, automatizar defesas, harmonizar controles de plataforma, adaptar controles aos riscos de IA e contextualizar riscos ao negócio.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 25</span>
+            <span class="domain-tag domain-estrategia">Estratégia de Negócio</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções que são princípios do SAIF (Google Secure AI Framework).</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Expandir fundamentos fortes de segurança</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Maximizar o lucro da operação de IA</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Harmonizar controles de plataforma</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar exclusivamente modelos da Google</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= RESULTADOS ========================= -->
+<div class="slide" id="results-slide">
+    <div class="slide-content">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📊 Resultado Final</h2>
+
+        <div class="stats-grid" id="resultsStats">
+            <div class="stat-card"><div class="stat-number">0</div><div class="stat-label">Respondidas</div></div>
+            <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #4CAF50; background: none; color: #4CAF50;">0</div><div class="stat-label">Corretas</div></div>
+            <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #F44336; background: none; color: #F44336;">0</div><div class="stat-label">Incorretas</div></div>
+            <div class="stat-card"><div class="stat-number">0%</div><div class="stat-label">Aproveitamento</div></div>
+        </div>
+
+        <div style="width: 100%; margin-top: 4px;">
+            <p style="color: var(--color-muted); font-size: 13px; margin-bottom: 4px;">Pontuação geral (aprovação ≥ 70%)</p>
+            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+        </div>
+
+        <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span id="scoreText" style="font-weight: 700; font-size: clamp(18px, 2.5vw, 28px);"></span>
+                <span id="statusText" style="font-weight: 600;"></span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+
+        <div style="width: 100%; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <button class="gabarito-btn no-nav" onclick="toggleGabarito()">📝 Mostrar Gabarito Final</button>
+        </div>
+        <div class="gabarito-box" id="gabaritoBox"></div>
+
+        <div id="reviewList" style="width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 4px;"></div>
+    </div>
+</div>
+
+</div><!-- /.slide-deck -->
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">28</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+const answers = {};
+const selections = {};
+const feedbacks = {};
+
+document.querySelectorAll('.slide[data-q]').forEach(s => {
+    const q = s.dataset.q;
+    answers[q] = s.dataset.answer;
+});
+
+function selectOption(el) {
+    const slide = el.closest('.slide');
+    const multi = slide.dataset.multi === 'true';
+    const container = slide.querySelector('.options');
+
+    if (multi) {
+        el.classList.toggle('selected');
+    } else {
+        container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+    const selected = slide.querySelectorAll('.option.selected');
+    slide.querySelector('.check-btn').disabled = selected.length === 0;
+}
+
+function checkAnswer(btn) {
+    const slide = btn.closest('.slide');
+    const q = slide.dataset.q;
+    const multi = slide.dataset.multi === 'true';
+    const selected = slide.querySelectorAll('.option.selected');
+    if (!selected.length) return;
+
+    const correctSet = answers[q].split(',').map(l => l.trim()).sort();
+    const chosenSet = Array.from(selected).map(o => o.dataset.opt).sort();
+    const correct = correctSet.join(', ');
+    const chosen = chosenSet.join(', ');
+    const feedback = slide.querySelector('.feedback');
+    const options = slide.querySelectorAll('.option');
+    const explain = slide.dataset.explain || '';
+
+    options.forEach(o => {
+        o.style.cursor = 'default';
+        o.onclick = null;
+    });
+
+    const ok = chosen === correctSet.join(',');
+    correctSet.forEach(l => {
+        options.forEach(o => { if (o.dataset.opt === l) o.classList.add('correct'); });
+    });
+    if (!ok) {
+        selected.forEach(o => {
+            if (!correctSet.includes(o.dataset.opt)) o.classList.add('wrong');
+        });
+    }
+
+    if (ok) {
+        feedback.className = 'feedback show correct';
+        feedback.innerHTML = '<strong>✅ Correto!</strong><span class="explain">' + explain + '</span>';
+        selections[q] = true;
+    } else {
+        feedback.className = 'feedback show wrong';
+        feedback.innerHTML = '<strong>❌ Incorreto. Resposta(s) correta(s): ' + correct + '.</strong><span class="explain">' + explain + '</span>';
+        selections[q] = false;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '✓ Verificado';
+    feedbacks[q] = true;
+}
+
+function nextSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx < slides.length - 1) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx + 1].classList.add('active');
+        updateCounter(currentIdx + 2);
+        if (slides[currentIdx + 1].id === 'results-slide') buildResults();
+    }
+}
+
+function prevSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx > 0) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx - 1].classList.add('active');
+        updateCounter(currentIdx);
+    }
+}
+
+function updateCounter(n) {
+    const slides = document.querySelectorAll('.slide');
+    const active = slides[n - 1];
+    const qNum = active ? active.dataset.q : null;
+    document.getElementById('current').textContent = qNum ? ('Questão ' + qNum + ' de 25') : n;
+    const total = slides.length;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.option') && !e.target.closest('.check-btn') && !e.target.closest('.no-nav')) nextSlide();
+});
+
+function toggleGabarito() {
+    const box = document.getElementById('gabaritoBox');
+    box.classList.toggle('show');
+    if (box.classList.contains('show') && !box.dataset.built) {
+        buildGabarito();
+        box.dataset.built = '1';
+    }
+}
+
+function buildGabarito() {
+    const domRanges = {
+        'Fundamentos de IA Generativa': [1, 7],
+        'Ofertas do Google Cloud': [8, 16],
+        'Técnicas para Melhorar a Saída': [17, 21],
+        'Estratégia de Negócio': [22, 25]
+    };
+    const qToDom = {};
+    Object.entries(domRanges).forEach(([name, r]) => {
+        for (let q = r[0]; q <= r[1]; q++) qToDom[q] = name;
+    });
+
+    let html = '<p style="color: var(--color-muted); font-size: 13px; text-align: left;">Gabarito completo — resposta correta e explicação de cada questão:</p>';
+    [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].forEach(q => {
+        const slide = document.querySelector('.slide[data-q="' + q + '"]');
+        if (!slide) return;
+        const ans = slide.dataset.answer;
+        const exp = slide.dataset.explain || '';
+        html += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} (${qToDom[q]}): <span class="qr-answer">Resposta: ${ans}</span></div>
+                <div class="qr-e">${exp}</div>
+            </div>
+        `;
+    });
+    document.getElementById('gabaritoBox').innerHTML = html;
+}
+
+function buildResults() {
+    const allQ = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25];
+    const total = Object.keys(selections).length;
+    const correct = Object.values(selections).filter(v => v === true).length;
+    const wrong = total - correct;
+    const unanswered = allQ.length - total;
+    const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+    const passed = pct >= 70;
+
+    document.getElementById('resultsStats').innerHTML = `
+        <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">Respondidas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #4CAF50; background: none; color: #4CAF50;">${correct}</div><div class="stat-label">Corretas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #F44336; background: none; color: #F44336;">${wrong}</div><div class="stat-label">Incorretas</div></div>
+        <div class="stat-card"><div class="stat-number">${pct}%</div><div class="stat-label">Aproveitamento</div></div>
+    `;
+
+    document.getElementById('scoreFill').style.width = pct + '%';
+    document.getElementById('scoreText').innerHTML = passed ? '🎉 Aprovado!' : '📚 Precisa estudar mais';
+    document.getElementById('statusText').innerHTML = passed
+        ? '<span style="color: #4CAF50;">✓ Acima de 70% — pronto para a Generative AI Leader!</span>'
+        : '<span style="color: #F44336;">✗ Abaixo de 70% — revise os domínios com desempenho baixo (nota de corte real não divulgada, convenção ~70%)</span>';
+
+    const domRanges = {
+        'Fundamentos de IA Generativa': [1, 7],
+        'Ofertas do Google Cloud': [8, 16],
+        'Técnicas para Melhorar a Saída': [17, 21],
+        'Estratégia de Negócio': [22, 25]
+    };
+    const qToDom = {};
+    Object.entries(domRanges).forEach(([name, r]) => {
+        for (let q = r[0]; q <= r[1]; q++) qToDom[q] = name;
+    });
+
+    function domStats(list) {
+        const corretas = list.filter(q => selections[q] === true).length;
+        const totalDom = list.filter(q => selections[q] !== undefined).length;
+        return totalDom > 0 ? Math.round(corretas / totalDom * 100) : 0;
+    }
+
+    if (window.resultChart) window.resultChart.destroy();
+    window.resultChart = new Chart(document.getElementById('resultChart'), {
+        type: 'radar',
+        data: {
+            labels: Object.keys(domRanges),
+            datasets: [{
+                label: 'Aproveitamento (%)',
+                data: Object.entries(domRanges).map(([name, r]) => domStats([...Array(r[1] - r[0] + 1).keys()].map(i => i + r[0]))),
+                backgroundColor: 'rgba(66,133,244,0.15)',
+                borderColor: '#4285F4',
+                borderWidth: 2,
+                pointBackgroundColor: ['#8AB4F8', '#7BC99C', '#FCCF5F', '#F28B82'],
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    ticks: { color: '#8B95B0', backdropColor: 'transparent' },
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    pointLabels: { color: '#E8EAF0', font: { size: 11 } }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    let reviewHtml = '';
+    allQ.forEach(q => {
+        if (selections[q] === undefined) return;
+        const status = selections[q] ? '✅' : '❌';
+        const statusClass = selections[q] ? 'correct' : 'wrong';
+        const ans = answers[q];
+        const exp = document.querySelector('.slide[data-q="' + q + '"]').dataset.explain || '';
+        reviewHtml += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} (${qToDom[q]}): <span class="qr-status ${statusClass}">${status} ${selections[q] ? 'Correta' : 'Incorreta'}</span></div>
+                <div class="qr-a">Resposta correta: <span class="qr-answer">${ans}</span></div>
+                <div class="qr-e">${exp}</div>
+            </div>
+        `;
+    });
+    document.getElementById('reviewList').innerHTML = reviewHtml;
+}
+
+// Initialize
+let totalSlides = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = totalSlides;
+document.getElementById('progressBar').style.width = (1 / totalSlides * 100) + '%';
+</script>
+</body>
+</html>

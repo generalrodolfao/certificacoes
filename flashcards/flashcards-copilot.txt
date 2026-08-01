@@ -1,0 +1,25 @@
+Qual é a certificação fundamentals de Copilot?	AB-900 (Microsoft 365 Copilot and Agent Administration Fundamentals; ~US$ 99; vitalícia).
+O que substituiu a MS-900?	A AB-900 (MS-900 aposentada em 31/03/2026).
+MS-4001 e MS-4002 são exames de certificação?	Não; são cursos de treinamento, sem exame vinculado.
+Qual é o exame de agentes no Copilot Studio?	AB-620 (AI Agent Builder Associate; ~US$ 165; ~120 min; nota 700).
+Qual certificação Microsoft de agentes é a de maior demanda em 2026?	AB-620.
+O que a AB-620 permite durante a prova?	Consultar o Microsoft Learn (open book).
+Como o Microsoft 365 Copilot acessa dados da empresa?	Via Microsoft Graph, respeitando as permissões existentes do usuário.
+O que acontece se o usuário não tem acesso a um arquivo?	O Copilot também não usa o conteúdo (herda as permissões existentes).
+Os prompts do M365 Copilot treinam os modelos fundamentais?	Não; são processados dentro dos limites de conformidade do tenant.
+Onde se governa agentes em produção?	Microsoft 365 Admin Center e Power Platform Admin Center (aprovação, monitoramento e políticas).
+Qual componente tem o maior peso na AB-900?	Microsoft Purview (~35-40%): sensitivity labels, DLP e eDiscovery.
+Como reduzir o risco de oversharing antes do rollout do Copilot?	Purview com sensitivity labels + DLP + revisão de permissões no SharePoint.
+Quais controles de identidade a AB-900 cobra?	Conditional Access, MFA, SSO e autenticação passwordless no Microsoft Entra.
+Como um agente do Copilot Studio responde com políticas internas atualizadas?	Fonte de conhecimento (knowledge source) com RAG/índice dos documentos (generative answers).
+Como agentes executam ações em sistemas externos?	Ferramentas (conectores, Power Automate, APIs, MCP) associadas aos tópicos, com permissão adequada.
+Quais protocolos a AB-620 exige conhecer?	MCP (integração padronizada de ferramentas) e A2A (comunicação agente para agente).
+O que são generative answers?	Respostas ancoradas em fontes de conhecimento via RAG, em vez de texto livre.
+Quais são os domínios da AB-620?	Plan and configure (30-35%), Integrate and extend (40-45%) e Test and manage (20-25%).
+Quem substituiu a certificação PL-200?	AB-410 (Intelligent Applications Builder; Power Platform; PL-200 aposentada em 31/08/2026).
+Qual é a certificação Expert de arquitetura agentica?	AB-100 (Agentic AI Business Solutions Architect; ~US$ 165).
+O que substituiu o Applied Skill "Create custom agents"?	A certificação AB-620 (Applied Skills de agentes aposentados em 30/06/2026).
+O que cobre a AB-900 além de administração?	Core features do M365, proteção de dados com Purview e governança/licenciamento de Copilot e agentes.
+Qual a validade das certificações Copilot Associate (AB-620)?	1 ano, com renovação gratuita online.
+Qual certificação Copilot não expira?	AB-900 (fundamentals são vitalícias).
+Onde o Copilot no Word busca o conteúdo para resumir?	SharePoint/OneDrive via Microsoft Graph, limitado às permissões do usuário.

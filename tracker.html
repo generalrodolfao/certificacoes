@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker de Estudos — Certificações Dados & IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-soft: #10151f;
+    --card: #151c29;
+    --card-hover: #1a2333;
+    --border: #232e42;
+    --text: #e6ebf4;
+    --text-dim: #94a3b8;
+    --text-faint: #64748b;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(56,189,248,.08), transparent 60%),
+      radial-gradient(900px 400px at 0% 0%, rgba(139,92,246,.07), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11,15,23,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .header-inner { max-width: 1080px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
+  .brand small { display: block; font-weight: 500; color: var(--text-dim); font-size: .78rem; }
+
+  .overall { flex: 1 1 300px; min-width: 220px; }
+  .overall-top { display: flex; justify-content: space-between; font-size: .82rem; color: var(--text-dim); margin-bottom: 6px; }
+  .overall-top strong { color: var(--text); font-size: .95rem; }
+  .bar, .mini-bar { background: var(--card); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .bar { height: 12px; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #818cf8); transition: width .4s ease; border-radius: 999px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: .75rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text-dim); }
+  .chip b { color: var(--text); }
+  .chip.aprovado { border-color: rgba(52,211,153,.4); color: var(--green); }
+  .chip.aprovado b { color: var(--green); }
+
+  .intro { margin: 26px 0 8px; font-size: .9rem; color: var(--text-dim); max-width: 760px; }
+
+  /* ---------- Trilhas ---------- */
+  .trilha { margin-top: 30px; }
+  .trilha-head {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .trilha-dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+  .trilha-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
+  .trilha-count { font-size: .78rem; color: var(--text-dim); font-weight: 600; background: var(--card); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; }
+  .trilha-progress { flex: 1 1 160px; min-width: 140px; display: flex; align-items: center; gap: 10px; }
+  .mini-bar { flex: 1; height: 8px; }
+  .mini-fill { height: 100%; width: 0%; border-radius: 999px; transition: width .4s ease; }
+  .trilha-pct { font-size: .75rem; color: var(--text-dim); font-weight: 700; width: 52px; text-align: right; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+
+  .card {
+    background: linear-gradient(180deg, var(--card), var(--bg-soft));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 14px 16px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .card:hover { border-color: #32415c; transform: translateY(-2px); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .code { font-size: 1.1rem; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .name { font-size: .78rem; color: var(--text-dim); font-weight: 500; margin-top: 2px; }
+  .badge { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); white-space: nowrap; }
+  .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .meta span { font-size: .7rem; color: var(--text-faint); background: var(--bg); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; }
+
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .field label { display: block; font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); margin-bottom: 4px; }
+  select, input[type="number"], input[type="date"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 8px 10px;
+    font-size: .85rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s ease;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  .status-n0 { border-color: var(--border); }
+  .status-n1 { border-color: rgba(251,191,36,.45); }
+  .status-n2 { border-color: rgba(56,189,248,.45); }
+  .status-n3 { border-color: rgba(52,211,153,.5); }
+  .aprovado-banner {
+    margin-top: 10px; display: none; gap: 6px; align-items: center;
+    font-size: .72rem; font-weight: 700; color: var(--green);
+  }
+  .card.aprovada { border-color: rgba(52,211,153,.45); }
+  .card.aprovada .aprovado-banner { display: flex; }
+
+  /* ---------- Actions ---------- */
+  .actions { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; background: rgba(16,21,31,.92); border: 1px solid var(--border); padding: 10px 12px; border-radius: 999px; backdrop-filter: blur(10px); box-shadow: 0 12px 40px rgba(0,0,0,.5); z-index: 20; }
+  button { font-family: inherit; font-size: .83rem; font-weight: 600; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .15s ease; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: linear-gradient(90deg, var(--accent), #818cf8); border-color: transparent; color: #08111f; }
+  button.primary:hover { filter: brightness(1.1); color: #08111f; }
+  button.danger:hover { border-color: #f87171; color: #f87171; }
+
+  footer.note { margin-top: 40px; font-size: .74rem; color: var(--text-faint); text-align: center; }
+
+  @media (max-width: 640px) {
+    .fields { grid-template-columns: 1fr; }
+    .actions { left: 12px; right: 12px; transform: none; justify-content: space-between; border-radius: 16px; }
+    .actions button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">Tracker de Estudos<small>Certificações Dados &amp; IA · 2026</small></div>
+    <div class="overall">
+      <div class="overall-top"><span><strong id="ov-count">0 de 0</strong> aprovadas</span><span id="ov-pct">0%</span></div>
+      <div class="bar"><div class="bar-fill" id="ov-fill"></div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="intro">Marque o status de cada certificação, guarde a nota do simulado e a data alvo. O progresso é salvo automaticamente no seu navegador (localStorage) — nada sai do seu computador.</p>
+  <div id="trilhas"></div>
+  <footer class="note">Dados de prova extraídos das trilhas em <code>/trilhas/</code> (jul/2026). Confirme sempre o exam guide oficial antes de agendar.</footer>
+</main>
+
+<div class="actions">
+  <button id="btn-export" class="primary" title="Baixar progresso como JSON">Exportar</button>
+  <button id="btn-import" title="Carregar JSON exportado">Importar</button>
+  <button id="btn-reset" class="danger" title="Apagar todo o progresso">Resetar</button>
+  <input type="file" id="file-import" accept="application/json" hidden>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'certs-data-ai-tracker-v1';
+  var STATUS = ['Não iniciado', 'Estudando', 'Simulado pronto', 'Aprovado'];
+
+  var TRILHAS = [
+    { id: 'aws', nome: 'Trilha AWS', cor: '#ff9900', certs: [
+      { codigo: 'CLF-C02', nome: 'Cloud Practitioner', nivel: 'Foundational', custo: 'US$ 100', formato: '65 q · 90 min', validade: '3 anos' },
+      { codigo: 'AIF-C01', nome: 'AI Practitioner', nivel: 'Foundational', custo: 'US$ 100', formato: '65 q · 90 min', validade: '3 anos' },
+      { codigo: 'MLA-C02', nome: 'Machine Learning Engineer', nivel: 'Associate', custo: 'US$ 150', formato: '65 q · 130 min', validade: '3 anos' },
+      { codigo: 'DEA-C01', nome: 'Data Engineer', nivel: 'Associate', custo: 'US$ 150', formato: '65 q · 130 min', validade: '3 anos' },
+      { codigo: 'AIP-C01', nome: 'Generative AI Developer', nivel: 'Professional', custo: 'US$ 300', formato: '75 q · 180 min', validade: '3 anos' }
+    ]},
+    { id: 'azure', nome: 'Trilha Azure', cor: '#0078d4', certs: [
+      { codigo: 'AZ-900', nome: 'Azure Fundamentals', nivel: 'Fundamentals', custo: '~US$ 99', formato: 'corte 700 · ~85 min', validade: 'Vitalícia' },
+      { codigo: 'AI-901', nome: 'Azure AI Fundamentals', nivel: 'Fundamentals', custo: '~US$ 99', formato: 'corte 700 · 60 min', validade: 'Vitalícia' },
+      { codigo: 'AB-620', nome: 'AI Agent Builder', nivel: 'Associate', custo: '~US$ 165', formato: 'corte 700 · ~120 min', validade: '1 ano (renov. grátis)' },
+      { codigo: 'AI-103', nome: 'AI Apps and Agents Developer', nivel: 'Associate', custo: '~US$ 165', formato: 'corte 700 · 120 min', validade: '1 ano (renov. grátis)' },
+      { codigo: 'AI-300', nome: 'MLOps Engineer', nivel: 'Associate', custo: '~US$ 165', formato: 'corte 700 · 120 min', validade: '1 ano (renov. grátis)' },
+      { codigo: 'DP-900', nome: 'Azure Data Fundamentals', nivel: 'Fundamentals', custo: '~US$ 99', formato: 'corte 700 · 45 min', validade: 'Vitalícia' },
+      { codigo: 'DP-700', nome: 'Fabric Data Engineer', nivel: 'Associate', custo: '~US$ 165', formato: 'corte 700 · 100 min', validade: '1 ano (renov. grátis)' }
+    ]},
+    { id: 'gcp', nome: 'Trilha GCP', cor: '#4285f4', certs: [
+      { codigo: 'CDL', nome: 'Cloud Digital Leader', nivel: 'Foundational', custo: 'US$ 99', formato: '50–60 q · 90 min', validade: '3 anos' },
+      { codigo: 'GenAI Leader', nome: 'Generative AI Leader', nivel: 'Foundational', custo: 'US$ 99', formato: '50–60 q · 90 min', validade: '3 anos' },
+      { codigo: 'ACE', nome: 'Associate Cloud Engineer', nivel: 'Associate', custo: 'US$ 125', formato: '50–60 q · 2 h', validade: '3 anos' },
+      { codigo: 'Data Practitioner', nome: 'Data Practitioner', nivel: 'Associate', custo: 'US$ 125', formato: '50–60 q · 2 h', validade: '3 anos' },
+      { codigo: 'PDE', nome: 'Professional Data Engineer', nivel: 'Professional', custo: 'US$ 200', formato: '50–60 q · 2 h', validade: '3 anos' },
+      { codigo: 'PMLE', nome: 'Professional ML Engineer', nivel: 'Professional', custo: 'US$ 200', formato: '50–60 q · 2 h', validade: '3 anos' }
+    ]},
+    { id: 'databricks', nome: 'Trilha Databricks', cor: '#ff3621', certs: [
+      { codigo: 'DEA', nome: 'Data Engineer Associate', nivel: 'Associate', custo: 'US$ 200', formato: '45 q · 90 min', validade: '2 anos' },
+      { codigo: 'GAIA', nome: 'Generative AI Engineer', nivel: 'Associate', custo: 'US$ 200', formato: '45 q · 90 min', validade: '2 anos' },
+      { codigo: 'CEA', nome: 'Context Engineer', nivel: 'Associate', custo: 'US$ 200', formato: '45 q · 90 min', validade: '2 anos' }
+    ]},
+    { id: 'anthropic', nome: 'Trilha Anthropic', cor: '#d97757', certs: [
+      { codigo: 'CCAO-F', nome: 'Claude Certified Associate', nivel: 'Associate Foundations', custo: 'US$ 99', formato: 'corte 720 · 60 q · 120 min', validade: '12 meses' },
+      { codigo: 'CCDV-F', nome: 'Claude Certified Developer', nivel: 'Developer Foundations', custo: 'US$ 125', formato: 'corte 720 · 53 q · 120 min', validade: '12 meses' },
+      { codigo: 'CCAR-F', nome: 'Claude Certified Architect', nivel: 'Architect Foundations', custo: 'US$ 125', formato: 'corte 720 · 60 q · 120 min', validade: '12 meses' }
+    ]},
+    { id: 'copilot', nome: 'Trilha Microsoft Copilot', cor: '#6f42c1', certs: [
+      { codigo: 'AB-900', nome: 'Copilot and Agent Administration', nivel: 'Fundamentals', custo: '~US$ 99', formato: 'corte 700 · 40–60 q · 45 min', validade: 'Vitalícia' }
+    ]},
+    { id: 'nvidia', nome: 'Trilha NVIDIA', cor: '#76b900', certs: [
+      { codigo: 'NCA-GENL', nome: 'Associate GenAI with LLMs', nivel: 'Associate', custo: 'US$ 125', formato: '50–60 q · 60 min', validade: '2 anos' },
+      { codigo: 'NCP-GENL', nome: 'Professional GenAI LLMs', nivel: 'Professional', custo: 'US$ 200', formato: '60–70 q · 120 min', validade: '2 anos' }
+    ]}
+  ];
+
+  var state = load();
+
+  function defaultEntry() { return { s: 0, n: '', d: '' }; }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return (parsed && parsed.certs) ? parsed.certs : {};
+    } catch (e) { return {}; }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, updated: new Date().toISOString(), certs: state }));
+    } catch (e) {}
+  }
+
+  function getEntry(code) {
+    if (!state[code]) state[code] = defaultEntry();
+    return state[code];
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function render() {
+    var host = document.getElementById('trilhas');
+    host.innerHTML = '';
+    var total = 0, aprovadas = 0;
+
+    TRILHAS.forEach(function (t) {
+      var tAprovadas = 0;
+      var cards = t.certs.map(function (c) {
+        var e = getEntry(c.codigo);
+        if (e.s === 3) { tAprovadas++; aprovadas++; }
+        total++;
+        var statusClass = 'status-n' + e.s;
+        var options = STATUS.map(function (label, i) {
+          return '<option value="' + i + '"' + (i === e.s ? ' selected' : '') + '>' + label + '</option>';
+        }).join('');
+        return '' +
+          '<div class="card' + (e.s === 3 ? ' aprovada' : '') + '">' +
+            '<div class="card-top">' +
+              '<div><div class="code">' + esc(c.codigo) + '</div>' +
+              '<div class="name">' + esc(c.nome) + '</div></div>' +
+              '<span class="badge">' + esc(c.nivel) + '</span>' +
+            '</div>' +
+            '<div class="meta">' +
+              '<span>💵 ' + esc(c.custo) + '</span>' +
+              '<span>📋 ' + esc(c.formato) + '</span>' +
+              '<span>🕒 ' + esc(c.validade) + '</span>' +
+            '</div>' +
+            '<div class="fields">' +
+              '<div class="field"><label>Status</label>' +
+                '<select data-code="' + esc(c.codigo) + '" data-field="s" class="' + statusClass + '">' + options + '</select></div>' +
+              '<div class="field"><label>Nota do simulado</label>' +
+                '<input type="number" min="0" max="1000" step="1" placeholder="ex.: 720" data-code="' + esc(c.codigo) + '" data-field="n" value="' + esc(e.n) + '"></div>' +
+              '<div class="field"><label>Data alvo</label>' +
+                '<input type="date" data-code="' + esc(c.codigo) + '" data-field="d" value="' + esc(e.d) + '"></div>' +
+            '</div>' +
+            '<div class="aprovado-banner">✓ Certificação aprovada</div>' +
+          '</div>';
+      }).join('');
+
+      var pct = t.certs.length ? Math.round((tAprovadas / t.certs.length) * 100) : 0;
+
+      var section = document.createElement('section');
+      section.className = 'trilha';
+      section.innerHTML =
+        '<div class="trilha-head">' +
+          '<span class="trilha-dot" style="background:' + t.cor + '"></span>' +
+          '<span class="trilha-title">' + esc(t.nome) + '</span>' +
+          '<span class="trilha-count">' + tAprovadas + ' de ' + t.certs.length + ' aprovadas</span>' +
+          '<div class="trilha-progress">' +
+            '<div class="mini-bar"><div class="mini-fill" style="background:' + t.cor + ';width:' + pct + '%"></div></div>' +
+            '<span class="trilha-pct">' + pct + '%</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid">' + cards + '</div>';
+      host.appendChild(section);
+    });
+
+    var pct = total ? Math.round((aprovadas / total) * 100) : 0;
+    document.getElementById('ov-count').textContent = aprovadas + ' de ' + total;
+    document.getElementById('ov-pct').textContent = pct + '%';
+    document.getElementById('ov-fill').style.width = pct + '%';
+
+    var counts = [0, 0, 0, 0];
+    Object.keys(state).forEach(function (k) { counts[Math.min(3, state[k].s || 0)]++; });
+    var chips = document.getElementById('chips');
+    chips.innerHTML =
+      '<span class="chip"><b>' + counts[0] + '</b> não iniciadas</span>' +
+      '<span class="chip"><b>' + counts[1] + '</b> estudando</span>' +
+      '<span class="chip"><b>' + counts[2] + '</b> simulados prontos</span>' +
+      '<span class="chip aprovado"><b>' + counts[3] + '</b> aprovadas</span>';
+  }
+
+  document.addEventListener('change', function (ev) {
+    var el = ev.target;
+    var code = el.getAttribute('data-code');
+    var field = el.getAttribute('data-field');
+    if (!code || !field) return;
+    var e = getEntry(code);
+    if (field === 's') { e.s = parseInt(el.value, 10) || 0; }
+    else if (field === 'n') { e.n = el.value; }
+    else if (field === 'd') { e.d = el.value; }
+    save();
+    render();
+  });
+
+  document.addEventListener('input', function (ev) {
+    var el = ev.target;
+    var code = el.getAttribute('data-code');
+    var field = el.getAttribute('data-field');
+    if (!code || !field) return;
+    getEntry(code)[field] = el.value;
+    save();
+  });
+
+  function exportJSON() {
+    var payload = {
+      app: 'certificacoes-tracker',
+      version: 1,
+      updated: new Date().toISOString(),
+      certs: state
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var d = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = 'progresso-certificacoes-' + d + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('btn-export').addEventListener('click', exportJSON);
+
+  document.getElementById('btn-import').addEventListener('click', function () {
+    document.getElementById('file-import').click();
+  });
+
+  document.getElementById('file-import').addEventListener('change', function (ev) {
+    var file = ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        if (!data || typeof data.certs !== 'object') throw new Error('formato inválido');
+        state = data.certs;
+        save();
+        render();
+        alert('Progresso importado com sucesso!');
+      } catch (err) {
+        alert('Não foi possível importar: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    ev.target.value = '';
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    if (!confirm('Tem certeza? Todo o progresso será apagado deste navegador.')) return;
+    state = {};
+    localStorage.removeItem(STORAGE_KEY);
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

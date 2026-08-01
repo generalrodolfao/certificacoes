@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Databricks Data Engineer Associate (DEA) — 30 Questões</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #FF3621;
+            --color-secondary: #44B9D6;
+            --color-accent: #FF8A5C;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-wrong: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #FF3621, #FF8A5C);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: var(--typography-font-body);
+            overflow: hidden;
+        }
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+            }
+        }
+        .slide {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 48px 56px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s;
+            background: var(--color-background);
+            overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content {
+            width: 100%;
+            max-width: 960px;
+            max-height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+        }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(20px, 3vw, 36px); }
+        .slide-title {
+            font-size: clamp(30px, 4.6vw, 58px);
+            background: var(--primitive-gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+        .slide-sub {
+            font-size: clamp(16px, 2vw, 24px);
+            color: var(--color-muted);
+        }
+        .question-number {
+            display: inline-block;
+            background: var(--primitive-gradient-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            -webkit-text-fill-color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .question-text {
+            font-size: clamp(15px, 1.9vw, 23px);
+            font-weight: 600;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            margin-top: 4px;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 17px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: clamp(13px, 1.35vw, 17px);
+            line-height: 1.3;
+        }
+        .option:hover { border-color: var(--color-primary); background: #26202E; }
+        .option.selected { border-color: var(--color-primary); background: #26202E; }
+        .option .letter {
+            flex-shrink: 0;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .option.selected .letter { background: var(--color-primary); }
+        .option.correct { border-color: var(--color-correct); background: rgba(76,175,80,0.12); }
+        .option.correct .letter { background: var(--color-correct); }
+        .option.wrong { border-color: var(--color-wrong); background: rgba(244,67,54,0.12); }
+        .option.wrong .letter { background: var(--color-wrong); }
+        .feedback {
+            margin-top: 8px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: clamp(12px, 1.15vw, 15px);
+            text-align: left;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.correct { background: rgba(76,175,80,0.15); border-left: 4px solid var(--color-correct); }
+        .feedback.wrong { background: rgba(244,67,54,0.15); border-left: 4px solid var(--color-wrong); }
+        .feedback .explain { display: block; margin-top: 6px; color: var(--color-muted); font-size: 0.92em; }
+        .check-btn {
+            align-self: flex-start;
+            padding: 10px 24px;
+            background: var(--color-primary);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .check-btn:hover { background: #FF8A5C; color: #0B0E14; }
+        .check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .domain-tag {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .domain-plataforma { background: rgba(221,160,221,0.2); color: #DDA0DD; }
+        .domain-ingestao { background: rgba(77,182,172,0.2); color: #4DB6AC; }
+        .domain-transformacao { background: rgba(100,181,246,0.2); color: #64B5F6; }
+        .domain-jobs { background: rgba(255,179,71,0.2); color: #FFB347; }
+        .domain-cicd { background: rgba(129,199,132,0.2); color: #81C784; }
+        .domain-troubleshooting { background: rgba(255,138,128,0.2); color: #FF8A80; }
+        .domain-governanca { background: rgba(206,147,216,0.2); color: #CE93D8; }
+
+        .tag-difficulty {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .diff-easy { background: rgba(76,175,80,0.2); color: var(--color-correct); }
+        .diff-med { background: rgba(255,193,7,0.2); color: #FFC107; }
+        .diff-hard { background: rgba(244,67,54,0.2); color: var(--color-wrong); }
+        .multi-hint {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(68,185,214,0.2);
+            color: var(--color-secondary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .stat-card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number { font-size: clamp(28px, 4vw, 52px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: var(--color-muted); font-size: clamp(11px, 1vw, 14px); margin-top: 4px; }
+        .score-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--color-card);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+            background: var(--primitive-gradient-primary);
+        }
+
+        .question-review {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+        .question-review .qr-q { font-weight: 600; margin-bottom: 6px; }
+        .question-review .qr-a { color: var(--color-muted); margin-top: 4px; }
+        .question-review .qr-e { color: #C9D2E8; font-size: 12.5px; margin-top: 6px; line-height: 1.4; }
+        .question-review .qr-status { font-weight: 700; }
+        .qr-status.correct { color: var(--color-correct); }
+        .qr-status.wrong { color: var(--color-wrong); }
+        .qr-answer { color: var(--color-primary); font-weight: 700; }
+
+        .chart-container {
+            width: min(80%, 500px);
+            height: clamp(180px, 30vh, 280px);
+            margin: 0 auto;
+        }
+
+        .tag-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: var(--color-primary);
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+        .nav-controls {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 14px; min-width: 140px; text-align: center; }
+
+        .gabarito-btn {
+            padding: 10px 24px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .gabarito-btn:hover { border-color: var(--color-primary); background: rgba(255,54,33,0.15); }
+        .gabarito-box {
+            width: 100%;
+            max-height: 340px;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .gabarito-box.show { display: flex; }
+
+        @media (max-width: 768px) {
+            .slide { padding: 28px 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .slide { padding: 20px 14px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .option { padding: 10px 14px; }
+        }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-deck">
+
+<!-- ========================= SLIDE 1: CAPA ========================= -->
+<div class="slide active">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(40px, 8vw, 80px); margin-bottom: 8px;">📊</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Simulado Databricks Data Engineer Associate</h1>
+        <p style="font-size: clamp(18px, 2.5vw, 28px); color: var(--color-secondary); animation-delay: 0.2s;">Databricks Certified Data Engineer Associate — DEA (mai/2026)</p>
+        <p style="color: var(--color-muted); font-size: clamp(14px, 1.6vw, 20px); animation-delay: 0.3s;">30 questões · 7 domínios · Aprovação ≥ 70%</p>
+        <div style="margin-top: 16px; animation-delay: 0.4s;">
+            <span class="domain-tag domain-plataforma">Plataforma (2)</span>
+            <span class="domain-tag domain-ingestao">Ingestão (6)</span>
+            <span class="domain-tag domain-transformacao">Transformação (7)</span>
+            <span class="domain-tag domain-jobs">Lakeflow Jobs (5)</span>
+            <span class="domain-tag domain-cicd">CI/CD (3)</span>
+            <span class="domain-tag domain-troubleshooting">Troubleshooting (3)</span>
+            <span class="domain-tag domain-governanca">Governança (4)</span>
+        </div>
+        <p style="color: var(--color-muted); font-size: 14px; margin-top: 24px; animation-delay: 0.5s;">Use ← → ou clique para navegar · Selecione a alternativa e clique em "Verificar"</p>
+    </div>
+</div>
+
+<!-- ========================= SLIDE 2: INSTRUÇÕES ========================= -->
+<div class="slide">
+    <div class="slide-content">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📋 Instruções</h2>
+        <div style="text-align: left; font-size: clamp(14px, 1.4vw, 18px); display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+            <p>✅ <strong>30 questões</strong> no estilo da DEA (exam guide 04/05/2026), distribuídas pelos 7 domínios conforme os pesos oficiais</p>
+            <p>✅ <strong>7 domínios:</strong> Plataforma (2) · Ingestão e Carga (6) · Transformação e Modelagem (7) · Lakeflow Jobs (5) · CI/CD (3) · Troubleshooting (3) · Governança e Segurança (4)</p>
+            <p>✅ Questões com <strong>"Marque as 2 opções"</strong> exigem selecionar duas alternativas — como na prova real</p>
+            <p>✅ Clique na(s) alternativa(s) e depois em <strong>"Verificar"</strong> para ver a explicação</p>
+            <p>✅ Use as setas do teclado ← → ou as setas da navegação</p>
+            <p>✅ Ao final, veja seu <strong>desempenho por domínio</strong> com gráfico radar, revisão e gabarito completo</p>
+            <p style="color: var(--color-muted);">⏱ Prova real: 45 questões pontuadas em 90 min · US$ 200 · validade 2 anos · nota de corte não publicada (~70% é a estimativa da comunidade) · Tempo sugerido para o simulado: 25-30 min</p>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= D1: DATABRICKS INTELLIGENCE PLATFORM (Q1-Q2) ========================= -->
+
+<!-- Q1 -->
+<div class="slide" data-q="1" data-answer="B" data-explain="O Delta Lake é a camada transacional do Data Intelligence Platform: transações ACID, time travel (VERSION AS OF) e evolução de schema sobre cloud object storage. Unity Catalog é governança; Streaming é processamento; Lakeflow Jobs é orquestração.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 1</span>
+            <span class="domain-tag domain-plataforma">Databricks Intelligence Platform</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual componente do Databricks Data Intelligence Platform fornece transações ACID, time travel e evolução de schema sobre dados em cloud object storage?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Unity Catalog</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Delta Lake</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Apache Spark Structured Streaming</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Lakeflow Jobs</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q2 -->
+<div class="slide" data-q="2" data-answer="C" data-explain="O SQL Warehouse (Databricks SQL) é o compute dedicado a consultas SQL analíticas/BI com baixa latência e Photon. Job clusters servem para jobs agendados; all-purpose para notebooks interativos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 2</span>
+            <span class="domain-tag domain-plataforma">Databricks Intelligence Platform</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma equipe de BI quer executar consultas SQL analíticas com baixa latência sobre o lakehouse, de forma gerenciada e sem escrever código Python. Qual tipo de compute deve ser provisionado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> All-purpose cluster</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Job cluster</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> SQL Warehouse (Databricks SQL)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Classic cluster com Photon desabilitado</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= D2: DATA INGESTION AND LOADING (Q3-Q8) ========================= -->
+
+<!-- Q3 -->
+<div class="slide" data-q="3" data-answer="B" data-explain="O Auto Loader (fonte cloudFiles) detecta automaticamente novos arquivos em cloud object storage via directory listing ou file notification, ingere incrementalmente e suporta inferência/evolução de schema — ideal para chegada contínua.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 3</span>
+            <span class="domain-tag domain-ingestao">Data Ingestion and Loading</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma empresa recebe arquivos JSON incrementais em um bucket S3 a cada poucos minutos e precisa ingeri-los continuamente, detectando novos arquivos sem reprocessar os antigos. Qual solução nativa é a mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> COPY INTO executado uma única vez</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Auto Loader (cloudFiles)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> JDBC/ODBC em notebook</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Lakeflow Connect (managed connector)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q4 -->
+<div class="slide" data-q="4" data-answer="C" data-explain="O COPY INTO é o comando SQL idempotente e incremental para carregar arquivos de cloud object storage (S3/ADLS/GCS) em tabelas governadas por Unity Catalog — re-executar não duplica dados.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 4</span>
+            <span class="domain-tag domain-ingestao">Data Ingestion and Loading</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Um engenheiro quer carregar um grande volume de arquivos CSV de S3 para uma tabela Delta governada por Unity Catalog, usando SQL, e poder re-executar o comando com segurança sem duplicar dados. Qual abordagem atende?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Auto Loader em modo streaming</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> spark.read + write com mode('overwrite')</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> COPY INTO</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Lakeflow Connect standard connector</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q5 -->
+<div class="slide" data-q="5" data-answer="D" data-explain="O Lakeflow Connect oferece conectores managed e standard para fontes empresariais (Salesforce, SQL Server, Workday, ServiceNow), entregando dados em tabelas governadas por Unity Catalog. Auto Loader/COPY INTO são para arquivos em cloud storage.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 5</span>
+            <span class="domain-tag domain-ingestao">Data Ingestion and Loading</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma organização precisa ingerir dados de fontes empresariais (Salesforce, SQL Server e Workday) em tabelas governadas por Unity Catalog, usando conectores gerenciados pela Databricks. Qual ferramenta é a indicada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Auto Loader</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> COPY INTO</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> spark.read.format('parquet')</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Lakeflow Connect (standard e managed connectors)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q6 -->
+<div class="slide" data-q="6" data-answer="B" data-explain="O modo padrão no batch é 'addNewColumns', que adiciona novas colunas automaticamente sem falhar. 'rescue' preserva tipos incompatíveis em _rescued_data; 'failOnNewColumns' falha.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 6</span>
+            <span class="domain-tag domain-ingestao">Data Ingestion and Loading</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um job do Auto Loader está ingerindo JSON, mas arquivos novos podem ganhar colunas. O engenheiro quer que a ingestão continue e as colunas novas sejam adicionadas à tabela. Qual configuração de evolução de schema?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> schemaEvolutionMode = 'failOnNewColumns'</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> schemaEvolutionMode = 'addNewColumns'</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> schemaEvolutionMode = 'rescue'</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> cloudFiles.mergeSchema = 'false'</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q7 -->
+<div class="slide" data-q="7" data-answer="C" data-explain="O modo 'rescue' move registros com tipo incompatível (ex.: string onde se esperava int) para a coluna _rescued_data, permitindo que o pipeline continue. addNewColumns apenas adiciona colunas novas — não trata tipos incompatíveis.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 7</span>
+            <span class="domain-tag domain-ingestao">Data Ingestion and Loading</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Um job do Auto Loader falhou porque um arquivo continha uma coluna com tipo incompatível (string onde se esperava inteiro). O engenheiro quer que o job continue, preservando o registro problemático para inspeção. Qual modo de evolução de schema?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> addNewColumns</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> failOnNewColumns</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> rescue</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> none</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q8 -->
+<div class="slide" data-q="8" data-answer="A,C" data-multi="true" data-explain="Auto Loader é a opção para ingestão incremental contínua com detecção automática de novos arquivos. COPY INTO é idempotente: o tracking interno de arquivos já processados impede duplicação. Auto Loader não usa JDBC e COPY INTO não é a escolha para streaming contínuo.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 8</span>
+            <span class="domain-tag domain-ingestao">Data Ingestion and Loading</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções corretas sobre Auto Loader e COPY INTO.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Auto Loader é ideal para ingestão incremental contínua, com detecção automática de novos arquivos em cloud storage</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> COPY INTO é a escolha certa para ingestão em streaming contínuo com schema evoluindo a cada minuto</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> COPY INTO pode ser re-executado com segurança sem duplicar dados, graças ao tracking de arquivos já processados</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Auto Loader só funciona com fontes JDBC</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= D3: DATA TRANSFORMATION AND MODELING (Q9-Q15) ========================= -->
+
+<!-- Q9 -->
+<div class="slide" data-q="9" data-answer="A" data-explain="A camada bronze armazena os dados brutos como recebidos, fiéis à origem e append-only. Silver é limpa/deduplicada e gold é agregada para consumo.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 9</span>
+            <span class="domain-tag domain-transformacao">Data Transformation and Modeling</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Na arquitetura Medallion, qual camada deve armazenar os dados brutos exatamente como recebidos da fonte, sem limpeza?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Bronze</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Silver</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Gold</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> External</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q10 -->
+<div class="slide" data-q="10" data-answer="B" data-explain="dropDuplicates(['order_id']) remove linhas duplicadas considerando apenas as colunas indicadas (chave de negócio). Sem argumento, remove linhas inteiramente idênticas.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 10</span>
+            <span class="domain-tag domain-transformacao">Data Transformation and Modeling</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Ao construir a camada silver, um engenheiro precisa remover pedidos duplicados considerando apenas a coluna order_id. Qual código PySpark realiza essa deduplicação?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> df.dropna(subset=['order_id'])</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> df.dropDuplicates(['order_id'])</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> df.filter(col('order_id').isNotNull())</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> df.groupBy('order_id').pivot('order_id')</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q11 -->
+<div class="slide" data-q="11" data-answer="C" data-explain="A camada silver contém dados limpos, deduplicados e padronizados (tipos corretos, nulos tratados). Bronze é bruta e gold é agregada para BI.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 11</span>
+            <span class="domain-tag domain-transformacao">Data Transformation and Modeling</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual camada da arquitetura Medallion é caracterizada por dados limpos, deduplicados, com tipos de dados padronizados e regras de qualidade aplicadas?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Bronze</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Gold</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Silver</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Streaming</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q12 -->
+<div class="slide" data-q="12" data-answer="A" data-explain="Para unir uma tabela de dimensão pequena a uma tabela grande, o broadcast join (hint BROADCAST) envia a pequena para todos os executors e evita o shuffle — a estratégia mais eficiente nesse cenário.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 12</span>
+            <span class="domain-tag domain-transformacao">Data Transformation and Modeling</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um engenheiro precisa juntar uma tabela de dimensão pequena (5 MB) com uma tabela de fatos de bilhões de linhas, minimizando o shuffle. Qual estratégia é a mais eficiente?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Broadcast join com hint BROADCAST na tabela de dimensão</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Sort-merge join com re-particionação manual de ambas</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Cross join seguido de filtro por igualdade</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> df.union com as duas tabelas</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q13 -->
+<div class="slide" data-q="13" data-answer="D" data-explain="O MERGE do Delta Lake é o padrão para UPSERT (CDC): atualiza linhas existentes e insere novas em uma única operação transacional. insert/overwrite não atualizam; append só insere.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 13</span>
+            <span class="domain-tag domain-transformacao">Data Transformation and Modeling</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma tabela Delta recebe mudanças de um sistema origem (novos pedidos e atualizações de status). O engenheiro quer aplicar as mudanças de forma que registros existentes sejam atualizados e novos sejam inseridos, sem duplicar. Qual operação?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> INSERT OVERWRITE</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> df.write.mode('append')</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> VACUUM</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> MERGE</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q14 -->
+<div class="slide" data-q="14" data-answer="C" data-explain="A MATERIALIZED VIEW é recomputada em lote (full refresh) a cada atualização — ideal para agregados gold. A STREAMING TABLE é processada incrementalmente (streaming).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 14</span>
+            <span class="domain-tag domain-transformacao">Data Transformation and Modeling</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Em um pipeline declarativo (Lakeflow Spark Declarative Pipelines, ex-DLT), qual objeto é apropriado para agregados da camada gold recomputados em lote (full refresh) a cada atualização?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> STREAMING TABLE</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> VIEW</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> MATERIALIZED VIEW</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Managed table simples</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q15 -->
+<div class="slide" data-q="15" data-answer="B,D" data-multi="true" data-explain="O comportamento padrão ao violar uma expectativa é WARN (registra e mantém a linha). ON VIOLATION DROP ROW remove a linha; ON VIOLATION FAIL UPDATE faz o pipeline falhar. Expectativas se aplicam a tabelas streaming e views materializadas.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 15</span>
+            <span class="domain-tag domain-transformacao">Data Transformation and Modeling</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções corretas sobre expectativas de qualidade (expectations) no Lakeflow Spark Declarative Pipelines.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> O comportamento padrão ao violar uma expectativa é falhar o pipeline inteiro</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> ON VIOLATION DROP ROW remove a linha que violou a expectativa</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Expectativas só podem ser aplicadas a dados em streaming</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> ON VIOLATION FAIL UPDATE faz o pipeline falhar quando a condição é violada</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= D4: WORKING WITH LAKEFLOW JOBS (Q16-Q20) ========================= -->
+
+<!-- Q16 -->
+<div class="slide" data-q="16" data-answer="A" data-explain="O trigger Scheduled é time-based: dispara em horário recorrente definido (ex.: todo dia às 06:00), independentemente da disponibilidade dos dados.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 16</span>
+            <span class="domain-tag domain-jobs">Working with Lakeflow Jobs</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma equipe quer que um job do Lakeflow Jobs seja executado todo dia às 06:00 da manhã, independentemente de quando os dados chegam. Qual tipo de trigger deve ser usado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Scheduled (time-based)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> File arrival (data-driven)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Table update (data-driven)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Manual apenas</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q17 -->
+<div class="slide" data-q="17" data-answer="B" data-explain="O trigger de file arrival (data-driven) dispara o job assim que um novo arquivo chega no local monitorado — adequado quando a disponibilidade dos dados é irregular e evita rodar job vazio.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 17</span>
+            <span class="domain-tag domain-jobs">Working with Lakeflow Jobs</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Os arquivos de entrada chegam em horários imprevisíveis ao longo do dia, e o job só deve processar quando houver dados novos para não rodar vazio. Qual trigger é o mais adequado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Scheduled (time-based)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> File arrival (data-driven)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Continuous streaming interno</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Trigger por dashboard</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q18 -->
+<div class="slide" data-q="18" data-answer="C" data-explain="Tarefas condicionais (branching/looping) são recursos de control flow do Lakeflow Jobs: permitem executar ou pular etapas com base em uma condição (ex.: resultado de uma tarefa anterior). Retry apenas re-tenta a mesma tarefa.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 18</span>
+            <span class="domain-tag domain-jobs">Working with Lakeflow Jobs</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Um pipeline só deve processar os dados do dia se a tarefa de extração confirmar que os dados chegaram; caso contrário, a etapa de transformação deve ser pulada sem falhar o job. Qual recurso do Lakeflow Jobs implementa isso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Retry policy com backoff</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Job parameters fixos</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Tarefa condicional (branching/looping)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Cluster policy personalizada</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q19 -->
+<div class="slide" data-q="19" data-answer="D" data-explain="As dependências entre tarefas são definidas no DAG task graph do Lakeflow Jobs: a tarefa B só inicia após A concluir, e C após B. A ordenação é declarada pelas dependências, não pela ordem manual.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 19</span>
+            <span class="domain-tag domain-jobs">Working with Lakeflow Jobs</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um job tem 3 tarefas: a tarefa B só pode iniciar depois que A terminar, e a C depois de B. Como o engenheiro configura essa sequência no Lakeflow Jobs?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Definindo todas como independentes e rodando manualmente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Usando o mesmo cluster e aguardando sleep entre tarefas</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Criando 3 jobs separados sem relação</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Definindo dependências no DAG task graph (B depende de A; C depende de B)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q20 -->
+<div class="slide" data-q="20" data-answer="A,B" data-multi="true" data-explain="Time-based (scheduled) dispara por relógio em horário recorrente; data-driven (file arrival/table update) dispara quando novos dados chegam. Data-driven não segue apenas o relógio, e time-based é ruim quando a chegada dos dados é irregular.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 20</span>
+            <span class="domain-tag domain-jobs">Working with Lakeflow Jobs</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções corretas sobre triggers do Lakeflow Jobs.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> O trigger time-based executa em horário agendado, independentemente da disponibilidade dos dados</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> O trigger data-driven (file arrival / table update) inicia o job quando novos dados chegam</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> O trigger data-driven ignora a chegada de dados e segue apenas o relógio</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O trigger time-based é o mais indicado quando a chegada dos dados é irregular</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= D5: IMPLEMENTING CI/CD (Q21-Q23) ========================= -->
+
+<!-- Q21 -->
+<div class="slide" data-q="21" data-answer="B" data-explain="Os Declarative Automation Bundles (ex-Databricks Asset Bundles) empacotam, configuram e promovem Lakeflow Jobs, pipelines declarativos e outros assets entre dev/test/prod com variáveis por ambiente.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 21</span>
+            <span class="domain-tag domain-cicd">Implementing CI/CD</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma equipe quer empacotar jobs e pipelines em arquivos declarativos e promover o mesmo código entre os ambientes dev, test e prod, com configurações diferentes por ambiente. Qual artefato atende?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Lakeflow Jobs run history</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Declarative Automation Bundles (ex-DABs)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> SQL Warehouse</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Delta Live Tables classic</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q22 -->
+<div class="slide" data-q="22" data-answer="C" data-explain="O Databricks CLI automatiza o CI/CD: valida e implanta bundles (databricks bundle validate/deploy) e gerencia assets do workspace em pipelines automatizados.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 22</span>
+            <span class="domain-tag domain-cicd">Implementing CI/CD</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Em um pipeline de CI/CD automatizado (GitHub Actions), a equipe precisa validar e implantar um bundle de forma scriptável. Qual ferramenta de linha de comando faz isso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> AWS CLI</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> kubectl</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Databricks CLI (databricks bundle deploy)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> az datafactory CLI</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q23 -->
+<div class="slide" data-q="23" data-answer="A" data-explain="Databricks Git Folders (ex-Repos) versionam código de notebooks/SQL integrados ao Git, permitindo branches, commits e pull requests direto no workspace.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 23</span>
+            <span class="domain-tag domain-cicd">Implementing CI/CD</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">O time precisa versionar os notebooks de um pipeline e colaborar com branches, commits e pull requests sem sair do Databricks. Qual recurso integra o Git ao workspace?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Databricks Git Folders (ex-Repos)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Lakeflow Connect</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Unity Catalog metastore</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Photon engine</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= D6: TROUBLESHOOTING, MONITORING AND OPTIMIZATION (Q24-Q26) ========================= -->
+
+<!-- Q24 -->
+<div class="slide" data-q="24" data-answer="B" data-explain="Tarefas com durações muito desiguais em um estágio (1 tarefa demora muito mais que as demais) indicam data skew: alguns partitions concentram muito mais dados que outros.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 24</span>
+            <span class="domain-tag domain-troubleshooting">Troubleshooting, Monitoring and Optimization</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Ao analisar o Spark UI, um engenheiro observa que em um estágio uma única tarefa leva 5 minutos enquanto as demais levam 20 segundos. Qual problema isso indica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Disk spilling uniforme</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Data skew (partições com dados desbalanceados)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Cluster sem Photon habilitado</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Ausência de checkpoint</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q25 -->
+<div class="slide" data-q="25" data-answer="C" data-explain="O primeiro passo para diagnosticar um OutOfMemoryError é analisar as métricas por estágio no Spark UI (skew, shuffle, disk spilling) — aumentar memória às cegas esconde a causa real.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 25</span>
+            <span class="domain-tag domain-troubleshooting">Troubleshooting, Monitoring and Optimization</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um job falhou com OutOfMemoryError. Qual é o primeiro passo mais adequado para diagnosticar a causa (ex.: skew, shuffle excessivo, spill)?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Aumentar spark.driver.memory sem investigar</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Reiniciar o cluster e tentar de novo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Analisar as métricas por estágio no Spark UI</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Rebaixar o runtime para versão antiga</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q26 -->
+<div class="slide" data-q="26" data-answer="D" data-explain="A view de run history do Lakeflow Jobs compara o tempo de execução atual com os baselines históricos, permitindo detectar tendências de lentidão e regressões de performance.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 26</span>
+            <span class="domain-tag domain-troubleshooting">Troubleshooting, Monitoring and Optimization</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Um job está demorando mais que o normal. Para verificar se houve regressão, o engenheiro quer comparar o tempo da execução atual com os tempos históricos do mesmo job. Onde ele faz isso?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> No event log do Delta Lake</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> No Storage Explorer do object storage</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> No Catálogo do Unity Catalog</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> No run history do Lakeflow Jobs</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= D7: GOVERNANCE AND SECURITY (Q27-Q30) ========================= -->
+
+<!-- Q27 -->
+<div class="slide" data-q="27" data-answer="A" data-explain="Em tabelas managed, o Unity Catalog gerencia o ciclo de vida: DROP TABLE apaga os arquivos de dados. Em tabelas external, DROP só remove o registro de metadata.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 27</span>
+            <span class="domain-tag domain-governanca">Governance and Security</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual afirmação descreve corretamente o comportamento de uma tabela MANAGED no Unity Catalog?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> O Unity Catalog gerencia o ciclo de vida: DROP TABLE apaga os arquivos de dados</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Os dados vivem em um caminho externo que você controla</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> DROP TABLE nunca apaga os arquivos de dados</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Não pode receber GRANT de permissões</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q28 -->
+<div class="slide" data-q="28" data-answer="B" data-explain="Em tabelas external, os dados residem em um caminho/cloud storage que você controla e o UC apenas registra o metadata — por isso DROP TABLE não apaga os arquivos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 28</span>
+            <span class="domain-tag domain-governanca">Governance and Security</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma tabela external aponta para dados em um caminho de cloud storage controlado pela equipe. O que acontece ao executar DROP TABLE nessa tabela?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Os arquivos de dados são apagados permanentemente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Somente o registro/metadata é removido; os arquivos permanecem</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A tabela vira managed automaticamente</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O comando falha por segurança</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q29 -->
+<div class="slide" data-q="29" data-answer="C" data-explain="GRANT SELECT ON TABLE ... TO analysts concede leitura sobre a tabela ao grupo analysts. REVOKE remove e DENY nega explicitamente.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 29</span>
+            <span class="domain-tag domain-governanca">Governance and Security</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">O time de analytics precisa apenas de leitura sobre a tabela main.default.orders. Qual comando concede essa permissão ao grupo analysts?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> REVOKE SELECT ON TABLE main.default.orders FROM analysts</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> GRANT OWNERSHIP ON TABLE main.default.orders TO analysts</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> GRANT SELECT ON TABLE main.default.orders TO analysts</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> CREATE TABLE analysts.main.default.orders AS SELECT *</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q30 -->
+<div class="slide" data-q="30" data-answer="A,B" data-multi="true" data-explain="Column masking aplica mascaramento dinâmico em nível de coluna (função executada na consulta) e row filters limitam as linhas visíveis por usuário — os dois são recursos de segurança fina do Unity Catalog (modelo ABAC).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 30</span>
+            <span class="domain-tag domain-governanca">Governance and Security</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+            <span class="multi-hint">Marque as 2 opções</span>
+        </div>
+        <p class="question-text">Marque as 2 opções corretas sobre segurança fina no Unity Catalog.</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Column masking aplica mascaramento dinâmico em nível de coluna (ex.: CPF mascarado na consulta)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Row filters limitam as linhas visíveis por usuário (row-level security)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Tabelas managed nunca podem receber permissões</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> GRANT só funciona em tabelas external</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= RESULTADOS ========================= -->
+<div class="slide" id="results-slide">
+    <div class="slide-content" style="gap: 10px; overflow-y: auto; max-height: 100%; padding: 10px 0;">
+        <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📊 Resultado Final</h2>
+
+        <div class="stats-grid" id="resultsStats"></div>
+
+        <div style="width: 100%; margin-top: 4px;">
+            <p style="color: var(--color-muted); font-size: 13px; margin-bottom: 4px;">Pontuação geral (aprovação ≥ 70%)</p>
+            <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+        </div>
+
+        <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span id="scoreText" style="font-weight: 700; font-size: clamp(18px, 2.5vw, 28px);"></span>
+                <span id="statusText" style="font-weight: 600;"></span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+
+        <div style="width: 100%; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <button class="gabarito-btn no-nav" onclick="toggleGabarito()">📝 Mostrar Gabarito Final</button>
+        </div>
+        <div class="gabarito-box" id="gabaritoBox"></div>
+
+        <div id="reviewList" style="width: 100%; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 4px;"></div>
+    </div>
+</div>
+
+</div><!-- /.slide-deck -->
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">33</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+const answers = {};
+const selections = {};
+const feedbacks = {};
+
+document.querySelectorAll('.slide[data-q]').forEach(s => {
+    const q = s.dataset.q;
+    answers[q] = s.dataset.answer;
+});
+
+function selectOption(el) {
+    const slide = el.closest('.slide');
+    const multi = slide.dataset.multi === 'true';
+    const container = slide.querySelector('.options');
+
+    if (multi) {
+        el.classList.toggle('selected');
+    } else {
+        container.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+    const selected = slide.querySelectorAll('.option.selected');
+    slide.querySelector('.check-btn').disabled = selected.length === 0;
+}
+
+function checkAnswer(btn) {
+    const slide = btn.closest('.slide');
+    const q = slide.dataset.q;
+    const multi = slide.dataset.multi === 'true';
+    const selected = slide.querySelectorAll('.option.selected');
+    if (!selected.length) return;
+
+    const correctSet = answers[q].split(',').map(l => l.trim()).sort();
+    const chosenSet = Array.from(selected).map(o => o.dataset.opt).sort();
+    const correct = correctSet.join(', ');
+    const chosen = chosenSet.join(', ');
+    const feedback = slide.querySelector('.feedback');
+    const options = slide.querySelectorAll('.option');
+    const explain = slide.dataset.explain || '';
+
+    options.forEach(o => {
+        o.style.cursor = 'default';
+        o.onclick = null;
+    });
+
+    const ok = chosen === correctSet.join(',');
+    correctSet.forEach(l => {
+        options.forEach(o => { if (o.dataset.opt === l) o.classList.add('correct'); });
+    });
+    if (!ok) {
+        selected.forEach(o => {
+            if (!correctSet.includes(o.dataset.opt)) o.classList.add('wrong');
+        });
+    }
+
+    if (ok) {
+        feedback.className = 'feedback show correct';
+        feedback.innerHTML = '<strong>✅ Correto!</strong><span class="explain">' + explain + '</span>';
+        selections[q] = true;
+    } else {
+        feedback.className = 'feedback show wrong';
+        feedback.innerHTML = '<strong>❌ Incorreto. Resposta(s) correta(s): ' + correct + '.</strong><span class="explain">' + explain + '</span>';
+        selections[q] = false;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '✓ Verificado';
+    feedbacks[q] = true;
+}
+
+function nextSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx < slides.length - 1) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx + 1].classList.add('active');
+        updateCounter(currentIdx + 2);
+        if (slides[currentIdx + 1].id === 'results-slide') buildResults();
+    }
+}
+
+function prevSlide() {
+    const slides = document.querySelectorAll('.slide');
+    let currentIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+    if (currentIdx > 0) {
+        slides[currentIdx].classList.remove('active');
+        slides[currentIdx - 1].classList.add('active');
+        updateCounter(currentIdx);
+    }
+}
+
+function updateCounter(n) {
+    const slides = document.querySelectorAll('.slide');
+    const active = slides[n - 1];
+    const qNum = active ? active.dataset.q : null;
+    document.getElementById('current').textContent = qNum ? ('Questão ' + qNum + ' de 30') : n;
+    const total = slides.length;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.option') && !e.target.closest('.check-btn') && !e.target.closest('.no-nav')) nextSlide();
+});
+
+function toggleGabarito() {
+    const box = document.getElementById('gabaritoBox');
+    box.classList.toggle('show');
+    if (box.classList.contains('show') && !box.dataset.built) {
+        buildGabarito();
+        box.dataset.built = '1';
+    }
+}
+
+const domRanges = {
+    'Plataforma': [1, 2],
+    'Ingestão e Carga': [3, 8],
+    'Transformação e Modelagem': [9, 15],
+    'Lakeflow Jobs': [16, 20],
+    'Implementando CI/CD': [21, 23],
+    'Troubleshooting e Otimização': [24, 26],
+    'Governança e Segurança': [27, 30]
+};
+const qToDom = {};
+Object.entries(domRanges).forEach(([name, r]) => {
+    for (let q = r[0]; q <= r[1]; q++) qToDom[q] = name;
+});
+
+function buildGabarito() {
+    let html = '<p style="color: var(--color-muted); font-size: 13px; text-align: left;">Gabarito completo — resposta correta e explicação de cada questão:</p>';
+    const allQ = [];
+    for (let q = 1; q <= 30; q++) allQ.push(q);
+    allQ.forEach(q => {
+        const slide = document.querySelector('.slide[data-q="' + q + '"]');
+        if (!slide) return;
+        const ans = slide.dataset.answer;
+        const exp = slide.dataset.explain || '';
+        html += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} (${qToDom[q]}): <span class="qr-answer">Resposta: ${ans}</span></div>
+                <div class="qr-e">${exp}</div>
+            </div>
+        `;
+    });
+    document.getElementById('gabaritoBox').innerHTML = html;
+}
+
+function buildResults() {
+    const allQ = [];
+    for (let q = 1; q <= 30; q++) allQ.push(q);
+    const total = Object.keys(selections).length;
+    const correct = Object.values(selections).filter(v => v === true).length;
+    const wrong = total - correct;
+    const unanswered = allQ.length - total;
+    const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+    const passed = pct >= 70;
+
+    document.getElementById('resultsStats').innerHTML = `
+        <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">Respondidas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #4CAF50; background: none; color: #4CAF50;">${correct}</div><div class="stat-label">Corretas</div></div>
+        <div class="stat-card"><div class="stat-number" style="-webkit-text-fill-color: #F44336; background: none; color: #F44336;">${wrong}</div><div class="stat-label">Incorretas</div></div>
+        <div class="stat-card"><div class="stat-number">${pct}%</div><div class="stat-label">Aproveitamento</div></div>
+    `;
+
+    document.getElementById('scoreFill').style.width = pct + '%';
+    document.getElementById('scoreText').innerHTML = passed ? '🎉 Aprovado!' : '📚 Precisa estudar mais';
+    document.getElementById('statusText').innerHTML = passed
+        ? '<span style="color: #4CAF50;">✓ Acima de 70% — bom sinal para a DEA! Lembre: a nota de corte real não é publicada (~70% é a estimativa da comunidade)</span>'
+        : '<span style="color: #F44336;">✗ Abaixo de 70% — revise os domínios com desempenho baixo (prova real: 45 questões em 90 min)</span>';
+
+    function domStats(list) {
+        const corretas = list.filter(q => selections[q] === true).length;
+        const totalDom = list.filter(q => selections[q] !== undefined).length;
+        return totalDom > 0 ? Math.round(corretas / totalDom * 100) : 0;
+    }
+
+    if (window.resultChart) window.resultChart.destroy();
+    window.resultChart = new Chart(document.getElementById('resultChart'), {
+        type: 'radar',
+        data: {
+            labels: Object.keys(domRanges),
+            datasets: [{
+                label: 'Aproveitamento (%)',
+                data: Object.entries(domRanges).map(([name, r]) => domStats([...Array(r[1] - r[0] + 1).keys()].map(i => i + r[0]))),
+                backgroundColor: 'rgba(255,54,33,0.15)',
+                borderColor: '#FF3621',
+                borderWidth: 2,
+                pointBackgroundColor: ['#DDA0DD', '#4DB6AC', '#64B5F6', '#FFB347', '#81C784', '#FF8A80', '#CE93D8'],
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    ticks: { color: '#8B95B0', backdropColor: 'transparent' },
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    pointLabels: { color: '#E8EAF0', font: { size: 11 } }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    let reviewHtml = '';
+    allQ.forEach(q => {
+        if (selections[q] === undefined) return;
+        const status = selections[q] ? '✅' : '❌';
+        const statusClass = selections[q] ? 'correct' : 'wrong';
+        const ans = answers[q];
+        const exp = document.querySelector('.slide[data-q="' + q + '"]').dataset.explain || '';
+        reviewHtml += `
+            <div class="question-review">
+                <div class="qr-q">Q${q} (${qToDom[q]}): <span class="qr-status ${statusClass}">${status} ${selections[q] ? 'Correta' : 'Incorreta'}</span></div>
+                <div class="qr-a">Resposta correta: <span class="qr-answer">${ans}</span></div>
+                <div class="qr-e">${exp}</div>
+            </div>
+        `;
+    });
+    document.getElementById('reviewList').innerHTML = reviewHtml;
+}
+
+// Initialize
+let totalSlides = document.querySelectorAll('.slide').length;
+document.getElementById('total').textContent = totalSlides;
+document.getElementById('progressBar').style.width = (1 / totalSlides * 100) + '%';
+</script>
+</body>
+</html>

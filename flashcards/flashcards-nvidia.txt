@@ -1,0 +1,25 @@
+Quais são os dois níveis do programa de certificação NVIDIA 2026?	NVIDIA-Certified Associate (NCA) e NVIDIA-Certified Professional (NCP).
+Quanto custam as provas NVIDIA por nível?	US$ 125 (Associate); US$ 200 (Professional software/GenAI); US$ 400-500 (infra/operacional).
+Qual é o formato da NCA-GENL?	50-60 questões; 60 min; US$ 125; entrega remota proctorada via Certiverse.
+A NVIDIA publica nota numérica?	Não; resultado pass/fail (a comunidade estima corte ~70%).
+Qual domínio tem o maior peso no blueprint da NCA-GENL?	Core Machine Learning and AI Knowledge (30%); Software Development 24% e Experimentation 22%.
+Qual a validade das certificações NVIDIA e como renovar?	2 anos; renovação refazendo a prova na versão vigente.
+Quais os limites de tentativas por exame da NVIDIA?	Máximo de 5 tentativas em 12 meses e 14 dias de espera entre tentativas.
+Por que o self-attention é acelerável em GPU?	Reduz-se a multiplicações de matrizes (Q·K^T, softmax, ·V), altamente paralelas nos Tensor Cores.
+Qual o papel dos embeddings no RAG?	Representar textos como vetores densos que preservam similaridade semântica para busca vetorial (cosseno).
+Quando usar RAG em vez de fine-tuning?	Para documentos dinâmicos com citação de fonte, sem custo de retreino.
+O que é um prompt few-shot?	Alguns exemplos entrada-saída no prompt para o modelo imitar o padrão sem atualizar os pesos.
+Quais os componentes essenciais de um agente em produção?	Modelo + raciocínio/planejamento + tool use + memória + avaliação + guardrails.
+O que são os Tensor Cores?	Unidades de hardware que aceleram matmul em precisão mista (FP16/FP8/BF16, NVFP4) via kernels CUDA.
+Qual ferramenta otimiza a inferência de LLM em produção?	TensorRT-LLM (fusão de kernels, quantização INT8/FP8/NVFP4 e grafo otimizado por GPU).
+Qual é a stack NVIDIA para LLM em produção?	NeMo Curator (dados) + NeMo Customizer/Framework (fine-tuning) + NeMo Guardrails + NIM (deploy sobre TensorRT-LLM/Triton).
+Qual certificação cobre agentes com orquestração e memória?	NCP-AAI (Professional Agentic AI; US$ 200; 90-120 min).
+Qual certificação profissional cobre treinamento distribuído e PEFT?	NCP-GENL (Professional Generative AI LLMs; US$ 200; 120 min).
+O que foi o DLAssociate?	Credencial acadêmica histórica via DLTP/NVAITC, descontinuada em favor do portfólio NCA/NCP.
+A certificação NVIDIA substitui certificação de nuvem?	Não; complementa, validando a camada GPU/modelo dentro de qualquer nuvem.
+Onde estão as GPUs NVIDIA nas nuvens públicas?	AWS EC2 p4/g5, Azure ND-series e GCP A3/A2.
+O que são os cursos do NVIDIA DLI?	Cursos do Deep Learning Institute (alguns gratuitos); certificado de conclusão não é certificação proctorada.
+Qual curso DLI gratuito é o mais valioso da trilha?	Building RAG Agents with LLMs (8-10 h, com GPU em nuvem).
+O que cobre a NCA-AIIO?	Infraestrutura de IA: GPU vs CPU, CUDA, clusters e virtualização de aceleradores (US$ 125; 50 questões).
+Qual a trilha de maior valor da NVIDIA em 2026?	NCA-GENL → NCP-GENL → NCP-AAI (LLMs → produção → agentes).
+Como conseguir desconto na NCA-GENL?	Cupons de 50% off distribuídos em webinars oficiais (prova cai para ~US$ 62,50).

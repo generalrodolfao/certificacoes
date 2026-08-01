@@ -4,6 +4,9 @@ Sua jornada de preparação para certificações de **nuvem, dados e inteligênc
 (AWS, Azure, GCP, Databricks, Anthropic, NVIDIA, Microsoft Copilot). Siga as etapas na
 ordem — cada uma tem links diretos para o material.
 
+> 🔗 **Portal navegável:** [index.html](index.html) — hub com todas as trilhas, kits e simulados (também publicado em https://generalrodolfao.github.io/certificacoes/)
+> 🎴 **Flashcards:** [flashcards/](flashcards/) · 📊 **Tracker de estudo:** [tracker.html](tracker.html) · ⚖️ **Comparativos:** [comparativos/](comparativos/)
+
 > ⚠️ **As certificações mudam rápido.** Antes de agendar qualquer prova, confirme o status
 > do exame na página oficial do provedor (AWS, Microsoft Learn, Google Cloud, Databricks Academy, Anthropic, NVIDIA).
 
@@ -55,8 +58,9 @@ custo, recursos oficiais, badges 🟢grátis/🟡barato/🔴essencial e uma seç
 
 ## Etapa 3 — Simule o exame geral
 
-Simulado de 40 questões cobrindo os 4 domínios (estratégia, AWS, Azure, GCP),
-com nota por domínio e gráfico de radar. Aprovação ≥ 70%.
+Simulado de **80 questões** em 9 domínios (estratégia, AWS, Azure, GCP, Databricks,
+Anthropic, Copilot, NVIDIA, Python & SQL), com nota por domínio e gráfico de radar.
+Aprovação ≥ 70%.
 
 - 🎯 **Simulado geral** — [simulado.html](trilhas/simulado.html)
 
@@ -70,14 +74,28 @@ estudos, laboratórios práticos, simulado e slides.
 | Kit | Material | Cola | Plano | Labs | Simulado | Slides |
 |---|---|---|---|---|---|---|
 | **AWS Cloud Practitioner (CLF-C02)** | [material](aws-cp/material-de-estudo.md) | [quickref](aws-cp/quickref.md) | [plano](aws-cp/plano-de-estudos.md) | [labs](aws-cp/labs/) | [index.html](aws-cp/index.html) | [estudo.html](aws-cp/estudo.html) |
+| **AWS AI Practitioner (AIF-C01)** | [material](aif-c01/material-de-estudo.md) | [quickref](aif-c01/quickref.md) | [plano](aif-c01/plano-de-estudos.md) | [labs](aif-c01/labs/) | [index.html](aif-c01/index.html) | [estudo.html](aif-c01/estudo.html) |
 | **Azure AI Fundamentals (AI-901)** | [material](az901/material-de-estudo.md) | [quickref](az901/quickref.md) | — | [labs](az901/labs/) | [index.html](az901/index.html) | [estudo.html](az901/estudo.html) |
 | **Azure AI Engineer (AI-102/AI-103)*** | [material](az102/material-de-estudo.md) | [quickref](az102/quickref.md) | [plano](az102/plano-de-estudos.md) | [labs](az102/labs/) | [index.html](az102/index.html) | [estudo.html](az102/estudo.html) |
+| **NVIDIA GenAI & LLM (NCA-GENL)** | [material](nvidia-nca-genl/material-de-estudo.md) | [quickref](nvidia-nca-genl/quickref.md) | [plano](nvidia-nca-genl/plano-de-estudos.md) | [labs](nvidia-nca-genl/labs/) | [index.html](nvidia-nca-genl/index.html) | [estudo.html](nvidia-nca-genl/estudo.html) |
+| **Databricks Data Engineer (DEA)** | [material](databricks-dea/material-de-estudo.md) | [quickref](databricks-dea/quickref.md) | [plano](databricks-dea/plano-de-estudos.md) | [labs](databricks-dea/labs/) | [index.html](databricks-dea/index.html) | [estudo.html](databricks-dea/estudo.html) |
+| **Google Generative AI Leader** | [material](google-genai-leader/material-de-estudo.md) | [quickref](google-genai-leader/quickref.md) | [plano](google-genai-leader/plano-de-estudos.md) | [labs](google-genai-leader/labs/) | [index.html](google-genai-leader/index.html) | [estudo.html](google-genai-leader/estudo.html) |
+| **Anthropic Claude (CCAO-F)** | [material](anthropic-ccao-f/material-de-estudo.md) | [quickref](anthropic-ccao-f/quickref.md) | [plano](anthropic-ccao-f/plano-de-estudos.md) | [labs](anthropic-ccao-f/labs/) | [index.html](anthropic-ccao-f/index.html) | [estudo.html](anthropic-ccao-f/estudo.html) |
 
 \* AI-102 foi aposentada e o conteúdo é base para **AI-103** (Azure AI Apps and Agents) e **AI-300** (MLOps).
 
-### Bônus — comparativos Azure
+### Bônus — comparativos
 
-- [Foundry vs Bedrock](az901/comparativos/foundry-vs-bedrock.md) · [Foundry vs OpenAI](az901/comparativos/foundry-vs-openai.md) · [Foundry vs LangChain](az901/comparativos/foundry-vs-langchain.md) · [resumo](az901/comparativos/resumo.md) · [Copilot vs Fabric vs Foundry](az901/copilot-vs-fabric-vs-foundry.md)
+- **Modelos:** [Claude vs GPT vs Gemini](comparativos/claude-vs-gpt-vs-gemini.md)
+- **Certificações:** [NVIDIA vs Clouds](comparativos/nvidia-vs-clouds.md)
+- **Agentes:** [Copilot vs Foundry vs Claude](comparativos/copilot-vs-foundry-vs-claude.md)
+- **Base:** [SQL vs Python para IA](comparativos/sql-vs-python-para-ia.md)
+- **Azure Foundry:** [Foundry vs Bedrock](az901/comparativos/foundry-vs-bedrock.md) · [Foundry vs OpenAI](az901/comparativos/foundry-vs-openai.md) · [Foundry vs LangChain](az901/comparativos/foundry-vs-langchain.md) · [resumo](az901/comparativos/resumo.md) · [Copilot vs Fabric vs Foundry](az901/copilot-vs-fabric-vs-foundry.md)
+
+### Ferramentas de estudo
+
+- 🎴 **Flashcards (Anki):** [flashcards/](flashcards/) — 9 decks (200 cards) prontos para importar
+- 📊 **Tracker de progresso:** [tracker.html](tracker.html) — acompanhe status/nota/data alvo por certificação (salva no navegador)
 
 ---
 

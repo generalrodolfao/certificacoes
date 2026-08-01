@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos Anthropic CCAO-F — Claude Certified Associate</title>
+    <style>
+        :root {
+            --color-primary: #C15F3C;
+            --color-secondary: #D97757;
+            --color-accent: #E8B4B8;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-warn: #FFC107;
+            --color-danger: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #C15F3C, #FF9A76);
+            --primitive-gradient-accent: linear-gradient(135deg, #E8B4B8, #DDA0DD);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(18px, 2.5vw, 30px); }
+        .slide-title { font-size: clamp(26px, 4vw, 48px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-prompting { background: rgba(193,95,60,0.25); color: #FF9A76; }
+        .pill-avaliacao { background: rgba(244,67,54,0.2); color: #FF6B5E; }
+        .pill-modelo { background: rgba(68,185,214,0.2); color: #5CC6E8; }
+        .pill-workflow { background: rgba(122,161,22,0.2); color: #B5C950; }
+        .pill-config { background: rgba(221,160,221,0.2); color: #DDA0DD; }
+        .pill-governanca { background: rgba(255,193,7,0.2); color: #FFC107; }
+        .pill-troubleshooting { background: rgba(90,140,255,0.2); color: #7BA3FF; }
+        .pill-revisao { background: rgba(255,193,7,0.2); color: var(--color-warn); }
+
+        .tip-box { background: rgba(193,95,60,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .topbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(92vw, 980px); }
+        .topbar-row { display: flex; align-items: center; gap: 8px; }
+        .topbar-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-muted); padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 11px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .topbar-btn:hover { background: rgba(255,255,255,0.15); color: var(--color-text); }
+        .topbar-btn.active { background: rgba(193,95,60,0.2); color: var(--color-primary); border-color: var(--color-primary); }
+        .index-bar { display: none; flex-wrap: wrap; gap: 4px; justify-content: center; background: rgba(11,14,20,0.92); border: 1px solid var(--color-border); border-radius: 12px; padding: 8px 10px; max-height: 46vh; overflow-y: auto; }
+        .index-bar.open { display: flex; }
+        .index-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-muted); font-size: 10px; padding: 3px 8px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .index-chip:hover { border-color: var(--color-primary); color: var(--color-text); }
+        .index-chip.active { background: rgba(193,95,60,0.2); color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 0.9vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.92em; }
+        .check { color: var(--color-correct); }
+        .cross { color: var(--color-danger); }
+        .warn { color: var(--color-warn); }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="topbar">
+    <div class="topbar-row">
+        <button class="topbar-btn" id="indexToggle">📑 Índice</button>
+        <button class="topbar-btn" id="fsBtn">⛶ Tela cheia</button>
+    </div>
+    <div class="index-bar" id="indexBar"></div>
+</div>
+
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active" data-title="Capa">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">🤖</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">Claude Certified Associate — Foundations</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">CCAO-F · Revisão completa para a prova</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">16 slides · 7 domínios · squad Dados &amp; IA</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <span class="badge-pill pill-avaliacao">Avaliação 21%</span>
+            <span class="badge-pill pill-workflow">Workflow 16%</span>
+            <span class="badge-pill pill-governanca">Governança 15%</span>
+            <span class="badge-pill pill-prompting">Prompting 14%</span>
+            <span class="badge-pill pill-modelo">Modelo 12%</span>
+            <span class="badge-pill pill-config">Config 12%</span>
+            <span class="badge-pill pill-troubleshooting">Troubleshooting 10%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide" data-title="Panorama do Exame">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama da Prova CCAO-F</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Nota de corte</div>
+                <div class="stat-number">720</div>
+                <div class="desc">Escala 100–1000 · Público não-técnico · Sem código/API</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">⏱</div>
+                <div class="title">Duração</div>
+                <div class="stat-number">120 min</div>
+                <div class="desc">60 questões · múltipla escolha e múltiplas respostas</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">💰</div>
+                <div class="title">Custo</div>
+                <div class="stat-number">US$ 99</div>
+                <div class="desc">Pearson VUE · validade 12 meses · renovação grátis sem proctor · badge Credly · não-técnico</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra de ouro:</strong> a prova testa <strong>julgamento em cenários de trabalho</strong>, não decoreba. Domine as 3 grandes ideias: <strong>verificar antes de confiar · casar modelo à tarefa · proteger dados e manter humano responsável</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 3: OS 7 DOMÍNIOS -->
+<div class="slide" data-title="Os 7 Domínios e Pesos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗂 Os 7 Domínios da Prova</h2>
+        <table class="comparison-table">
+            <tr><th>Domínio</th><th>Peso</th><th>O que cai</th></tr>
+            <tr><td><strong>1. Prompting and Task Execution</strong></td><td><span class="warn">14%</span></td><td>Estrutura de prompt, few-shot, especificidade, system prompt</td></tr>
+            <tr><td><strong>2. Output Evaluation and Validation</strong></td><td><span class="warn">21%</span></td><td>Hallucinations, verificação de citações, revisão humana</td></tr>
+            <tr><td><strong>3. Product and Model Selection</strong></td><td><span class="warn">12%</span></td><td>Haiku/Sonnet/Opus/Fable × tarefa; quando (não) usar IA</td></tr>
+            <tr><td><strong>4. Workflow Integration and Solution Design</strong></td><td><span class="warn">16%</span></td><td>Integrar Claude a processos, entrada/saída, piloto, dados internos</td></tr>
+            <tr><td><strong>5. Configuration and Knowledge Management</strong></td><td><span class="warn">12%</span></td><td>Claude Projects, instruções persistentes, knowledge sources</td></tr>
+            <tr><td><strong>6. Governance, Risk, and Responsible Use</strong></td><td><span class="warn">15%</span></td><td>Dados sensíveis, anonimização, ASL, Constitutional AI, escalation</td></tr>
+            <tr><td><strong>7. Troubleshooting and Optimization</strong></td><td><span class="warn">10%</span></td><td>Consertar saída vaga, workflow lento, fontes desatualizadas</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Estratégia de peso:</strong> Avaliação (21%) + Workflow (16%) + Governança (15%) somam <strong>52% da prova</strong>. Domine esses três primeiro.
+        </div>
+    </div>
+</div>
+
+<!-- 4: D1 — PROMPTING -->
+<div class="slide" data-title="D1 · Prompting (14%)">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-prompting">Domínio 1</span>
+            <span style="color: #FF9A76; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">14%</span>
+        </div>
+        <h2 style="text-align: left;">✍️ Prompting and Task Execution</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">🧠</span><div><strong>Padrão CRaFF:</strong> <strong>C</strong>ontexto · <strong>R</strong>elevância (papel/tarefa) · <strong>F</strong>ormato · <strong>F</strong>ontes/restrições</div></div>
+            <div class="topic-item"><span class="icon">📚</span><div><strong>Few-shot:</strong> incluir exemplos = saída <strong>consistente e repetível</strong> (pegadinha: "quiz no mesmo formato")</div></div>
+            <div class="topic-item"><span class="icon">🎯</span><div><strong>Specify:</strong> público + restrições + formato consertam saída vaga</div></div>
+            <div class="topic-item"><span class="icon">🔁</span><div><strong>System prompt / Project:</strong> instruções persistentes para todas as conversas</div></div>
+            <div class="topic-item"><span class="icon">🧩</span><div><strong>Decomponha</strong> tarefas grandes em etapas claras</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡</strong> Prompt sem formato de saída = resultado aleatório. Sempre diga <strong>como</strong> a resposta deve vir.
+        </div>
+    </div>
+</div>
+
+<!-- 5: D2 — OUTPUT EVALUATION -->
+<div class="slide" data-title="D2 · Avaliação de Output (21%)">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-avaliacao">Domínio 2 · o maior</span>
+            <span style="color: #FF6B5E; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">21%</span>
+        </div>
+        <h2 style="text-align: left;">🔍 Output Evaluation and Validation</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">⚠️</span><div><strong>Hallucination:</strong> saída fluente e confiante, porém falsa — citações, números e URLs inventadas</div></div>
+            <div class="topic-item"><span class="icon">🚫</span><div><strong>Autoavaliação de confiança NÃO é validação</strong> — pegadinha nº 1 da prova</div></div>
+            <div class="topic-item"><span class="icon">🔗</span><div><strong>URL anexada ≠ verdade</strong> — confirme que existe e sustenta a afirmação</div></div>
+            <div class="topic-item"><span class="icon">🔎</span><div><strong>Validação sólida:</strong> fonte existe? · apoia a afirmação? · números/datas batem? · sem fonte = não verificado</div></div>
+            <div class="topic-item"><span class="icon">👤</span><div><strong>Revisão humana:</strong> alto impacto, regulado, compliance, saúde, contratos</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡</strong> Tom confiante não indica precisão. Antes de compartilhar uma citação, um número ou uma cláusula → <strong>verifique na fonte autoritativa</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 6: D3 — MODELO × TAREFA -->
+<div class="slide" data-title="D3 · Modelo × Tarefa (12%)">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-modelo">Domínio 3</span>
+            <span style="color: #5CC6E8; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">12%</span>
+        </div>
+        <h2 style="text-align: left;">⚖️ Product and Model Selection</h2>
+        <table class="comparison-table">
+            <tr><th>Modelo</th><th>Perfil</th><th>Quando usar</th></tr>
+            <tr><td><strong>Haiku 4.5</strong></td><td>Mais rápido/barato (200k ctx)</td><td>Perguntas rápidas, resumo simples, extração, <strong>alto volume</strong></td></tr>
+            <tr><td><strong>Sonnet 5</strong></td><td><strong>Padrão / equilíbrio</strong> (1M ctx)</td><td>Escrita, análise, pesquisa, workflows — <strong>dúvida? Sonnet</strong></td></tr>
+            <tr><td><strong>Opus 5</strong></td><td>Raciocínio complexo (1M ctx)</td><td>Multi-etapa, <strong>trade-offs sutis</strong>, alto impacto, pesquisa profunda</td></tr>
+            <tr><td><strong>Fable 5</strong></td><td>Fronteira (topo 2026, 1M ctx)</td><td>Projetos grandes/longos, agentes de longo horizonte</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Simples + volume → <strong>Haiku</strong> · Complexo + nuances → <strong>Opus</strong> · Dúvida → <strong>Sonnet</strong>. Modelo mais caro para tudo = desperdício.
+        </div>
+    </div>
+</div>
+
+<!-- 7: D4 — WORKFLOW -->
+<div class="slide" data-title="D4 · Workflow Integration (16%)">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-workflow">Domínio 4</span>
+            <span style="color: #B5C950; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">16%</span>
+        </div>
+        <h2 style="text-align: left;">🔗 Workflow Integration and Solution Design</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div>Identifique um passo <strong>repetitivo e bem definido</strong> do processo</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div>Defina <strong>entrada e saída</strong> esperadas de cada etapa</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div>Rode um <strong>piloto com revisão humana</strong> antes de ampliar</div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div><strong>Documente</strong> o processo para replicação</div></div>
+            <div class="topic-item"><span class="icon">📁</span><div><strong>Dados internos → Claude Projects com knowledge sources</strong> (arquivos anexados)</div></div>
+        </div>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡</strong> Nunca automatizar decisão de alto impacto sem humano, nem trocar tudo de uma vez sem teste.
+        </div>
+    </div>
+</div>
+
+<!-- 8: D5 — CONFIGURAÇÃO -->
+<div class="slide" data-title="D5 · Configuração/Conhecimento (12%)">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-config">Domínio 5</span>
+            <span style="color: #DDA0DD; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">12%</span>
+        </div>
+        <h2 style="text-align: left;">🗂 Configuration and Knowledge Management</h2>
+        <table class="comparison-table">
+            <tr><th>Recurso</th><th>Função</th></tr>
+            <tr><td><strong>Claude Project</strong></td><td>Espaço de trabalho com <strong>instruções customizadas persistentes</strong> + <strong>knowledge sources</strong></td></tr>
+            <tr><td><strong>System instructions</strong></td><td>Regras/papel que valem para todas as conversas do projeto</td></tr>
+            <tr><td><strong>Knowledge files</strong></td><td>Arquivos de referência (manuais, políticas, glossários) que Claude consulta</td></tr>
+            <tr><td><strong>Atualização de fontes</strong></td><td>Arquivo velho = resposta errada <strong>com aparência de certa</strong> — mantenha a versão corrente</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Como garantir a terminologia interna?" → <strong>glossário nas instruções + fontes do Project</strong>, não prompt avulso.
+        </div>
+    </div>
+</div>
+
+<!-- 9: D6 — GOVERNANÇA -->
+<div class="slide" data-title="D6 · Governança/Uso Responsável (15%)">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-governanca">Domínio 6</span>
+            <span style="color: #FFC107; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">15%</span>
+        </div>
+        <h2 style="text-align: left;">🛡 Governance, Risk, and Responsible Use</h2>
+        <table class="comparison-table">
+            <tr><th>Ação com dados sensíveis</th><th>✅/❌</th></tr>
+            <tr><td><strong>Anonimizar/redigir identificadores antes de enviar</strong></td><td class="check">✔</td></tr>
+            <tr><td>Enviar como está "porque é interno"</td><td class="cross">✘</td></tr>
+            <tr><td>Pedir a Claude "não reter" os dados</td><td class="cross">✘</td></tr>
+            <tr><td>Abandonar a tarefa se a anonimização permitir prosseguir</td><td class="cross">✘</td></tr>
+            <tr><td>Senhas/credenciais em prompts</td><td class="cross">✘ nunca</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 ASL:</strong> a <strong>Responsible Scaling Policy</strong> atribui AI Safety Levels (ASL-2/ASL-3) conforme a capacidade. Recusas em áreas sensíveis são <strong>comportamento esperado</strong>. Base: <strong>Constitutional AI</strong> (princípios escritos da Claude Constitution).
+        </div>
+    </div>
+</div>
+
+<!-- 10: D7 — TROUBLESHOOTING -->
+<div class="slide" data-title="D7 · Troubleshooting (10%)">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-troubleshooting">Domínio 7</span>
+            <span style="color: #7BA3FF; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">10%</span>
+        </div>
+        <h2 style="text-align: left;">🩺 Troubleshooting and Optimization</h2>
+        <table class="comparison-table">
+            <tr><th>Sintoma</th><th>Correção nº 1</th></tr>
+            <tr><td>Saída vaga/genérica</td><td><strong>Mais contexto + público + formato</strong> (não "pedir capricho")</td></tr>
+            <tr><td>Formato inconsistente</td><td>Few-shot + formato explícito</td></tr>
+            <tr><td>Ignora contexto da empresa</td><td>Project com instruções + fontes</td></tr>
+            <tr><td>Informação desatualizada</td><td>Atualizar knowledge sources</td></tr>
+            <tr><td>Workflow lento (idas e voltas)</td><td>Prompt completo de uma vez + templates</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Se a <strong>fonte</strong> está errada, Claude erra com cara de certo — corrija a fonte, não o modelo.
+        </div>
+    </div>
+</div>
+
+<!-- 11: CONCEITOS-CHAVE -->
+<div class="slide" data-title="Conceitos-chave">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🧠 Conceitos Essenciais (saber o QUE é, não implementar)</h2>
+        <table class="comparison-table">
+            <tr><th>Conceito</th><th>Em uma linha</th></tr>
+            <tr><td><strong>Token</strong></td><td>Unidade de texto do modelo (~750 palavras ≈ 1.000 tokens); base de custo/limites</td></tr>
+            <tr><td><strong>Context window</strong></td><td>Texto que o modelo segura de uma vez (Haiku 200k; Sonnet/Opus/Fable 1M)</td></tr>
+            <tr><td><strong>Prompt</strong></td><td>Instrução: contexto + tarefa + restrições + formato</td></tr>
+            <tr><td><strong>System prompt</strong></td><td>Instruções persistentes da conversa/projeto</td></tr>
+            <tr><td><strong>Temperature</strong></td><td>Aleatoriedade da saída (baixa = consistente; alta = criativa)</td></tr>
+            <tr><td><strong>Hallucination</strong></td><td>Saída fluente e confiante, porém falsa</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Por que preciso resumir antes de colar?" → contexto limitado. "Como ter consistência?" → temperature baixa + formato explícito.
+        </div>
+    </div>
+</div>
+
+<!-- 12: RAG, AGENTES, TOOL USE, MCP -->
+<div class="slide" data-title="RAG · Agentes · Tool Use · MCP">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔌 Integração — RAG, Agentes, Tool Use, MCP (conceitual)</h2>
+        <table class="comparison-table">
+            <tr><th>Conceito</th><th>Em uma linha</th></tr>
+            <tr><td><strong>RAG</strong> (Retrieval-Augmented Generation)</td><td>Conecta Claude a <strong>dados próprios</strong>: recupera o trecho relevante e injeta no contexto → "Claude usa nossos documentos"</td></tr>
+            <tr><td><strong>Fine-tuning</strong></td><td>Ajustar o modelo com dados próprios — pesado; na maioria dos casos <strong>RAG/fontes resolve antes</strong></td></tr>
+            <tr><td><strong>Agentes (agents)</strong></td><td>Claude executa <strong>tarefas multi-etapa com autonomia</strong>, planejando e usando ferramentas</td></tr>
+            <tr><td><strong>Tool use</strong></td><td>Claude <strong>chama funções/ferramentas externas</strong> e usa o resultado para responder</td></tr>
+            <tr><td><strong>MCP</strong> (Model Context Protocol)</td><td><strong>Padrão aberto</strong> da Anthropic para conectar Claude a ferramentas e dados externos</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Na CCAO-F esses termos aparecem <strong>conceitualmente</strong> (o detalhe técnico é da CCDV-F/CCAR-F). No app, RAG na prática ≈ <strong>Project com knowledge sources</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 13: CLAUDE NO TRABALHO -->
+<div class="slide" data-title="Claude no Trabalho">
+    <div class="slide-content">
+        <h2 style="text-align: left;">💼 Claude no Trabalho — Cenários</h2>
+        <table class="comparison-table">
+            <tr><th>Cenário</th><th>Modelo</th><th>Revisão humana?</th></tr>
+            <tr><td>Resumo de reunião</td><td>Haiku/Sonnet</td><td>Sim, se formal</td></tr>
+            <tr><td>Análise de contrato</td><td><strong>Opus</strong></td><td><strong>Sempre</strong> — verificar cláusulas/datas/valores</td></tr>
+            <tr><td>Rascunho de e-mail/proposta</td><td>Sonnet</td><td>Sim, antes de enviar</td></tr>
+            <tr><td>Classificação de tickets (volume)</td><td><strong>Haiku</strong></td><td>Auditoria por amostragem</td></tr>
+            <tr><td>FAQ interno (base de conhecimento)</td><td>Sonnet + Project</td><td>Sim, no publicado</td></tr>
+            <tr><td>Relatório gerencial</td><td>Sonnet</td><td>Sim, conferir números</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Quando NÃO usar:</strong> dados regulados sem anonimização · decisões de compliance sem humano · conteúdo enganoso/perigoso.
+        </div>
+    </div>
+</div>
+
+<!-- 14: ERROS COMUNS -->
+<div class="slide" data-title="Erros Comuns">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🚨 Erros Comuns <span class="warn">(não caia nesses)</span></h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Confiar em tom confiante</strong> — confiança ≠ precisão; verifique na fonte</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Autoavaliação de confiança</strong> como validação — não é validação</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>URL anexada = verdade</strong> — confirme existência + suporte à afirmação</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Dados regulados "porque é interno"</strong> — anonimize antes de enviar</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Modelo mais forte para tudo</strong> — desperdício; case à tarefa</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Automatizar decisão de alto impacto</strong> sem humano responsável</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>"Seja mais cuidadoso"</strong> — o conserto é mais contexto/formato, não pedir capricho</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 15: ESTRATÉGIA -->
+<div class="slide" data-title="Estratégia de Prova">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🎯 Estratégia de Prova</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div><strong>Leia a última frase</strong> da questão primeiro (o que está sendo perguntado)</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div>Identifique o <strong>tema</strong>: validação · modelo · dados sensíveis · workflow · Project · troubleshooting</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div>Aplique os padrões: <strong>verificar · casar modelo · anonimizar · humano responsável · Project</strong></div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div>Em <strong>"selecione 2/3"</strong>, cada opção é um verdadeiro/falso independente</div></div>
+            <div class="topic-item"><span class="icon">5️⃣</span><div><strong>Cuidado com absolutismos</strong> ("sempre", "nunca", "confie em Claude")</div></div>
+            <div class="topic-item"><span class="icon">6️⃣</span><div><strong>2 min por questão</strong> (60 q / 120 min) — não trave; sinalize e volte</div></div>
+            <div class="topic-item"><span class="icon">7️⃣</span><div>Aprovação <strong>720/1000</strong> — foco em acertar os cenários óbvios (validação, dados, modelo)</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 16: CHECKLIST E RECURSOS -->
+<div class="slide" data-title="Checklist e Recursos">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">✅ Checklist antes de agendar + Recursos</h2>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">✅</span><div>Decore os <strong>7 domínios e pesos</strong> (maiores: Avaliação 21%, Workflow 16%, Governança 15%)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Internalize: <strong>verificar antes de confiar</strong> (autoavaliação NÃO valida)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Tabela <strong>modelo → tarefa</strong> na ponta da língua (Haiku/Sonnet/Opus/Fable)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Padrão <strong>CRaFF</strong> de prompt + few-shot para consistência</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Entenda <strong>Claude Projects</strong> (instruções persistentes + knowledge sources)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Práticas de <strong>dados sensíveis</strong>: anonimizar antes; credenciais nunca em prompts</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div><strong>ASL / RSP</strong> e <strong>Constitutional AI</strong> revisados (conceito)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Bata <strong>≥ 75% nos simulados</strong> (`index.html`) antes de agendar</div></div>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🎓 Anthropic Academy</div>
+                <div class="desc">Claude 101, AI Fluency, Prompt Engineering Fundamentals + Prep Course — grátis</div>
+                <a class="link" href="https://anthropic.skilljar.com/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📄 Partner Academy</div>
+                <div class="desc">Exam Guide v1.0 + preparação oficial por credencial</div>
+                <a class="link" href="https://anthropic-partners.skilljar.com/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🖥 Pearson VUE</div>
+                <div class="desc">Agendamento (online proctored ou centro de testes)</div>
+                <a class="link" href="https://www.pearsonvue.com/us/en/anthropic.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📚 Docs oficiais</div>
+                <div class="desc">Modelos, contexto e prompt engineering</div>
+                <a class="link" href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📋 Simulado do repo</div>
+                <div class="desc">25 questões para treinar com radar por domínio</div>
+                <a class="link" href="index.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Material completo</div>
+                <div class="desc">Guia de estudo com todos os detalhes</div>
+                <a class="link" href="material-de-estudo.md" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> de <span id="total">16</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+document.getElementById('total').textContent = total;
+
+const indexBar = document.getElementById('indexBar');
+slides.forEach((s, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'index-chip';
+    chip.textContent = (i + 1) + '. ' + s.dataset.title;
+    chip.addEventListener('click', () => { showSlide(i + 1); });
+    indexBar.appendChild(chip);
+});
+
+const chips = indexBar.querySelectorAll('.index-chip');
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    chips.forEach((c, i) => c.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+    if (indexBar.classList.contains('open')) {
+        chips[n - 1].scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.getElementById('indexToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    indexBar.classList.toggle('open');
+    document.getElementById('indexToggle').classList.toggle('active', indexBar.classList.contains('open'));
+});
+
+const fsBtn = document.getElementById('fsBtn');
+function updateFsBtn() {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+}
+fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+});
+document.addEventListener('fullscreenchange', updateFsBtn);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(total); }
+    if (e.key === 'Escape' && indexBar.classList.contains('open')) { indexBar.classList.remove('open'); document.getElementById('indexToggle').classList.remove('active'); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.topbar') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>

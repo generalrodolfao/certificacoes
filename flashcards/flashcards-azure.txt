@@ -1,0 +1,25 @@
+Quais são os níveis de certificação Microsoft e a validade de cada um?	Fundamentals (vitalícia) e role-based Associate/Expert (1 ano, com renovação gratuita online).
+Qual é o código, custo e formato da AZ-900?	Azure Fundamentals; ~US$ 99; 40-60 questões; ~85 min; nota 700/1000; vitalícia.
+O que substituiu a AI-900?	A AI-901 (Azure AI Fundamentals), após a AI-900 ser aposentada em 30/06/2026.
+Qual é a certificação de agentes no Copilot Studio?	AB-620 (AI Agent Builder Associate; ~US$ 165; ~120 min; nota 700; GA jun/2026).
+Como renovar certificações role-based do Azure?	Renovação anual gratuita via avaliação online no Microsoft Learn.
+Qual exame substituiu a AI-102?	AI-103 (Azure AI Apps and Agents Developer Associate; AI-102 aposentada em 30/06/2026).
+Qual exame substituiu a DP-100?	AI-300 (MLOps Engineer Associate; DP-100 aposentada em 01/06/2026).
+Qual exame substituiu a DP-203?	DP-700 (Fabric Data Engineer Associate; DP-203 aposentada em 31/03/2025).
+O que é o Microsoft Foundry?	O hub unificado para construir apps e agentes de IA generativa (evolução do Azure AI Studio).
+O que diferencia RBAC e Azure Policy?	RBAC controla quem pode agir; o Azure Policy impõe regras de conformidade a recursos novos e existentes.
+Qual serviço NoSQL distribuído globalmente, de baixa latência e schema flexível?	Azure Cosmos DB (ideal para streaming e alta velocidade de escrita).
+Qual serviço extrai campos estruturados de documentos (ex.: notas fiscais)?	Azure AI Document Intelligence (o OCR genérico só extrai texto).
+Cite os 6 princípios de Responsible AI da Microsoft.	Fairness, reliability, privacy, inclusiveness, transparency e accountability.
+Quando usar RAG em vez de fine-tuning?	RAG para fatos dinâmicos/confidenciais com citação de fonte; fine-tuning para estilo, tom ou domínio.
+Qual é a finalidade dos embeddings no fluxo RAG?	Representar textos como vetores numéricos para busca por similaridade semântica (Azure AI Search).
+Qual estratégia de deploy equilibra custo e latência no Foundry?	Pay-as-you-go (serverless) para validar; provisioned throughput quando a demanda estabilizar.
+Como agentes integram ferramentas externas no Foundry/Copilot Studio?	Via MCP ou APIs registradas como tools; nunca embutir credenciais (usar Key Vault/managed identity).
+Qual métrica mede a aderência ao contexto nas avaliações do Foundry?	Groundedness (junto de helpfulness e safety).
+O que o parâmetro top-p controla?	Nucleus sampling: seleciona tokens cuja probabilidade acumulada atinge o limite p.
+O que a temperatura controla em um modelo generativo?	A aleatoriedade das respostas (alta = mais criativa; baixa = mais determinística).
+Qual modelo de custo do Azure cobra apenas o consumo real?	Pay-as-you-go (opex), com escalonamento automático (ideal para carga variável).
+O que o OneLake do Fabric entrega?	Armazenamento unificado de dados (lakehouse/warehouse) que alimenta RAG e agentes no Foundry.
+Qual o papel do Key Vault nas aplicações de IA?	Armazenar segredos e chaves com segurança, em vez de embutir credenciais no código.
+Qual certificação Fundamentals cobre governança de Copilot e agentes?	AB-900 (Microsoft 365 Copilot and Agent Administration Fundamentals; ~US$ 99; vitalícia).
+O que cobre a AI-901 além de fundamentos de IA?	Microsoft Foundry (55-60% da prova), RAG, agentes, responsible AI e serviços de linguagem/visão/fala.

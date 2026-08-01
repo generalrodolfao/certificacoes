@@ -1,0 +1,25 @@
+Quantos níveis de certificação a AWS tem e qual é a porta de entrada?	Quatro (Foundational, Associate, Professional e Specialty); o Foundational exige zero pré-requisitos (ex.: CLF-C02 e AIF-C01).
+Qual é o código, custo e formato da prova de Cloud Practitioner?	CLF-C02; US$ 100; 90 min e 65 questões; nível Foundational sem pré-requisito.
+Em quais idiomas a CLF-C02 e a AIF-C01 estão disponíveis?	Disponíveis em PT-BR.
+Qual domínio tem o maior peso na AIF-C01?	Aplicações de Foundation Models (34%); GenAI Fundamentals tem 28%.
+O que significa recertificação aninhada na AWS?	Passar em um exame de nível superior renova automaticamente os de nível anterior (ex.: passar na MLA-C01 renova a AIF-C01).
+Por quantos anos valem as certificações AWS?	3 anos.
+Qual benefício financeiro um certificado AWS recebe?	Cupom de 50% de desconto no próximo exame.
+No modelo de responsabilidade compartilhada com EC2 (IaaS), de quem é o sistema operacional?	Do cliente; a AWS cuida da infraestrutura física, rede e hipervisor.
+Qual prática de segurança a AWS recomenda ao conceder permissões?	Princípio do menor privilégio (least privilege) via IAM.
+Qual serviço AWS registra chamadas de API para auditoria?	CloudTrail.
+Qual serviço monitora métricas, logs e alarmes de modelos e endpoints?	CloudWatch.
+Qual serviço é o armazenamento de objetos usado como data lake?	Amazon S3 (versionamento, lifecycle policies e baixo custo).
+Qual serviço entrega Foundation Models gerenciados com RAG e guardrails?	Amazon Bedrock (Knowledge Bases + Guardrails).
+Qual é o fluxo canônico de ML no SageMaker?	Processing → Training → Tuning → Model Registry → Endpoint + Model Monitor.
+Quando escolher SageMaker em vez de Bedrock?	Quando você já tem modelo próprio e quer controle total da arquitetura/infra; Bedrock é para consumir FMs gerenciados.
+Qual a diferença entre IA generativa e discriminativa?	Generativa cria conteúdo novo aprendendo a distribuição dos dados; discriminativa classifica/separar categorias.
+O que o usuário fornece em um prompt few-shot?	Alguns exemplos de entrada-saída no próprio prompt, para o modelo imitar o padrão sem retreinar.
+Qual serviço de ingestão atende streaming em tempo quase real?	Amazon Kinesis Data Streams (Glue/EMR são batch).
+Qual arquitetura de data lake entrega governança em nível de tabela e coluna?	S3 + AWS Lake Formation + Glue Data Catalog.
+O que são os Bedrock Guardrails?	Políticas em tempo real sobre inputs/outputs: tópicos bloqueados, filtros de conteúdo, PII e regras de ação (mitigam prompt injection).
+O que aconteceu com a certificação MLS-C01?	Aposentada em 31/03/2026, substituída pela MLA-C01.
+Quando a MLA-C02 abre e quando a MLA-C01 sai de linha?	A MLA-C02 abre em 01/09/2026; a MLA-C01 sai de linha em inglês em 28/09/2026.
+Qual é a certificação de topo da trilha de IA da AWS?	AIP-C01 (Generative AI Developer Professional; US$ 300; 180 min; 75 questões).
+Qual o custo total da trilha AWS de IA com o cupom de 50%?	Aproximadamente US$ 400 (sem cupom, ~US$ 650).
+Qual serviço de data warehouse analítico (OLAP) da AWS?	Amazon Redshift (DynamoDB é NoSQL de aplicação; RDS é relacional).

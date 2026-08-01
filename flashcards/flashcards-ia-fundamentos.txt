@@ -1,0 +1,25 @@
+O que é um LLM?	Modelo de linguagem grande treinado em grandes volumes de texto para gerar e completar texto (ex.: GPT, Claude, Gemini).
+O que é um token?	A unidade básica de texto que o modelo processa (fragmento de palavra/palavra); define o custo e o limite de contexto.
+O que é a janela de contexto?	O número máximo de tokens que o modelo considera em uma requisição.
+O que a temperatura controla?	A aleatoriedade das respostas: alta = mais criativa; baixa = mais determinística.
+O que o parâmetro top-p faz?	Nucleus sampling: seleciona tokens cuja probabilidade acumulada atinge o limite p.
+O que são embeddings?	Vetores numéricos densos que representam o significado de textos e permitem busca por similaridade semântica.
+Para que serve um vector store?	Armazenar e consultar embeddings por proximidade (busca vetorial) na etapa de recuperação do RAG.
+O que é RAG?	Retrieval-Augmented Generation: recuperar trechos relevantes de uma base e injetá-los no prompt, sem retreinar o modelo.
+Quando usar RAG em vez de fine-tuning?	RAG para fatos dinâmicos/privados com citação de fonte; fine-tuning para estilo, tom ou domínio específico.
+O que é chunking?	Dividir documentos em pedaços menores para indexação e recuperação eficientes.
+O que é grounding?	Ancorar as respostas em fontes/contexto fornecido, reduzindo alucinações.
+O que é alucinação em um LLM?	Uma resposta plausível porém incorreta ou inventada, sem base nos dados fornecidos.
+Qual a diferença entre prompt zero-shot e few-shot?	Zero-shot usa só a instrução, sem exemplos; few-shot adiciona alguns exemplos entrada-saída (in-context learning).
+O que é chain-of-thought (CoT)?	Instruir o modelo a raciocinar passo a passo antes de produzir a resposta final.
+O que é um agente de IA?	Sistema que combina um LLM com raciocínio/planejamento, chamada de ferramentas e memória para executar tarefas.
+O que é tool use / function calling?	O modelo solicita a chamada de uma função; o aplicativo executa e devolve o resultado (tool_result).
+O que é o MCP?	Model Context Protocol: padrão aberto para conectar modelos de IA a ferramentas e fontes de dados externas.
+O que é prompt injection?	Tentativa de manipular o modelo a ignorar instruções e executar ações maliciosas; mitigada por guardrails.
+O que são guardrails?	Filtros e políticas sobre entradas e saídas: tópicos bloqueados, filtros de conteúdo, PII e regras de ação.
+O que é PEFT/LoRA?	Fine-tuning eficiente que treina adaptadores de baixo posto em vez de todos os pesos do modelo.
+Qual a diferença entre modelo discriminativo e generativo?	Discriminativo classifica/separar categorias; generativo aprende a distribuição e gera conteúdo novo.
+O que uma JOIN faz em SQL?	Combina linhas de duas tabelas por uma chave comum (ex.: INNER, LEFT).
+O que são window functions em SQL?	Agregados calculados sobre um conjunto de linhas sem colapsar o resultado (ex.: ROW_NUMBER, SUM OVER).
+O que é o pandas?	A biblioteca Python para manipulação e análise de dados em DataFrames.
+No Spark, transformações são lazy?	Sim; só as ações (count, show, collect) disparam a execução.

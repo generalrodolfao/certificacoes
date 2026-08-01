@@ -1,0 +1,25 @@
+Quais são os dois níveis de credenciais Databricks?	Accreditation/badge (gratuito) e Certification proctorada (US$ 200).
+Quanto custam as certificações Databricks e por quanto valem?	US$ 200 cada; validade de 2 anos.
+Como renovar uma certificação Databricks?	Refazendo a versão vigente do exame; sem renovação aninhada nem cupom de desconto.
+Qual é a certificação mais reconhecida da plataforma?	Data Engineer Associate (DEA; 45 questões; 90 min; US$ 200; PT-BR).
+O que é a arquitetura Lakehouse?	Dados estruturados e não estruturados juntos em formato aberto (Delta Lake) sobre object storage, com ACID, governança e SQL/BI.
+O que o Delta Lake adiciona ao data lake?	Transações ACID, time travel e schema evolution.
+Como consultar uma versão histórica no Delta Lake?	Time travel: VERSION AS OF ou TIMESTAMP AS OF.
+O que é a arquitetura Medallion?	Bronze (dados brutos), Silver (dados limpos e deduplicados) e Gold (agregações para BI).
+Qual recurso ingere arquivos novos de forma incremental?	Auto Loader (fonte cloudFiles), que rastreia arquivos processados.
+O que é o Unity Catalog?	A camada central de governança: permissões, catálogo e linhagem de tabelas, modelos e até agentes.
+Qual a diferença entre managed e external table?	External tem LOCATION explícito (dados fora do storage do metastore); managed é gerenciada sob o storage do metastore.
+O que dispara a execução no Spark?	Ações (count(), show(), collect()); transformações (select, filter) são lazy.
+Como acelerar o join de tabela grande com dimensão pequena?	Broadcast join (envia a dimensão para os executores e elimina o shuffle).
+O que são as expectativas do Delta Live Tables?	Regras de qualidade que podem parar a pipeline (expect), falhar (expect_or_fail) ou descartar registros.
+Como registrar, versionar e promover um modelo?	MLflow Tracking (runs) + MLflow Model Registry (Staging → Production).
+Qual serviço serve modelos do Model Registry como endpoint gerenciado?	Databricks Model Serving (com autoscaling e monitoramento).
+Qual é a certificação de IA generativa da Databricks?	GAIA (Generative AI Engineer Associate; RAG, AI Search, Model Serving, MLflow, Unity Catalog).
+O que cobre a Context Engineer Associate (CEA)?	Design, montagem e governança de contexto para sistemas de IA agênticos (nova em 2026).
+Como fazer RAG sobre dados do lakehouse?	Indexar documentos com embeddings via AI Search/vector search e injetar trechos no prompt na consulta.
+Como o Unity Catalog governa agentes?	Aplicando as mesmas permissões de dados a modelos, ferramentas e agentes, com linhagem e auditoria.
+Qual exame Databricks foi aposentado em 01/08/2024?	Hadoop Migration Architect.
+O que mudou na DEA em mai/2026?	Novo exam guide com ênfase em Lakeflow, Delta Live Tables, Unity Catalog e questões de cenário.
+Qual é o badge gratuito de entrada no Databricks?	Lakehouse Platform Fundamentals (LHF; 8-15 h).
+O que é o rebranding Lakeflow de 2026?	Workflows viraram Lakeflow Jobs e Asset Bundles viraram Declarative Automation Bundles.
+Qual certificação Databricks NÃO cobre GenAI?	A Machine Learning Associate (MLA) — foco em ML clássico, AutoML, MLflow e Model Serving.

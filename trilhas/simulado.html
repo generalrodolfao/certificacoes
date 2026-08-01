@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulado Trilhas Data & IA — AWS · Azure · GCP · Estratégia</title>
+    <title>Simulado Trilhas Data & IA — 9 domínios</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         :root {
@@ -180,6 +180,11 @@
         .domain-aws { background: rgba(255,153,0,0.2); color: #FFB347; }
         .domain-azure { background: rgba(0,120,212,0.2); color: #5CB8FF; }
         .domain-gcp { background: rgba(122,161,22,0.2); color: #B5C950; }
+        .domain-databricks { background: rgba(255,54,33,0.2); color: #FF6A5E; }
+        .domain-anthropic { background: rgba(217,119,87,0.2); color: #E8A48C; }
+        .domain-copilot { background: rgba(140,67,232,0.2); color: #B98AFF; }
+        .domain-nvidia { background: rgba(118,185,0,0.2); color: #9CE400; }
+        .domain-python { background: rgba(255,212,59,0.2); color: #FFD43B; }
 
         .tag-difficulty {
             display: inline-block;
@@ -336,12 +341,17 @@
         <div style="font-size: clamp(40px, 8vw, 80px); margin-bottom: 8px;">🏆</div>
         <h1 class="slide-title" style="animation-delay: 0.1s;">Simulado Trilhas Data & IA</h1>
         <p style="font-size: clamp(18px, 2.5vw, 28px); color: var(--color-secondary); animation-delay: 0.2s;">Certificações de Dados e IA — foco em IA</p>
-        <p style="color: var(--color-muted); font-size: clamp(14px, 1.6vw, 20px); animation-delay: 0.3s;">40 questões · 4 domínios · AWS · Azure · GCP · Estratégia</p>
+        <p style="color: var(--color-muted); font-size: clamp(14px, 1.6vw, 20px); animation-delay: 0.3s;">80 questões · 9 domínios · AWS · Azure · GCP · Databricks · Anthropic · Copilot · NVIDIA · Python & SQL · Estratégia</p>
         <div style="margin-top: 16px; animation-delay: 0.4s;">
             <span class="domain-tag domain-estrategia">Estratégia</span>
             <span class="domain-tag domain-aws">AWS</span>
             <span class="domain-tag domain-azure">Azure</span>
             <span class="domain-tag domain-gcp">GCP</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
         </div>
         <p style="color: var(--color-muted); font-size: 14px; margin-top: 24px; animation-delay: 0.5s;">Use ← → ou clique para navegar · Selecione a alternativa e clique em "Verificar"</p>
     </div>
@@ -352,12 +362,12 @@
     <div class="slide-content">
         <h2 style="background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📋 Instruções</h2>
         <div style="text-align: left; font-size: clamp(14px, 1.4vw, 18px); display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
-            <p>✅ <strong>40 questões</strong> sobre as trilhas de certificação de Dados & IA (2026)</p>
-            <p>✅ <strong>4 domínios:</strong> Estratégia (10) · AWS (10) · Azure (10) · GCP (10)</p>
+            <p>✅ <strong>80 questões</strong> sobre as trilhas de certificação de Dados & IA (2026)</p>
+            <p>✅ <strong>9 domínios:</strong> Estratégia (10) · AWS (10) · Azure (10) · GCP (10) · Databricks (8) · Anthropic (8) · Copilot (8) · NVIDIA (8) · Python & SQL (8)</p>
             <p>✅ Clique na alternativa desejada e depois em <strong>"Verificar"</strong> para conferir</p>
             <p>✅ Use as setas do teclado ← → ou clique nas setas na navegação</p>
             <p>✅ Ao final, veja seu <strong>desempenho por domínio</strong> com gráfico radar e revisão</p>
-            <p style="color: var(--color-muted);">⏱ Tempo sugerido: 30-40 minutos · Aprovação: ≥ 70%</p>
+            <p style="color: var(--color-muted);">⏱ Tempo sugerido: 60-80 minutos · Aprovação: ≥ 70%</p>
         </div>
     </div>
 </div>
@@ -1170,6 +1180,816 @@
     </div>
 </div>
 
+<!-- ========================= DOMÍNIO: DATABRICKS (Q41-Q48) ========================= -->
+
+<!-- Q41 -->
+<div class="slide" data-q="41" data-answer="B" data-explain="O lakehouse unifica o armazenamento de objetos com um formato transacional aberto (Delta Lake), combinando flexibilidade de data lake com desempenho e garantias de warehouse, sem duplicar dados.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 41</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é a principal diferença entre uma arquitetura lakehouse (Databricks) e a arquitetura clássica que separa data lake e data warehouse?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> No lakehouse, dados transacionais ficam em banco relacional e dados analíticos em objetos binários</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> No lakehouse, dados estruturados e não estruturados ficam juntos em um formato aberto sobre o armazenamento de objetos, combinando flexibilidade de lake com desempenho e garantias de warehouse</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> O lakehouse exige duas cópias dos dados: uma para análise e outra para ML</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> No lakehouse, todos os dados precisam ser carregados em memória antes da consulta</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q42 -->
+<div class="slide" data-q="42" data-answer="B" data-explain="O Delta Lake mantém snapshots históricos e o time travel permite ler uma versão/instante passado via VERSION AS OF ou TIMESTAMP AS OF.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 42</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma pipeline escreveu por engano dados incorretos na tabela Delta `silver.transacoes`. O time precisa recuperar a versão de ontem para auditoria. Qual recurso do Delta Lake permite consultar uma versão histórica?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Delta Sharing</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Time travel, usando `SELECT * FROM silver.transacoes VERSION AS OF &lt;versão&gt;` ou `TIMESTAMP AS OF &lt;data&gt;`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `OPTIMIZE` com `ZORDER BY`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `MERGE` com `WHEN NOT MATCHED`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q43 -->
+<div class="slide" data-q="43" data-answer="B" data-explain="No padrão Medallion: bronze = dados brutos como ingeridos; silver = dados limpos, deduplicados e padronizados; gold = agregações prontas para consumo.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 43</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Em uma arquitetura Medallion no Databricks, um time ingere logs brutos, aplica limpeza (tipos, nulos, deduplicação) e, por fim, agregações para BI. Qual mapeamento de camadas está correto?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Bronze = dados validados para BI; Silver = dados brutos; Gold = limpeza</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Bronze = dados brutos como ingeridos; Silver = dados limpos, deduplicados e padronizados; Gold = agregações prontas para consumo</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Bronze = agregações; Silver = dados brutos; Gold = dados limpos</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> As três camadas são idênticas; o nome é apenas decorativo</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q44 -->
+<div class="slide" data-q="44" data-answer="B" data-explain="O Auto Loader (fonte cloudFiles) monitora o diretório e processa apenas arquivos novos de forma incremental, mantendo estado do que já foi lido.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 44</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma equipe precisa ingerir arquivos CSV que chegam continuamente em um diretório de objetos, processando apenas os arquivos novos de forma incremental. Qual abordagem nativa do Databricks atende melhor?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Ler manualmente todos os arquivos a cada execução, sem controle de estado</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Auto Loader com `cloudFiles` no path de origem, que rastreia arquivos processados e detecta chegadas automaticamente</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Carregar os arquivos em um notebook e rodar em loop com `time.sleep`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar apenas `spark.read.csv` em cada execução, sem reescrita</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q45 -->
+<div class="slide" data-q="45" data-answer="B" data-explain="O Unity Catalog centraliza catálogo, permissões e linhagem de dados, modelos e outros ativos em um único metastore — a governança central do Databricks.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 45</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa quer aplicar políticas de acesso a dados e modelos em todo o Databricks — para engenharia, análise e ML — em um único ponto de governança. Qual componente cumpre esse papel?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Apache Spark UI</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Unity Catalog, que centraliza catálogo, permissões e linhagem de dados, modelos e outros ativos em um metastore</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Delta Live Tables com expectativas</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Lakeflow Jobs com retries</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q46 -->
+<div class="slide" data-q="46" data-answer="B" data-explain="Com LOCATION explícito cria-se uma external table (dados em storage externo, exige permissão de acesso); sem LOCATION, uma managed table com dados gerenciados sob o storage do metastore.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 46</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Um time cria `CREATE TABLE catalog.default.vendas USING DELTA LOCATION 's3://bucket/vendas'` e depois `CREATE TABLE catalog.default.clientes` sem `LOCATION`. Qual afirmação sobre as duas tabelas é correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Ambas são managed tables gerenciadas pelo Unity Catalog</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `vendas` é external table (dados em storage externo) e `clientes` é managed table (dados sob o storage do metastore); a external exige permissão de acesso ao storage</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `vendas` é managed e `clientes` é external</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Nenhuma das duas é catalogada no Unity Catalog</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q47 -->
+<div class="slide" data-q="47" data-answer="C" data-explain="No Spark, transformações (select, filter, read) são lazy — só montam o plano; as ações (count() e show()) é que disparam a execução. Como há duas ações, há dois disparos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 47</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Ao executar no Databricks o código `df = spark.read.parquet("dbfs:/dados/vendas")`, `df2 = df.select("cliente", "valor").filter("valor > 100")`, seguido de `df2.count()` e `df2.show()`, quantas ações são disparadas?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Nenhuma; o código apenas cria DataFrames</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Uma; apenas o `count()` é executado</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Duas; `count()` e `show()` são ações que disparam o processamento lazy</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Três; `read`, `select` e `filter` são ações</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q48 -->
+<div class="slide" data-q="48" data-answer="B" data-explain="Certificações Databricks valem 2 anos e a recertificação exige refazer a versão vigente do exame (US$ 200). O Hadoop Migration Architect foi aposentado, e as novidades são GAIA (2025) e CEA (2026); a DEA foi atualizada em mai/2026, não substituída.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 48</span>
+            <span class="domain-tag domain-databricks">Databricks</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Em 2026, um profissional recém-certificado na Databricks Certified Data Engineer Associate (DEA) quer planejar a manutenção da credencial. Qual afirmação está correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> A certificação vale 5 anos e é renovada automaticamente por um exame de nível superior</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Vale 2 anos e a recertificação exige refazer a versão atual do exame (US$ 200); a DEA foi atualizada em mai/2026, e o portfólio ganhou as certificações GAIA (2025) e CEA (2026)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> A DEA vale 2 anos, mas passar no DEP renova a DEA automaticamente sem refazer prova</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> A DEA foi substituída pela Context Engineer Associate em 2026</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: ANTHROPIC / CLAUDE (Q49-Q56) ========================= -->
+
+<!-- Q49 -->
+<div class="slide" data-q="49" data-answer="C" data-explain="Em jul/2026 o Claude Certification Program tem quatro provas: CCAO-F (US$ 99), CCDV-F (US$ 125), CCAR-F (US$ 125) e CCAR-P (US$ 175), em 3 trilhas de função.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 49</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Em 2026, a Anthropic estruturou seu programa de certificações de Claude. Quantas provas proctoradas existem em julho/2026 e qual o custo?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Uma única prova, a "Claude Certified Developer", custando US$ 99</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Duas provas, de nível Foundations e Professional, custando US$ 150 cada</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Quatro provas em 3 trilhas de função (Associate, Developer, Architect), com preços entre US$ 99 e US$ 175</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Cinco provas alinhadas aos níveis AWS (Foundational a Specialty), custando US$ 300</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q50 -->
+<div class="slide" data-q="50" data-answer="B" data-explain="A CCAO-F (US$ 99) é a credencial para perfis não-técnicos (PM, marketing, consultoria): valida prompting prático, avaliação de outputs e uso responsável, sem exigir código.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 50</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma consultora de transformação digital, sem experiência em código, precisa comprovar competência prática em Claude. Qual credencial Anthropic se encaixa melhor no perfil?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Claude Certified Developer, Foundations (CCDV-F)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Claude Certified Associate, Foundations (CCAO-F)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Claude Certified Architect, Professional (CCAR-P)</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> A certificação AWS AI Practitioner (AIF-C01)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q51 -->
+<div class="slide" data-q="51" data-answer="B" data-explain="A CCDV-F tem 53 questões, 120 minutos, aprovação em 720/1000, proctorada pela Pearson VUE (online ou em centro de testes).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 51</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">A respeito do formato da prova Claude Certified Developer, Foundations (CCDV-F), qual afirmação está correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> 60 questões, 90 minutos, nota de corte 800/1000, proctorada presencialmente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> 53 questões, 120 minutos, nota de aprovação 720/1000, entrega pela Pearson VUE (online proctorado ou centro de testes)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> 30 questões dissertativas, sem proctor, com certificado emitido pela Anthropic Academy</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> 75 questões, 180 minutos, nota 700/1000, entregue pela Skilljar</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q52 -->
+<div class="slide" data-q="52" data-answer="B" data-explain="As certificações Anthropic valem 12 meses e a renovação no prazo é gratuita e sem proctor, via assessment no Partner Academy.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 52</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você passou na CCAR-F e recebeu o badge no Credly. O que acontece com a validade da credencial segundo a política atual da Anthropic?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Válida por 3 anos; renovação exige refazer a prova integralmente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Válida por 12 meses; renovação no prazo é gratuita e sem proctor (assessment no Partner Academy)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Válida por tempo indeterminado; não há renovação</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Válida por 6 meses; a renovação custa 50% da taxa da prova</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q53 -->
+<div class="slide" data-q="53" data-answer="C" data-explain="O Haiku 4.5 é o modelo mais rápido e barato da família (US$ 1/US$ 5 por milhão de tokens), ideal para volume alto e baixa latência.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 53</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma plataforma de atendimento processa milhões de mensagens curtas por dia e prioriza latência e custo por token sobre máxima capacidade de raciocínio. Qual modelo Claude é o mais indicado?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Claude Opus 5</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Claude Sonnet 5</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Claude Haiku 4.5</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Qualquer um, pois o preço por token é idêntico</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q54 -->
+<div class="slide" data-q="54" data-answer="B" data-explain="As gerações atuais (Opus 5, Opus 4.6+, Sonnet 5, Sonnet 4.6) têm 1M de tokens; Sonnet 4.5 e Haiku 4.5 permanecem em 200k.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 54</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Em 2026, qual é a diferença de janela de contexto entre as gerações atuais dos modelos Claude?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Todos os modelos têm exatamente 200k tokens</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Opus 5, Opus 4.6/4.7/4.8 e Sonnet 5/4.6 suportam 1M tokens; Sonnet 4.5 e Haiku 4.5 têm 200k tokens</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Opus tem 1M, Sonnet tem 512k e Haiku tem 100k</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Apenas o Opus 4.1 tem 1M; todos os demais têm 128k</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q55 -->
+<div class="slide" data-q="55" data-answer="B" data-explain="MCP é um protocolo aberto que padroniza a conexão entre modelos de IA e ferramentas/dados externos (servidores MCP), permitindo integrações reutilizáveis.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 55</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">O que é o Model Context Protocol (MCP) e por que ele importa para quem constrói com Claude?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Um formato de prompt criado para a API da Anthropic</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Um protocolo aberto que padroniza como modelos de IA se conectam a ferramentas e fontes de dados externas (servidores MCP), facilitando integrações reutilizáveis</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Um framework de deploy de modelos na nuvem</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Um benchmark para medir qualidade de respostas de LLMs</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q56 -->
+<div class="slide" data-q="56" data-answer="B" data-explain="O ASL define padrões de segurança e deploy proporcionais à capacidade do modelo; o Claude Opus 4 foi o primeiro lançado sob o ASL-3, com Constitutional Classifiers.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 56</span>
+            <span class="domain-tag domain-anthropic">Anthropic</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Sobre o framework de segurança da Anthropic, o Responsible Scaling Policy (RSP) e os AI Safety Levels (ASL), qual afirmação está correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> ASL é um selo de qualidade cobrado nos exames, sem relação com modelos</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> O ASL define padrões de segurança e deploy proporcionais à capacidade do modelo; o Claude Opus 4 foi o primeiro lançado sob o padrão ASL-3 (com Constitutional Classifiers e controles de proteção de pesos)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Todos os modelos Claude rodam no ASL-4 desde 2024</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> ASL é um padrão de criptografia de dados do Claude API</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: MICROSOFT COPILOT (Q57-Q64) ========================= -->
+
+<!-- Q57 -->
+<div class="slide" data-q="57" data-answer="B" data-explain="A AB-900 é a fundamentals de Copilot (GA fev/2026), substituindo a MS-900, aposentada em 31/03/2026. MS-4001/MS-4002 são cursos, não exames.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 57</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Uma profissional de TI quer a certificação fundamentals da Microsoft que valida a administração de Copilot e de agentes no Microsoft 365 em 2026. Qual exame ela deve fazer?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> MS-900 — Microsoft 365 Fundamentals</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> AB-900 — Microsoft 365 Copilot and Agent Administration Fundamentals</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> MS-4001 — Build collaborative apps for Microsoft Teams</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> MS-4002 — Prepare security and compliance to support Microsoft 365 Copilot</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q58 -->
+<div class="slide" data-q="58" data-answer="B" data-explain="O Copilot grounda as respostas no conteúdo do tenant via Microsoft Graph, respeitando as permissões existentes (SharePoint, OneDrive, Exchange).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 58</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um usuário pede ao Copilot no Word para resumir documentos de uma biblioteca do SharePoint da empresa. Qual afirmação melhor descreve como o Copilot decide o que pode usar?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Ele acessa livremente todos os arquivos do tenant para maximizar a produtividade</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Ele consulta o Microsoft Graph, mas só usa conteúdo que o usuário tem permissão de acessar</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Ele usa apenas o conhecimento de treino do modelo de linguagem</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Ele requer aprovação manual do administrador para cada documento</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q59 -->
+<div class="slide" data-q="59" data-answer="B" data-explain="O Copilot combina o modelo com a camada de orquestração que consulta o Microsoft Graph autenticado como o usuário, respeitando as permissões do tenant.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 59</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Por que o Microsoft 365 Copilot consegue responder sobre dados internos da empresa (documentos, e-mails, reuniões) enquanto uma ferramenta de IA genérica de uso pessoal não consegue?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Porque o Copilot usa uma rede neural maior e mais cara</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Porque ele tem acesso autenticado ao Microsoft Graph do tenant, com permissões do usuário, além do modelo de linguagem</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Porque ele baixa os arquivos da empresa para o servidor do modelo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Porque o GPT empresarial é bloqueado por firewall</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q60 -->
+<div class="slide" data-q="60" data-answer="B" data-explain="O Copilot herda as permissões existentes do modelo de segurança do Microsoft 365: se o usuário não tem acesso ao arquivo, o Copilot também não o usa.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 60</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um usuário sem acesso a uma pasta confidencial do SharePoint pede ao Copilot informações sobre os arquivos dessa pasta. O que deve acontecer?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> O Copilot exibe o conteúdo mesmo assim, pois "a IA sabe tudo"</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> O Copilot respeita as permissões existentes e não devolve o conteúdo protegido</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> O Copilot pede que o usuário confirme que tem permissão e então libera</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> O administrador recebe um alerta e libera o acesso automaticamente</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q61 -->
+<div class="slide" data-q="61" data-answer="C" data-explain="AB-620 (AI Agent Builder Associate) é a certificação oficial de agentes no Copilot Studio (~US$ 165, renovação anual gratuita); MS-4001/MS-4002 são cursos, sem exame.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 61</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um desenvolvedor quer a certificação oficial de construção de agentes no Copilot Studio, e ouviu falar de MS-4001, MS-4002 e AB-620. Qual é a decisão correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fazer o exame MS-4001, que certifica o uso do Copilot</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Fazer o exame MS-4002, que certifica segurança do Copilot</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Fazer a AB-620 (AI Agent Builder Associate), a certificação de agentes do Copilot Studio; MS-4001/MS-4002 são cursos sem exame</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Não há certificação de agentes — basta usar o Copilot</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q62 -->
+<div class="slide" data-q="62" data-answer="B" data-explain="O AB-620 cobra generative answers com fontes de conhecimento: o agente consulta um índice/RAG dos documentos para responder ancorado, atualizando o conteúdo sem retreinar.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 62</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um agente no Copilot Studio precisa responder com precisão sobre políticas internas que mudam com frequência, usando documentos atualizados da empresa. Qual abordagem está alinhada ao AB-620?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Digitar todas as políticas manualmente dentro do tópico do agente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Configurar uma fonte de conhecimento (knowledge source) com os documentos e usar RAG para ancorar as respostas</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Depender apenas do conhecimento de treino do modelo</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Usar respostas 100% livres, sem referência a fontes</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q63 -->
+<div class="slide" data-q="63" data-answer="A" data-explain="Agentes executam ações por meio de ferramentas (conectores, Power Automate, APIs, MCP), associadas aos tópicos, com identidade e escopo definidos.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 63</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Um agente precisa executar uma ação (atualizar um registro) em um sistema externo e buscar dados do Dataverse. Qual prática está correta no Copilot Studio?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Criar ferramentas (connectors, Power Automate, API/MCP) e usá-las nos tópicos do agente, com permissão adequada</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Embutir as credenciais do sistema externo no prompt do agente</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Fazer o agente gerar texto simulando a atualização</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Desabilitar a autorização para simplificar o acesso</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q64 -->
+<div class="slide" data-q="64" data-answer="A" data-explain="O AB-620 cobre MCP para integração padronizada de ferramentas e o protocolo A2A para comunicação entre agentes (multi-agente).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 64</span>
+            <span class="domain-tag domain-copilot">Copilot</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Para conectar um agente a ferramentas externas padronizadas e permitir que agentes conversem entre si, quais tecnologias o exame AB-620 espera que o candidato conheça?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> MCP (Model Context Protocol) e A2A (Agent-to-Agent)</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> HTTP puro sem qualquer padronização</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Apenas comandos de voz</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Scripts de VBA antigos do Office</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: NVIDIA (Q65-Q72) ========================= -->
+
+<!-- Q65 -->
+<div class="slide" data-q="65" data-answer="B" data-explain="O portfólio 2026 tem NVIDIA-Certified Associate (NCA) a US$ 125 e NVIDIA-Certified Professional (NCP) a US$ 200 (software/GenAI) ou US$ 400-500 (infra/rede).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 65</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Em 2026, a NVIDIA reorganizou seu programa de certificações em dois níveis. Quais são eles e qual o preço típico de cada um?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Foundational e Associate, custando US$ 100 e US$ 150 respectivamente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Associate (NCA) e Professional (NCP), com as provas Associate a US$ 125 e as Professional a US$ 200 (software/GenAI) ou US$ 400-500 (infra/rede)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Associate e Expert, custando US$ 200 e US$ 500</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Apenas um nível único (Professional), custando US$ 300</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q66 -->
+<div class="slide" data-q="66" data-answer="B" data-explain="A NCA-GENL tem 50-60 questões em 60 minutos, remota proctorada pela Certiverse, com resultado pass/fail (a NVIDIA não publica nota numérica).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 66</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">A respeito do formato do exame NVIDIA-Certified Associate: Generative AI with LLMs (NCA-GENL), qual afirmação está correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> 120 questões, 180 minutos, nota de corte 800/1000, presencial</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> 50-60 questões, 60 minutos, entrega online com proctor remoto via Certiverse, resultado pass/fail (a NVIDIA não publica nota numérica)</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> 30 questões dissertativas com laboratório prático obrigatório em GPU</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> 75 questões, 90 minutos, entregue pela Pearson VUE com labs hands-on</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q67 -->
+<div class="slide" data-q="67" data-answer="B" data-explain="O self-attention calcula produtos de matrizes (Q·K^T, ·V) sobre sequências — operações massivamente paralelas que mapeiam diretamente para os Tensor Cores das GPUs.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 67</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">No paper "Attention Is All You Need", o self-attention é central para os transformers. Por que esse mecanismo é especialmente adequado para aceleração em GPUs NVIDIA?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Porque elimina a necessidade de treinamento, rodando apenas com regras explícitas</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Porque o cálculo das operações de atenção (Q·K^T, softmax, ·V) reduz-se a multiplicações de matrizes, que são altamente paralelizáveis nos Tensor Cores das GPUs</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Porque a atenção é um algoritmo puramente sequencial que usa apenas a CPU</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Porque o mecanismo substitui as GPUs por memória cache dedicada</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q68 -->
+<div class="slide" data-q="68" data-answer="B" data-explain="Embeddings transformam textos em vetores numéricos que preservam similaridade semântica; a busca vetorial por proximidade recupera os trechos relevantes na etapa de retrieval do RAG.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 68</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual é o papel dos embeddings (ex.: Word2Vec, modelos de sentence-embeddings) em um pipeline de RAG?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Substituir o LLM na geração das respostas</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Representar textos e documentos como vetores densos em um espaço semântico, permitindo busca por similaridade (coseno/vetorial) na etapa de recuperação</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Criptografar os dados antes do treinamento</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Aumentar a janela de contexto do modelo sem custo</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q69 -->
+<div class="slide" data-q="69" data-answer="B" data-explain="RAG recupera os trechos relevantes (via embeddings/busca vetorial) e os injeta no contexto — ideal para conteúdo dinâmico e citações, sem custo de retreino.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 69</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Uma empresa quer que um assistente responda com base em milhares de documentos técnicos que mudam semanalmente, citando as fontes. Qual abordagem com LLM é a mais adequada?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Fine-tuning completo do modelo a cada atualização semanal</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> RAG: embeddings dos documentos + busca vetorial + injeção dos trechos relevantes no contexto, sem retreinar</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Enviar todos os documentos inteiros em todo request</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Depender apenas do conhecimento de treino do modelo</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q70 -->
+<div class="slide" data-q="70" data-answer="B" data-explain="Tensor Cores são unidades de hardware dedicadas a matmul em precisão mista (FP16/FP8/BF16), acelerando treino e inferência de redes neurais, acionados a partir de kernels CUDA.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 70</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual é a função dos Tensor Cores presentes nas GPUs NVIDIA (ex.: A100, H100, RTX) e como eles se relacionam à programação em CUDA?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Renderizar gráficos exclusivamente, sem uso para IA</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Executar operações de multiplicação de matrizes e acumulação (matmul) em precisão reduzida (ex.: FP16/FP8/BF16) de forma acelerada por hardware, dentro de kernels CUDA</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Substituir a CPU em toda a lógica de negócio da aplicação</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Apenas armazenar cache de pesos do modelo, sem acelerar cálculo</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q71 -->
+<div class="slide" data-q="71" data-answer="B" data-explain="As certificações NVIDIA valem 2 anos e a recertificação exige refazer o exame na versão vigente (sem assessment gratuito nem renovação em cadeia).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 71</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Você passou na NCA-GENL e recebeu o badge no Credly. Segundo a política vigente da NVIDIA, o que é preciso para manter a credencial ativa?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Válida por 3 anos; renovação por assessment gratuito</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Válida por 2 anos; recertificação refazendo a prova na versão vigente</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Válida por tempo indeterminado; não há renovação</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Válida por 1 ano; renovação em cadeia (passar em uma prova renova as demais)</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q72 -->
+<div class="slide" data-q="72" data-answer="A" data-explain="O NVIDIA Deep Learning Institute (learn.nvidia.com) oferece cursos DLI gratuitos (filtro Price → Free) como porta de entrada para fundamentos de IA/GPU, antes da NCA-GENL (US$ 125).">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 72</span>
+            <span class="domain-tag domain-nvidia">NVIDIA</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Um iniciante quer aprender fundamentos de GPU/LLM sem custo antes de tentar a NCA-GENL. Qual é a porta de entrada gratuita oferecida pela NVIDIA?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> Cursos gratuitos do NVIDIA Deep Learning Institute (DLI) no learn.nvidia.com, incluindo labs em GPU na nuvem</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> Apenas cursos pagos via Certiverse, sem opção gratuita</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> Laboratórios presenciais exclusivos em Santa Clara, sem acesso online</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> Não há recursos gratuitos; só comprando uma GPU NVIDIA</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- ========================= DOMÍNIO: PYTHON & SQL (Q73-Q80) ========================= -->
+
+<!-- Q73 -->
+<div class="slide" data-q="73" data-answer="B" data-explain="Em Python, índices negativos contam do fim: lista[-1] retorna o último elemento e lista[-2] o penúltimo.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 73</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Considere `vendas = [100, 200, 300, 400]` em Python. Qual expressão retorna o último elemento da lista?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> `vendas[3]`</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `vendas[-1]`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `vendas[0]`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `vendas[4]`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q74 -->
+<div class="slide" data-q="74" data-answer="A" data-explain="Em um dicionário, dados[chave] acessa o valor associado à chave. `.get()` também funciona e evita erro quando a chave não existe.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 74</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Considere `cliente = {"nome": "Ana", "cidade": "SP"}`. Qual código em Python acessa corretamente o valor associado à chave `"cidade"`?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> `cliente["cidade"]`</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `cliente.cidade`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `cliente[0]`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `cliente.push("cidade")`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q75 -->
+<div class="slide" data-q="75" data-answer="C" data-explain="A sintaxe de função é `def nome(args):` e `return` devolve o valor para o chamador. A opção C define soma e retorna a soma corretamente.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 75</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual definição de função Python está correta e retorna a soma de dois números?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> `function soma(a, b) { return a + b; }`</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `def soma(a, b): a + b`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `def soma(a, b): return a + b`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `def soma(a, b) = a + b`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q76 -->
+<div class="slide" data-q="76" data-answer="D" data-explain="Para filtrar linhas de um DataFrame pandas por condição, usa-se a máscara booleana `df[df['valor'] > 100]`, que retorna apenas as linhas que atendem à condição.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 76</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Considere um DataFrame pandas `df` com a coluna `valor`. Qual código retorna apenas as linhas com `valor` maior que 100?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> `df.filter("valor > 100")`</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `df.valor.dropna(100)`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `df.head(100)`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `df[df['valor'] > 100]`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q77 -->
+<div class="slide" data-q="77" data-answer="A" data-explain="O SELECT com WHERE filtra as linhas por condição. Valores de texto em SQL usam aspas simples: WHERE cidade = 'São Paulo'.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 77</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-easy">Fácil</span>
+        </div>
+        <p class="question-text">Qual consulta SQL lista os clientes que moram em São Paulo?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> `SELECT * FROM clientes WHERE cidade = 'São Paulo';`</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `SELECT cidade FROM clientes WHERE nome = 'São Paulo';`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `FILTER clientes BY cidade == "São Paulo";`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `SELECT * FROM clientes ORDER BY cidade > 'São Paulo';`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q78 -->
+<div class="slide" data-q="78" data-answer="B" data-explain="INNER JOIN retorna apenas os registros com correspondência nas duas tabelas — registros sem par são excluídos do resultado.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 78</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Sobre o JOIN entre `vendas` e `clientes`, qual afirmação é correta?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> INNER JOIN retorna todas as linhas de vendas mesmo sem cliente correspondente</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> INNER JOIN retorna apenas as linhas com correspondência em ambas as tabelas</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> JOIN não exige coluna em comum entre as tabelas</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> LEFT JOIN exclui as linhas da tabela esquerda sem correspondência</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q79 -->
+<div class="slide" data-q="79" data-answer="C" data-explain="GROUP BY agrupa linhas por categoria e COUNT(*) conta quantas linhas há em cada grupo — o resultado mostra o total de vendas por categoria.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 79</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-med">Médio</span>
+        </div>
+        <p class="question-text">Qual consulta SQL retorna a quantidade de vendas por categoria?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> `SELECT categoria FROM vendas;`</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `SELECT COUNT(categoria) FROM vendas WHERE vendas > 1;`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `SELECT categoria, COUNT(*) FROM vendas GROUP BY categoria;`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `SELECT DISTINCT categoria, COUNT(*) FROM vendas ORDER BY 1;`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
+<!-- Q80 -->
+<div class="slide" data-q="80" data-answer="D" data-explain="A subquery no WHERE IN retorna as vendas cujo cliente está em São Paulo. Também equivalente a um JOIN, mas com subconsulta explícita.">
+    <div class="slide-content">
+        <div class="tag-row">
+            <span class="question-number">Questão 80</span>
+            <span class="domain-tag domain-python">Python & SQL</span>
+            <span class="tag-difficulty diff-hard">Difícil</span>
+        </div>
+        <p class="question-text">Qual consulta SQL usa uma subquery para retornar apenas as vendas de clientes que moram em São Paulo?</p>
+        <div class="options">
+            <div class="option" data-opt="A" onclick="selectOption(this)"><span class="letter">A</span> `SELECT * FROM vendas WHERE valor > (SELECT AVG(valor) FROM vendas);`</div>
+            <div class="option" data-opt="B" onclick="selectOption(this)"><span class="letter">B</span> `SELECT * FROM clientes WHERE id IN (SELECT id FROM vendas);`</div>
+            <div class="option" data-opt="C" onclick="selectOption(this)"><span class="letter">C</span> `SELECT * FROM vendas WHERE cliente_id = 'São Paulo';`</div>
+            <div class="option" data-opt="D" onclick="selectOption(this)"><span class="letter">D</span> `SELECT * FROM vendas WHERE cliente_id IN (SELECT id FROM clientes WHERE cidade = 'São Paulo');`</div>
+        </div>
+        <button class="check-btn" onclick="checkAnswer(this)">Verificar</button>
+        <div class="feedback"></div>
+    </div>
+</div>
+
 <!-- ========================= RESULTADOS ========================= -->
 <div class="slide" id="results-slide">
     <div class="slide-content" style="gap: 10px; overflow-y: auto; max-height: 100%; padding: 10px 0;">
@@ -1201,7 +2021,7 @@
 
 <div class="nav-controls">
     <button class="nav-btn" onclick="prevSlide()">←</button>
-    <span class="slide-counter"><span id="current">1</span> / <span id="total">44</span></span>
+    <span class="slide-counter"><span id="current">1</span> / <span id="total">83</span></span>
     <button class="nav-btn" onclick="nextSlide()">→</button>
 </div>
 
@@ -1317,6 +2137,11 @@ function buildResults() {
     const aws = [11,12,13,14,15,16,17,18,19,20];
     const azure = [21,22,23,24,25,26,27,28,29,30];
     const gcp = [31,32,33,34,35,36,37,38,39,40];
+    const databricks = [41,42,43,44,45,46,47,48];
+    const anthropic = [49,50,51,52,53,54,55,56];
+    const copilot = [57,58,59,60,61,62,63,64];
+    const nvidia = [65,66,67,68,69,70,71,72];
+    const python = [73,74,75,76,77,78,79,80];
 
     function domStats(list) {
         const corretas = list.filter(q => selections[q] === true).length;
@@ -1327,14 +2152,14 @@ function buildResults() {
     new Chart(document.getElementById('resultChart'), {
         type: 'radar',
         data: {
-            labels: ['Estratégia', 'AWS', 'Azure', 'GCP'],
+            labels: ['Estratégia', 'AWS', 'Azure', 'GCP', 'Databricks', 'Anthropic', 'Copilot', 'NVIDIA', 'Python & SQL'],
             datasets: [{
                 label: 'Aproveitamento (%)',
-                data: [domStats(estrategia), domStats(aws), domStats(azure), domStats(gcp)],
+                data: [domStats(estrategia), domStats(aws), domStats(azure), domStats(gcp), domStats(databricks), domStats(anthropic), domStats(copilot), domStats(nvidia), domStats(python)],
                 backgroundColor: 'rgba(255,153,0,0.15)',
                 borderColor: '#FF9900',
                 borderWidth: 2,
-                pointBackgroundColor: ['#44B9D6', '#FFB347', '#5CB8FF', '#B5C950'],
+                pointBackgroundColor: ['#44B9D6', '#FFB347', '#5CB8FF', '#B5C950', '#FF6A5E', '#E8A48C', '#B98AFF', '#9CE400', '#FFD43B'],
                 pointRadius: 6
             }]
         },
@@ -1346,7 +2171,7 @@ function buildResults() {
                     min: 0, max: 100,
                     ticks: { color: '#8B95B0', backdropColor: 'transparent' },
                     grid: { color: 'rgba(255,255,255,0.06)' },
-                    pointLabels: { color: '#E8EAF0', font: { size: 12 } }
+                    pointLabels: { color: '#E8EAF0', font: { size: 10 } }
                 }
             },
             plugins: { legend: { display: false } }
@@ -1354,8 +2179,8 @@ function buildResults() {
     });
 
     let reviewHtml = '';
-    const allQ = [...estrategia, ...aws, ...azure, ...gcp];
-    const domName = { 'Estratégia': estrategia, 'AWS': aws, 'Azure': azure, 'GCP': gcp };
+    const allQ = [...estrategia, ...aws, ...azure, ...gcp, ...databricks, ...anthropic, ...copilot, ...nvidia, ...python];
+    const domName = { 'Estratégia': estrategia, 'AWS': aws, 'Azure': azure, 'GCP': gcp, 'Databricks': databricks, 'Anthropic': anthropic, 'Copilot': copilot, 'NVIDIA': nvidia, 'Python & SQL': python };
     const qToDom = {};
     Object.entries(domName).forEach(([name, list]) => list.forEach(q => qToDom[q] = name));
 

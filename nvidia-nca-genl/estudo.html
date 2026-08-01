@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos NVIDIA NCA-GENL — Generative AI with LLMs</title>
+    <style>
+        :root {
+            --color-primary: #76B900;
+            --color-secondary: #44B9D6;
+            --color-accent: #B06FDD;
+            --color-background: #0B0E14;
+            --color-surface: #161B22;
+            --color-card: #1C2333;
+            --color-border: #2D3555;
+            --color-text: #E8EAF0;
+            --color-muted: #8B95B0;
+            --color-correct: #4CAF50;
+            --color-warn: #FFC107;
+            --color-danger: #F44336;
+            --typography-font-heading: 'Segoe UI', system-ui, sans-serif;
+            --typography-font-body: 'Segoe UI', system-ui, sans-serif;
+            --primitive-gradient-primary: linear-gradient(135deg, #76B900, #1F7A4D);
+            --primitive-gradient-accent: linear-gradient(135deg, #B06FDD, #FF6B9D);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--color-background); color: var(--color-text); font-family: var(--typography-font-body); overflow: hidden; }
+        .slide-deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        @media (min-width: 769px) {
+            .slide-deck { max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); margin: auto; position: absolute; inset: 0; }
+        }
+        .slide {
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 36px 44px;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s; background: var(--color-background); overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+        .slide-content { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        .slide-content::-webkit-scrollbar { width: 4px; }
+        .slide-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+        h1 { font-family: var(--typography-font-heading); }
+        h2 { font-family: var(--typography-font-heading); font-size: clamp(18px, 2.5vw, 30px); }
+        .slide-title { font-size: clamp(26px, 4vw, 48px); background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+        .slide-sub { font-size: clamp(13px, 1.5vw, 20px); color: var(--color-muted); }
+        .module-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.2s; }
+        .module-card:hover { border-color: var(--color-primary); }
+        .module-card .title { font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; }
+        .module-card .desc { font-size: clamp(11px, 0.9vw, 13px); color: var(--color-muted); }
+        .module-card .link { font-size: 11px; color: var(--color-secondary); text-decoration: none; font-weight: 500; }
+        .module-card .link:hover { text-decoration: underline; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 768px) { .slide { padding: 20px 16px; } .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        .topic-list { text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: clamp(12px, 1.05vw, 15px); }
+        .topic-item { display: flex; gap: 8px; align-items: flex-start; }
+        .topic-item .icon { flex-shrink: 0; font-size: 15px; }
+
+        .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .pill-core { background: rgba(118,185,0,0.2); color: #9BC84E; }
+        .pill-software { background: rgba(68,185,214,0.2); color: var(--color-secondary); }
+        .pill-experiment { background: rgba(176,111,221,0.2); color: var(--color-accent); }
+        .pill-data { background: rgba(255,193,7,0.2); color: var(--color-warn); }
+        .pill-trust { background: rgba(244,67,54,0.2); color: var(--color-danger); }
+        .pill-revisao { background: rgba(255,193,7,0.2); color: var(--color-warn); }
+
+        .tip-box { background: rgba(118,185,0,0.1); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 12px 16px; text-align: left; font-size: clamp(12px, 1.05vw, 15px); }
+        .stat-number { font-size: clamp(22px, 2.5vw, 36px); font-weight: 800; background: var(--primitive-gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--color-primary); transition: width 0.3s; z-index: 1000; }
+        .nav-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 1000; }
+        .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-text); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.15); }
+        .slide-counter { color: var(--color-muted); font-size: 13px; }
+
+        .topbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(92vw, 980px); }
+        .topbar-row { display: flex; align-items: center; gap: 8px; }
+        .topbar-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--color-border); color: var(--color-muted); padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 11px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        .topbar-btn:hover { background: rgba(255,255,255,0.15); color: var(--color-text); }
+        .topbar-btn.active { background: rgba(118,185,0,0.2); color: var(--color-primary); border-color: var(--color-primary); }
+        .index-bar { display: none; flex-wrap: wrap; gap: 4px; justify-content: center; background: rgba(11,14,20,0.92); border: 1px solid var(--color-border); border-radius: 12px; padding: 8px 10px; max-height: 46vh; overflow-y: auto; }
+        .index-bar.open { display: flex; }
+        .index-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-muted); font-size: 10px; padding: 3px 8px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+        .index-chip:hover { border-color: var(--color-primary); color: var(--color-text); }
+        .index-chip.active { background: rgba(118,185,0,0.2); color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+
+        .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+        .animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+        .animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+        .animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+        .animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+        .animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+        .animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 0.9vw, 13px); text-align: left; }
+        .comparison-table th { background: var(--color-card); padding: 6px 10px; border: 1px solid var(--color-border); font-weight: 600; }
+        .comparison-table td { padding: 5px 10px; border: 1px solid var(--color-border); }
+        .comparison-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+        code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.92em; }
+        .check { color: var(--color-correct); }
+        .cross { color: var(--color-danger); }
+        .warn { color: var(--color-warn); }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="topbar">
+    <div class="topbar-row">
+        <button class="topbar-btn" id="indexToggle">📑 Índice</button>
+        <button class="topbar-btn" id="fsBtn">⛶ Tela cheia</button>
+    </div>
+    <div class="index-bar" id="indexBar"></div>
+</div>
+
+<div class="slide-deck">
+
+<!-- 1: CAPA -->
+<div class="slide active" data-title="Capa">
+    <div class="slide-content animate-stagger">
+        <div style="font-size: clamp(36px, 6vw, 64px);">🧠</div>
+        <h1 class="slide-title" style="animation-delay: 0.1s;">NVIDIA-Certified Associate: Generative AI with LLMs</h1>
+        <p style="font-size: clamp(16px, 2vw, 24px); color: var(--color-secondary); animation-delay: 0.2s;">NCA-GENL · Revisão completa para a prova</p>
+        <p style="color: var(--color-muted); animation-delay: 0.3s;">18 slides · 5 domínios · por Amanda Aurora (Dados &amp; IA)</p>
+        <div style="margin-top: 10px; animation-delay: 0.4s; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <span class="badge-pill pill-core">Core ML/AI 30%</span>
+            <span class="badge-pill pill-software">Software Dev 24%</span>
+            <span class="badge-pill pill-experiment">Experimentation 22%</span>
+            <span class="badge-pill pill-data">Data Analysis 14%</span>
+            <span class="badge-pill pill-trust">Trustworthy AI 10%</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2: PANORAMA DO EXAME -->
+<div class="slide" data-title="Panorama do Exame">
+    <div class="slide-content animate-stagger">
+        <h2 class="slide-title" style="animation-delay: 0.05s;">📋 Panorama da Prova NCA-GENL</h2>
+        <div class="grid-3" style="margin-top: 6px;">
+            <div class="module-card" style="animation-delay: 0.1s;">
+                <div style="font-size: 22px;">🎯</div>
+                <div class="title">Aprovação</div>
+                <div class="stat-number">~70%</div>
+                <div class="desc">Pass/fail — NVIDIA não publica nota numérica</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.15s;">
+                <div style="font-size: 22px;">⏱</div>
+                <div class="title">Duração</div>
+                <div class="stat-number">60 min</div>
+                <div class="desc">50–60 questões de múltipla escolha/seleção</div>
+            </div>
+            <div class="module-card" style="animation-delay: 0.2s;">
+                <div style="font-size: 22px;">💰</div>
+                <div class="title">Custo</div>
+                <div class="stat-number">$125</div>
+                <div class="desc">US$ 125 · válida 2 anos · Certiverse online</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Regra de ouro:</strong> identifique o <strong>problema</strong> do enunciado (latência, custo, dados proprietários, alucinação, privacidade) e escolha a <strong>peça/técnica certa</strong> — sem resolver o que não foi pedido. Em questões de stack NVIDIA, a opção NVIDIA (NIM/Triton/TensorRT/NeMo) costuma vencer.
+        </div>
+    </div>
+</div>
+
+<!-- 3: OS 5 DOMÍNIOS -->
+<div class="slide" data-title="Os 5 Domínios e Pesos">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🗂 Os 5 Domínios da Prova</h2>
+        <table class="comparison-table">
+            <tr><th>Domínio</th><th>Peso</th><th>O que cai</th></tr>
+            <tr><td><strong>1. Core ML and AI Knowledge</strong></td><td><span class="warn">30%</span></td><td>Transformers/attention, ML fundamentals, embeddings, tokenização, decodificação</td></tr>
+            <tr><td><strong>2. Software Development</strong></td><td><span class="warn">24%</span></td><td>Python/Hugging Face, LangChain/LangGraph, stack NVIDIA (NIM, Triton, TensorRT-LLM, NeMo)</td></tr>
+            <tr><td><strong>3. Experimentation</strong></td><td><span class="warn">22%</span></td><td>Fine-tuning/PEFT/LoRA/QLoRA, RLHF, métricas (perplexity, BLEU, ROUGE, faithfulness)</td></tr>
+            <tr><td><strong>4. Data Analysis &amp; Visualization</strong></td><td><span class="warn">14%</span></td><td>RAPIDS/cuDF, chunking, EDA, visualização, feature engineering</td></tr>
+            <tr><td><strong>5. Trustworthy AI</strong></td><td><span class="warn">10%</span></td><td>Bias, alucinação, privacidade/PII, transparência, NeMo Guardrails</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Estratégia de peso:</strong> Core ML (30%) + Software Dev (24%) + Experimentation (22%) somam <strong>76% da prova</strong>. Domine transformer/attention, embeddings, RAG × fine-tuning e o papel de cada peça da stack NVIDIA primeiro.
+        </div>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Prova: US$ 125 · 60 min · 50–60 questões · pass/fail (~70%) · 2 anos · Certiverse · Inglês.</p>
+    </div>
+</div>
+
+<!-- 4: D1 — TRANSFORMER E SELF-ATTENTION -->
+<div class="slide" data-title="D1 · Transformer & Self-Attention">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-core">Domínio 1</span>
+            <span style="color: #9BC84E; font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">30%</span>
+        </div>
+        <h2 style="text-align: left;">🧠 Arquitetura Transformer ("Attention Is All You Need", 2017)</h2>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Substituiu RNN/LSTM: processa a sequência em <strong>paralelo</strong> via self-attention — escala muito bem em GPU. É a base de todos os LLMs.</p>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(11px, 0.9vw, 13px); text-align: center; line-height: 1.6;">
+            Tokens → <span style="color: var(--color-secondary);">Embeddings + Posicional</span> → <span style="color: var(--color-primary);">Multi-head Attention (Q/K/V)</span> → <span style="color: var(--color-secondary);">Feed-Forward</span> → Saída
+        </div>
+        <table class="comparison-table" style="margin-top: 4px;">
+            <tr><th>Componente</th><th>Função</th></tr>
+            <tr><td><strong>Self-Attention</strong></td><td>Cada token pesa a relevância dos demais: <code>softmax(Q·Kᵀ/√dₖ)·V</code></td></tr>
+            <tr><td><strong>Q/K/V</strong></td><td>Query mede similaridade com as Keys → pesos de atenção combinam os Values</td></tr>
+            <tr><td><strong>Multi-head</strong></td><td>Várias cabeças em paralelo capturam relações diferentes</td></tr>
+            <tr><td><strong>Positional encoding</strong></td><td>Injeta a ordem dos tokens (attention não tem ordem natural)</td></tr>
+            <tr><td><strong>Autoregressivo</strong></td><td>Prevê o próximo token um a um, realimentando a saída (decoder-only/GPT)</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 4px;">
+            <strong>💡 Por que GPU?</strong> Attention e matmul são paralelizáveis por natureza — GPU tem milhares de cores/Tensor Cores executando em paralelo (CPU tem poucos). Treino e inferência de LLM dependem de GPU.
+        </div>
+    </div>
+</div>
+
+<!-- 5: D1 — FAMÍLIAS DE ARQUITETURA -->
+<div class="slide" data-title="D1 · Famílias de Arquitetura">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🏗 Três Famílias de Arquitetura <span class="warn">(memorize)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Arquitetura</th><th>Orientação</th><th>Modelos</th><th>Uso</th></tr>
+            <tr><td><strong>Encoder-only</strong></td><td>Entende (bidirecional)</td><td><strong>BERT</strong></td><td>Classificação, NER, sentiment, embeddings</td></tr>
+            <tr><td><strong>Decoder-only</strong></td><td>Gera (autoregressivo)</td><td><strong>GPT</strong></td><td>Geração, chat, completion — maioria dos LLMs</td></tr>
+            <tr><td><strong>Encoder-decoder</strong></td><td>Entende + gera</td><td><strong>T5</strong></td><td>Tradução, summarization, QA</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Mnemônico:</strong> <strong>BERT entende</strong>, <strong>GPT gera</strong>, <strong>T5 traduz/resume</strong>. Essa distinção aparece em vários domínios da prova.
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">🪣 Tokenização</div>
+                <div class="desc">Texto → tokens (subwords: <strong>BPE, WordPiece, SentencePiece</strong>). Lida com palavras raras e mantém vocabulário compacto</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🪟 Context window</div>
+                <div class="desc">Limite máximo de tokens (prompt + saída) atendidos por vez. Exceder → truncar/separar ou usar <strong>RAG</strong></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6: D1 — EMBEDDINGS, TOKENIZAÇÃO, DECODIFICAÇÃO -->
+<div class="slide" data-title="D1 · Embeddings & Decodificação">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔢 Embeddings, Busca Semântica e Decodificação</h2>
+        <table class="comparison-table">
+            <tr><th>Conceito</th><th>Detalhe</th></tr>
+            <tr><td><strong>Embedding</strong></td><td>Vetor denso de significado; similares ficam próximos (similaridade <strong>cosseno</strong>)</td></tr>
+            <tr><td><strong>Word2Vec</strong></td><td>Embeddings clássicos por palavra (contexto → vetor)</td></tr>
+            <tr><td><strong>Vector DB</strong></td><td><strong>FAISS, Milvus, Chroma</strong> — indexam embeddings para busca semântica (base do RAG)</td></tr>
+            <tr><td><strong>Temperature</strong></td><td>↑ criativo/aleatório · ↓ determinístico/focado</td></tr>
+            <tr><td><strong>Top-p / Top-k</strong></td><td>Amostra do menor conjunto de tokens cujas probs somam p / restringe aos k mais prováveis</td></tr>
+            <tr><td><strong>Greedy</strong></td><td>Sempre o token mais provável (determinístico, pode repetir)</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> "Resposta criativa" → <strong>temperature alta</strong>. "Resposta determinística/consistente" → <strong>temperature baixa</strong>. Não inverta.
+        </div>
+    </div>
+</div>
+
+<!-- 7: D2 — HUGGING FACE & PYTHON -->
+<div class="slide" data-title="D2 · Hugging Face & Python">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-software">Domínio 2</span>
+            <span style="color: var(--color-secondary); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">24%</span>
+        </div>
+        <h2 style="text-align: left;">🐍 Python e Hugging Face <code>transformers</code></h2>
+        <div style="background: var(--color-card); border: 1px solid var(--color-border); border-radius: 10px; padding: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(10px, 0.9vw, 13px); text-align: left; line-height: 1.7;">
+            <span style="color: var(--color-muted);"># Fluxo rápido — encapsula tokenização + modelo + decoding</span><br>
+            <span style="color: var(--color-primary);">from</span> transformers <span style="color: var(--color-primary);">import</span> pipeline<br>
+            gen = pipeline(<span style="color: #FFD54F;">"text-generation"</span>, model=<span style="color: #FFD54F;">"gpt2"</span>)<br>
+            gen(<span style="color: #FFD54F;">"A IA generativa"</span>, max_new_tokens=20)<br><br>
+            <span style="color: var(--color-muted);"># Manual: AutoTokenizer + AutoModelForCausalLM + model.generate(ids)</span>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📦 Bibliotecas</div>
+                <div class="desc"><strong>NumPy</strong> (álgebra) · <strong>spaCy</strong> (NLP: NER, POS) · <strong>PEFT</strong> (LoRA) · <strong>FAISS/Chroma</strong> (vector) · <strong>Keras</strong> (DL)</div>
+            </div>
+            <div class="module-card">
+                <div class="title">🧩 pipeline × manual</div>
+                <div class="desc"><code>pipeline()</code> = atalho; fluxo manual = <code>AutoTokenizer</code> + <code>AutoModel</code> + <code>model.generate()</code> (controla temperature/top-p)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 8: D2 — LANGCHAIN/LANGGRAPH -->
+<div class="slide" data-title="D2 · LangChain / LangGraph">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔗 LangChain e LangGraph — Orquestração</h2>
+        <table class="comparison-table">
+            <tr><th>Componente</th><th>Função</th></tr>
+            <tr><td><strong>PromptTemplate</strong></td><td>Templates de prompt com placeholders</td></tr>
+            <tr><td><strong>Chain</strong></td><td>Sequência de chamadas (LLM + ferramentas + formatação)</td></tr>
+            <tr><td><strong>Retriever</strong></td><td>Busca no vector store — peça central do RAG em código</td></tr>
+            <tr><td><strong>Agent</strong></td><td>LLM decide quais ferramentas chamar (buscar, calcular...)</td></tr>
+            <tr><td><strong>LangGraph</strong></td><td><strong>Grafos de estado</strong>: agentes com loops, memória e fluxos condicionais</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 LangChain</strong> = pipelines (templates, chains, RAG, agents). <strong>LangGraph</strong> = evolução para <strong>agentes</strong> com estado. Não confunda com compilador CUDA nem com serving (isso é Triton/NIM).
+        </div>
+    </div>
+</div>
+
+<!-- 9: D2 — STACK NVIDIA -->
+<div class="slide" data-title="D2 · Stack NVIDIA">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🟢 Stack NVIDIA — a peça certa para o problema</h2>
+        <table class="comparison-table">
+            <tr><th>Problema</th><th>Peça da stack</th></tr>
+            <tr><td><strong>Baixa latência / alta throughput</strong> de inferência LLM</td><td><strong>TensorRT-LLM</strong> (quantização, kernels fusionados, KV cache)</td></tr>
+            <tr><td><strong>Servir</strong> vários modelos/frameworks, batching dinâmico</td><td><strong>Triton Inference Server</strong></td></tr>
+            <tr><td><strong>Deploy</strong> de microserviço (API OpenAI-compatible)</td><td><strong>NIM</strong></td></tr>
+            <tr><td><strong>Treinar / fine-tunar</strong> LLM (distribuído, LoRA, RLHF)</td><td><strong>NeMo</strong></td></tr>
+            <tr><td>Catálogo de modelos/containers pré-treinados</td><td><strong>NGC</strong></td></tr>
+            <tr><td><strong>Dataframes/dados</strong> em GPU</td><td><strong>cuDF / RAPIDS</strong></td></tr>
+            <tr><td><strong>Recuperação</strong> para RAG · <strong>Segurança</strong> das respostas</td><td><strong>NeMo Retriever</strong> · <strong>NeMo Guardrails</strong></td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> TensorRT = otimizar · Triton = servir múltiplos · NIM = deploy · NeMo = treinar. <strong>Fundação:</strong> CUDA + Tensor Cores + GPUs (A100/H100).
+        </div>
+    </div>
+</div>
+
+<!-- 10: D3 — RAG VS FINE-TUNING VS PROMPT -->
+<div class="slide" data-title="D3 · RAG × Fine-tuning × Prompt">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-experiment">Domínio 3</span>
+            <span style="color: var(--color-accent); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">22%</span>
+        </div>
+        <h2 style="text-align: left;">⚖️ RAG × Fine-tuning × Prompt <span class="warn">(decisão que cai MUITO)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Abordagem</th><th>Muda pesos?</th><th>Quando usar</th></tr>
+            <tr><td><strong>Prompt</strong></td><td>❌</td><td>Tarefa simples, rápido</td></tr>
+            <tr><td><strong>RAG</strong></td><td>❌ (injeta contexto na inferência)</td><td><strong>Dados proprietários/que mudam</strong>, reduzir alucinação (grounding)</td></tr>
+            <tr><td><strong>Fine-tuning completo</strong></td><td>✅ todos</td><td>Mudar comportamento/estilo/domínio</td></tr>
+            <tr><td><strong>PEFT / LoRA / QLoRA</strong></td><td>✅ poucos</td><td>Especialização barata em memória/GPU</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>⚠️ Armadilha:</strong> RAG <strong>não altera os pesos</strong>. "Manuais que mudam mensalmente" → <strong>RAG</strong>. "Mudar o tom/comportamento" → <strong>fine-tuning</strong>.
+        </div>
+        <p style="text-align: left; color: var(--color-muted); font-size: clamp(11px, 0.9vw, 13px);">Pipeline RAG: <strong>Indexação</strong> (chunk → embedding → vector store) → <strong>Retrieval</strong> (pergunta → embedding → busca) → <strong>Geração</strong> (contexto + pergunta → LLM) → <strong>Avaliação</strong>.</p>
+    </div>
+</div>
+
+<!-- 11: D3 — PEFT/LORA/QLORA/RLHF -->
+<div class="slide" data-title="D3 · PEFT, LoRA, QLoRA, RLHF">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🔧 Fine-tuning eficiente e alinhamento</h2>
+        <table class="comparison-table">
+            <tr><th>Técnica</th><th>O que é</th></tr>
+            <tr><td><strong>Full fine-tuning</strong></td><td>Atualiza todos os parâmetros (caro em memória/compute)</td></tr>
+            <tr><td><strong>PEFT</strong></td><td>Família que treina <strong>poucos parâmetros</strong></td></tr>
+            <tr><td><strong>LoRA</strong></td><td>Congela o modelo base + <strong>adaptadores de baixo posto</strong> treináveis</td></tr>
+            <tr><td><strong>QLoRA</strong></td><td>LoRA + <strong>quantização 4-bit</strong> do modelo base → fine-tune em 1 GPU</td></tr>
+            <tr><td><strong>RLHF</strong></td><td>Reinforcement Learning from Human Feedback → <strong>alignment</strong> (útil, honesto, seguro)</td></tr>
+            <tr><td><strong>Alignment</strong></td><td>Instruction tuning (SFT) + RLHF + guardrails</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Por que LoRA? <strong>Menos memória e custo</strong>; adaptadores são pequenos e portáteis (troca por tarefa) e o modelo base fica intacto. "1 GPU + LLM grande" → <strong>QLoRA</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 12: D3 — MÉTRICAS -->
+<div class="slide" data-title="D3 · Métricas de Avaliação">
+    <div class="slide-content">
+        <h2 style="text-align: left;">📏 Métricas de Avaliação <span class="warn">(memorize a direção)</span></h2>
+        <table class="comparison-table">
+            <tr><th>Métrica</th><th>Mede</th><th>Bom</th></tr>
+            <tr><td><strong>Perplexity</strong></td><td>Quão bem o modelo prevê o texto (probabilidade)</td><td><span class="check">menor</span></td></tr>
+            <tr><td><strong>BLEU</strong></td><td>Precisão de n-gramas (origem: tradução)</td><td><span class="check">maior</span></td></tr>
+            <tr><td><strong>ROUGE</strong></td><td>Sobreposição de n-gramas, foco em recall (summarization)</td><td><span class="check">maior</span></td></tr>
+            <tr><td><strong>BERTScore</strong></td><td>Similaridade semântica via embeddings</td><td><span class="check">maior</span></td></tr>
+            <tr><td><strong>Faithfulness / Groundedness</strong></td><td>Resposta ancorada no contexto (RAG, anti-alucinação)</td><td><span class="check">maior</span></td></tr>
+            <tr><td><strong>Relevance</strong></td><td>Resposta relevante à pergunta</td><td><span class="check">maior</span></td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡 Eval de RAG</strong> = <strong>retrieval quality</strong> (recuperou o certo?) + <strong>faithfulness/groundedness</strong> (resposta ancorada?). Texto aberto → <strong>LLM-as-judge</strong> e avaliação humana.
+        </div>
+    </div>
+</div>
+
+<!-- 13: D4 — RAPIDS/CUDF E DADOS -->
+<div class="slide" data-title="D4 · RAPIDS e Preparação de Dados">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-data">Domínio 4</span>
+            <span style="color: var(--color-warn); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">14%</span>
+        </div>
+        <h2 style="text-align: left;">🚀 RAPIDS / cuDF — dados acelerados em GPU</h2>
+        <table class="comparison-table">
+            <tr><th>Ferramenta</th><th>Análogo CPU</th><th>O que faz</th></tr>
+            <tr><td><strong>cuDF</strong></td><td>pandas</td><td>Dataframes em GPU</td></tr>
+            <tr><td><strong>Dask cuDF</strong></td><td>pandas distribuído</td><td>Datasets &gt; memória, múltiplas GPUs</td></tr>
+            <tr><td><strong>cuML</strong></td><td>scikit-learn</td><td>ML em GPU (supervisionado e não)</td></tr>
+            <tr><td><strong>cuGraph</strong></td><td>NetworkX</td><td>Análise de grafos em GPU</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> <strong>Apache Arrow</strong> = formato colunar usado pelo cuDF. "Dataframe gigante processado em GPU" → <strong>cuDF</strong>. Pre-processamento e EDA em GPU = ordens de magnitude mais rápidos.
+        </div>
+    </div>
+</div>
+
+<!-- 14: D4 — CHUNKING E BUSCA -->
+<div class="slide" data-title="D4 · Chunking e Busca Semântica">
+    <div class="slide-content">
+        <h2 style="text-align: left;">✂️ Preprocessamento de texto para LLM/RAG</h2>
+        <div class="grid-2" style="margin-top: 4px;">
+            <div class="module-card" style="border-left: 3px solid var(--color-primary);">
+                <div class="title">🧹 Limpeza & deduplicação</div>
+                <div class="desc">Remover ruído/duplicatas — dados duplicados enviesam treino e retrieval</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-secondary);">
+                <div class="title">✂️ Chunking</div>
+                <div class="desc">Fixed-size (com overlap) vs <strong>semântico</strong>. Grande = ruído no contexto; pequeno = perde contexto</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-accent);">
+                <div class="title">🧠 Embeddings + Vector DB</div>
+                <div class="desc">Vetorizar chunks e indexar em <strong>FAISS/Chroma/Milvus</strong> para busca semântica</div>
+            </div>
+            <div class="module-card" style="border-left: 3px solid var(--color-warn);">
+                <div class="title">📊 EDA & visualização</div>
+                <div class="desc">Entender distribuições/outliers/relações; gráficos comunicam insights (matplotlib, seaborn)</div>
+            </div>
+        </div>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> Ordem para RAG: <strong>limpeza/deduplicação → tokenização/chunking → embeddings → indexação no vector store</strong>.
+        </div>
+    </div>
+</div>
+
+<!-- 15: D5 — TRUSTWORTHY AI -->
+<div class="slide" data-title="D5 · Trustworthy AI">
+    <div class="slide-content">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 2px;">
+            <span class="badge-pill pill-trust">Domínio 5</span>
+            <span style="color: var(--color-danger); font-weight: 700; font-size: clamp(13px, 1.3vw, 18px);">10%</span>
+        </div>
+        <h2 style="text-align: left;">🛡 IA Confiável — fácil de pontuar</h2>
+        <table class="comparison-table">
+            <tr><th>Tema</th><th>O que cai</th></tr>
+            <tr><td><strong>Bias (viés)</strong></td><td>Tipos: <strong>histórico, representação, medição</strong> · mitigar com dados balanceados e métricas de fairness</td></tr>
+            <tr><td><strong>Alucinação</strong></td><td>Resposta plausível e falsa · mitigar com <strong>RAG/grounding</strong>, prompt "não invente", guardrails</td></tr>
+            <tr><td><strong>Privacidade</strong></td><td><strong>PII</strong>, anonimização, differential privacy, LGPD/GDPR</td></tr>
+            <tr><td><strong>Transparência & governance</strong></td><td>Model cards, documentação, sistemas auditáveis/verificáveis</td></tr>
+            <tr><td><strong>Guarda-corpos</strong></td><td><strong>NeMo Guardrails</strong>: regras de tópicos/segurança · filtros de toxicidade</td></tr>
+            <tr><td><strong>Regulação</strong></td><td>EU AI Act, NIST AI RMF</td></tr>
+        </table>
+        <div class="tip-box" style="margin-top: 6px;">
+            <strong>💡</strong> <strong>NeMo Retriever</strong> = recuperação (RAG). <strong>NeMo Guardrails</strong> = segurança/tópicos. Não confunda. 10% (~5–6 questões) pode decidir a aprovação.
+        </div>
+    </div>
+</div>
+
+<!-- 16: REVISÃO — ERROS COMUNS -->
+<div class="slide" data-title="Revisão · Erros Comuns">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🚨 Erros Comuns <span class="warn">(não caia nesses)</span></h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">❌</span><div><strong>RAG × fine-tuning</strong> — RAG não muda pesos; "dados que mudam" → RAG</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Encoder × Decoder</strong> — BERT entende, GPT gera, T5 traduz/resume</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Perplexity</strong> — <strong>menor</strong> é melhor (BLEU/ROUGE: maior)</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>GPU não é "CPU mais rápida"</strong> — é paralelismo massivo para matmul/atenção</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>TensorRT × NIM × Triton × NeMo</strong> — otimizar / deploy / servir múltiplos / treinar</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>NeMo Retriever × Guardrails</strong> — recuperar vs proteger</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>LoRA</strong> — treina adaptadores de baixo posto, não o modelo inteiro</div></div>
+            <div class="topic-item"><span class="icon">❌</span><div><strong>Temperature</strong> — ↑ criativo, ↓ determinístico. Não inverter</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 17: REVISÃO — ESTRATÉGIA -->
+<div class="slide" data-title="Revisão · Estratégia de Prova">
+    <div class="slide-content">
+        <h2 style="text-align: left;">🎯 Estratégia de Prova</h2>
+        <div class="topic-list">
+            <div class="topic-item"><span class="icon">1️⃣</span><div><strong>Leia a última frase</strong> da questão primeiro (o que está sendo perguntado)</div></div>
+            <div class="topic-item"><span class="icon">2️⃣</span><div>Identifique o <strong>problema</strong> (latência, custo, dados, alucinação, privacidade) e elimine distratores que resolvem o problema errado</div></div>
+            <div class="topic-item"><span class="icon">3️⃣</span><div>Em questões de stack, a opção <strong>NVIDIA</strong> (NIM/Triton/TensorRT-LLM/NeMo) costuma vencer</div></div>
+            <div class="topic-item"><span class="icon">4️⃣</span><div><strong>Cuidado com NEVER / ALWAYS / ONLY</strong> — raramente são a resposta certa</div></div>
+            <div class="topic-item"><span class="icon">5️⃣</span><div>Em múltipla seleção, marque <strong>somente</strong> o que a pergunta pede</div></div>
+            <div class="topic-item"><span class="icon">6️⃣</span><div><strong>~1 min/questão</strong> (60 min / 50–60 questões) — marque e siga, não trave</div></div>
+            <div class="topic-item"><span class="icon">7️⃣</span><div>Prova em <strong>Inglês</strong> — revise termos técnicos em inglês; agende no <strong>Certiverse</strong> com documento válido</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- 18: FINAL — CHECKLIST E RECURSOS -->
+<div class="slide" data-title="Checklist e Recursos">
+    <div class="slide-content">
+        <h2 class="slide-title" style="font-size: clamp(18px, 2vw, 26px);">✅ Checklist antes de agendar + Recursos</h2>
+        <div class="topic-list" style="margin-top: 4px;">
+            <div class="topic-item"><span class="icon">✅</span><div>Domine <strong>transformer/attention (Q/K/V, multi-head)</strong> e as <strong>3 famílias</strong> (BERT/GPT/T5)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Tabela <strong>embedding / tokenização / vector DB / temperature</strong> decorada</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div><strong>RAG × fine-tuning × prompt</strong> e PEFT/LoRA/QLoRA/RLHF na ponta da língua</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div><strong>Métricas</strong>: perplexity (menor melhor), BLEU, ROUGE, faithfulness/groundedness</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Mapa <strong>problema → peça da stack</strong> (TensorRT, Triton, NIM, NeMo, cuDF, Retriever, Guardrails)</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div><strong>Trustworthy AI</strong>: bias, alucinação, PII, transparência, guardrails</div></div>
+            <div class="topic-item"><span class="icon">✅</span><div>Bata <strong>≥ 70% (ideal 72–80%)</strong> em 2+ simulados antes de agendar</div></div>
+        </div>
+        <div class="grid-2" style="margin-top: 6px;">
+            <div class="module-card">
+                <div class="title">📄 Página oficial</div>
+                <div class="desc">Blueprint + study guide PDF da NCA-GENL</div>
+                <a class="link" href="https://www.nvidia.com/en-us/learn/certification/generative-ai-llm-associate/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">🎓 NVIDIA DLI</div>
+                <div class="desc">Cursos gratuitos em learn.nvidia.com (filtro Price → Free)</div>
+                <a class="link" href="https://learn.nvidia.com/" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📝 Agendar (Certiverse)</div>
+                <div class="desc">Registro e agendamento do exame NCA-GENL</div>
+                <a class="link" href="https://www.certiverse.com/#/checkout/nvidia/store-exam/NCA-GENL" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📋 Simulado do repo</div>
+                <div class="desc">30 questões para treinar (aprovação ≥ 70%)</div>
+                <a class="link" href="index.html" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">📖 Material completo</div>
+                <div class="desc">Guia de estudo com todos os detalhes</div>
+                <a class="link" href="material-de-estudo.md" target="_blank">Abrir →</a>
+            </div>
+            <div class="module-card">
+                <div class="title">⚡ Cola sheet</div>
+                <div class="desc">Quick reference de prova (quickref.md)</div>
+                <a class="link" href="quickref.md" target="_blank">Abrir →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <span class="slide-counter"><span id="current">1</span> de <span id="total">18</span></span>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+</div>
+
+<script>
+let current = 1;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+document.getElementById('total').textContent = total;
+
+const indexBar = document.getElementById('indexBar');
+slides.forEach((s, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'index-chip';
+    chip.textContent = (i + 1) + '. ' + s.dataset.title;
+    chip.addEventListener('click', () => { showSlide(i + 1); });
+    indexBar.appendChild(chip);
+});
+
+const chips = indexBar.querySelectorAll('.index-chip');
+
+function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > total) n = total;
+    current = n;
+    slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    chips.forEach((c, i) => c.classList.toggle('active', i === n - 1));
+    document.getElementById('current').textContent = n;
+    document.getElementById('progressBar').style.width = (n / total * 100) + '%';
+    if (indexBar.classList.contains('open')) {
+        chips[n - 1].scrollIntoView({ block: 'nearest' });
+    }
+}
+
+function nextSlide() { showSlide(current + 1); }
+function prevSlide() { showSlide(current - 1); }
+
+document.getElementById('indexToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    indexBar.classList.toggle('open');
+    document.getElementById('indexToggle').classList.toggle('active', indexBar.classList.contains('open'));
+});
+
+const fsBtn = document.getElementById('fsBtn');
+function updateFsBtn() {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+}
+fsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+});
+document.addEventListener('fullscreenchange', updateFsBtn);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(total); }
+    if (e.key === 'Escape' && indexBar.classList.contains('open')) { indexBar.classList.remove('open'); document.getElementById('indexToggle').classList.remove('active'); }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-controls') && !e.target.closest('.topbar') && !e.target.closest('a')) nextSlide();
+});
+
+showSlide(1);
+</script>
+</body>
+</html>
